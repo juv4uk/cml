@@ -1136,7 +1136,7 @@ dependencies = [
 [[package]]
 name = "wsm-os-target"
 version = "0.1.0"
-source = "git+https://github.com/juv4uk/wsm-target-contract.git?rev=d3663026dbcce73e2b8e32238910c3f8f7dea833#d3663026dbcce73e2b8e32238910c3f8f7dea833"
+source = "git+https://github.com/juv4uk/wsm-target-contract.git?rev=b2176f95e1965d6c3c425dd42bde95958d5d4469#b2176f95e1965d6c3c425dd42bde95958d5d4469"
 
 [[package]]
 name = "xml-rs"
