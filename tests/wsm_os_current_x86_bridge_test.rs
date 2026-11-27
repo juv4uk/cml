@@ -226,7 +226,7 @@ fn verified_structural_current_mechanisms_reach_wsm_runtime_without_sid_adapter(
 }
 
 #[test]
-fn exact_d1_current_mechanisms_use_ratified_v9_runtime_without_sid_adapter() {
+fn exact_d1_current_mechanisms_use_ratified_v11_runtime_without_sid_adapter() {
     let atom = current_mechanism(RichCompilerMechanismRef::AtomPredicateD1, vec![Ir::Int(7)]);
     let eq = current_mechanism(
         RichCompilerMechanismRef::AtomEqualityD1,
@@ -236,7 +236,7 @@ fn exact_d1_current_mechanisms_use_ratified_v9_runtime_without_sid_adapter() {
 
     let assembly = X86FreestandingBackend::new()
         .compile_program(&[atom, eq, cond])
-        .expect("verified exact-D1 mechanisms must compile after target v9 pin");
+        .expect("verified exact-D1 mechanisms must compile after target v11 pin");
 
     assert!(assembly.contains("call wsm_atom_predicate_bit"));
     assert!(assembly.contains("call wsm_eq_predicate_bit"));
@@ -251,12 +251,12 @@ fn exact_d1_current_mechanisms_use_ratified_v9_runtime_without_sid_adapter() {
         .collect();
     assert!(
         undefined.is_subset(&ratified),
-        "exact-D1 projection escaped target ABI v9: {undefined:?}"
+        "exact-D1 projection escaped target ABI v11: {undefined:?}"
     );
 }
 
 #[test]
-fn current_atom_and_eq_execute_via_target_v9_predicate_endpoints() {
+fn current_atom_and_eq_execute_via_target_v11_predicate_endpoints() {
     let pair = current_mechanism(
         RichCompilerMechanismRef::PairConstruct,
         vec![Ir::Int(1), Ir::Nil],
