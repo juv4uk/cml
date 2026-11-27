@@ -581,6 +581,126 @@ fn current_sens_d1_eq_cond_wraps_explicit_mmio_machine_operations() {
     }
 }
 
+fn bounded_current_sens_mmio_poll_source(expected_status: u64) -> String {
+    // A finite 64-clause D3:110 scan. Each clause evaluates one exact D1 EQ
+    // over a volatile MMIO read; no legacy SID identity, recursive host loop,
+    // or unbounded spin is involved. Exhaustion is structural D3:000.
+    let mut clauses = String::new();
+    for _ in 0..64 {
+        clauses.push_str(&format!(
+            "((тотожне? (mmio-read32 mmio 20) {expected_status}) 1) "
+        ));
+    }
+    format!(
+        "((функція (mmio) ((функція (_) (за-умовою {clauses})) \
+         (mmio-write32 mmio 20 1))) (mmio-capability))"
+    )
+}
+
+fn write_current_sens_asm_from_env(name: &str, assembly: &str) {
+    if let Some(path) = std::env::var_os(name) {
+        use std::io::Write;
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)
+            .unwrap_or_else(|error| panic!("create-only {name} assembly output: {error}"));
+        file.write_all(assembly.as_bytes())
+            .unwrap_or_else(|error| panic!("write {name} assembly output: {error}"));
+    }
+}
+
+#[test]
+fn current_sens_bounded_mmio_poll_uses_only_d1_eq_cond_and_typed_machine_ops() {
+    for (name, expected_status, output_env) in [
+        ("ack", 1_u64, "CML_CURRENT_SENS_MMIO_ACK_ASM_OUT"),
+        ("never-ready", 4_u64, "CML_CURRENT_SENS_MMIO_NEVER_READY_ASM_OUT"),
+    ] {
+        let source = bounded_current_sens_mmio_poll_source(expected_status);
+        let lowered = lower_current_sens_source(&source, pinned_compiler_export())
+            .expect("current SENS bounded MMIO poll source must lower");
+
+        assert_eq!(
+            lowered.authority,
+            cml::sens_domain_bridge::pinned_authority().expect("pinned SENS provenance")
+        );
+        assert!(!lowered.authority.language_contract_version.is_empty());
+
+        fn count_machine(ir: &Ir, counts: &mut [usize; 3]) {
+            match ir {
+                Ir::MachinePrim { op, args } => {
+                    match op {
+                        MachineOp::MmioCapability => counts[0] += 1,
+                        MachineOp::MmioWrite32 => counts[1] += 1,
+                        MachineOp::MmioRead32 => counts[2] += 1,
+                        other => panic!("unexpected machine op in bounded poll: {other:?}"),
+                    }
+                    args.iter().for_each(|arg| count_machine(arg, counts));
+                }
+                Ir::Prim { args, .. } => args.iter().for_each(|arg| count_machine(arg, counts)),
+                Ir::App { func, args } => {
+                    count_machine(func, counts);
+                    args.iter().for_each(|arg| count_machine(arg, counts));
+                }
+                Ir::Lambda { body, .. } | Ir::Def { value: body, .. } => {
+                    count_machine(body, counts)
+                }
+                Ir::Cond { branches } => {
+                    for (test, body) in branches {
+                        count_machine(test, counts);
+                        count_machine(body, counts);
+                    }
+                }
+                Ir::CondMatch { branches } => {
+                    for (test, _, body) in branches {
+                        count_machine(test, counts);
+                        count_machine(body, counts);
+                    }
+                }
+                Ir::Let { bindings, body } => {
+                    for (_, value) in bindings {
+                        count_machine(value, counts);
+                    }
+                    count_machine(body, counts);
+                }
+                _ => {}
+            }
+        }
+
+        let mut machine_counts = [0_usize; 3];
+        for expression in &lowered.ir {
+            count_machine(expression, &mut machine_counts);
+        }
+        assert_eq!(
+            machine_counts,
+            [1, 1, 64],
+            "{name}: expect one capability, one write, and exactly 64 read operations"
+        );
+
+        let assembly = X86FreestandingBackend::new()
+            .compile_program(&lowered.ir)
+            .expect("bounded current-SENS D1 EQ/COND must compile");
+        assert_eq!(assembly.matches("call wsm_mmio_capability").count(), 1);
+        assert_eq!(assembly.matches("call wsm_mmio_write32").count(), 1);
+        assert_eq!(assembly.matches("call wsm_mmio_read32").count(), 64);
+        assert_eq!(assembly.matches("call wsm_eq_predicate_bit").count(), 64);
+        assert_eq!(assembly.matches("call wsm_predicate_bit_bits").count(), 64);
+        assert!(!assembly.contains("call wsm_eq\\n"));
+        assert!(!assembly.contains("call wsm_atom\\n"));
+
+        let undefined = assemble_and_undefined_symbols(&assembly);
+        let ratified: BTreeSet<String> = wsm_os_target::RUNTIME_IMPORTS
+            .iter()
+            .map(|name| (*name).to_string())
+            .collect();
+        assert!(
+            undefined.is_subset(&ratified),
+            "{name}: bounded D1/EQ/COND MMIO assembly escaped target ABI v11: {undefined:?}"
+        );
+        write_current_sens_asm_from_env(output_env, &assembly);
+    }
+}
+
 #[test]
 fn unverified_generic_prim_remains_rejected() {
     let error = X86FreestandingBackend::new()
