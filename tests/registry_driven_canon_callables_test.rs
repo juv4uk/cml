@@ -203,17 +203,18 @@ fn canon_operations_table_is_fully_populated_and_queryable() {
 fn backend_lowering_parity_across_backends_for_ukrainian_surfaces() {
     use cml::c_backend::CBackend;
     use cml::compiler::Compiler;
-    use cml::x86_freestanding::X86FreestandingBackend;
+    use cml::x86_freestanding::{CompileError, X86FreestandingBackend};
 
-    // x86 parity: (+ 1 2) vs (додати 1 2)
+    // English and Ukrainian surfaces still lower to the same historical
+    // operation identity, but the freestanding x86 backend refuses this
+    // pre-Contract-12 flat identity rather than emitting legacy machine code.
     let x86 = X86FreestandingBackend::new();
     let ir_en = lower::lower_program(&parser::parse("(+ 1 2)").unwrap()).unwrap();
     let ir_uk = lower::lower_program(&parser::parse("(додати 1 2)").unwrap()).unwrap();
-    let asm_en = x86.compile_program(&ir_en).unwrap();
-    let asm_uk = x86.compile_program(&ir_uk).unwrap();
+    assert_eq!(ir_en, ir_uk, "peer surfaces must preserve source identity");
     assert_eq!(
-        asm_en, asm_uk,
-        "x86 backend must emit identical assembly for peer surfaces"
+        x86.compile_program(&ir_en),
+        Err(CompileError::LegacyIdentityForbidden)
     );
 
     // C backend parity: (- 5 3) vs (відняти 5 3)
@@ -237,6 +238,44 @@ fn backend_lowering_parity_across_backends_for_ukrainian_surfaces() {
     assert_eq!(
         fpga_en, fpga_uk,
         "FPGA compiler must emit identical instructions for peer surfaces"
+    );
+}
+
+#[test]
+fn target_v11_registry_separates_current_mechanisms_from_legacy_operations() {
+    use cml::x86_freestanding::{CompileError, X86FreestandingBackend};
+
+    let ops_path = "contracts/cml-operations.lisp";
+    let table = std::fs::read_to_string(ops_path).expect("generated operations contract");
+    assert!(table.contains("(current-x86-mechanisms"));
+    for import in [
+        "wsm_atom_predicate_bit",
+        "wsm_eq_predicate_bit",
+        "wsm_predicate_bit_bits",
+        "wsm_cons",
+        "wsm_car",
+        "wsm_cdr",
+    ] {
+        assert!(
+            table.contains(import),
+            "current x86 mechanism registry omitted {import}"
+        );
+    }
+
+    for retired_projection in [
+        "(x86_freestanding . \\"unsupported-legacy-flat-identity\\")",
+        "(x86_freestanding . \\"unsupported-legacy-truthiness-cond\\")",
+    ] {
+        assert!(
+            table.contains(retired_projection),
+            "historical operation table still grants an executable x86 path: {retired_projection}"
+        );
+    }
+
+    let legacy = lower_one("(atom? (quote A))");
+    assert_eq!(
+        X86FreestandingBackend::new().compile_program(&[legacy]),
+        Err(CompileError::LegacyIdentityForbidden)
     );
 }
 
