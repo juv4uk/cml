@@ -1,5 +1,5 @@
 use cml::compiler_mechanism::RichCompilerMechanismRef;
-use cml::ir::{Ir, PrimOp, Quoted};
+use cml::ir::{Ir, MachineOp, PrimOp, Quoted};
 use cml::sens_current_lowering::lower_current_sens_source;
 use cml::x86_freestanding::{CompileError, X86FreestandingBackend};
 use std::collections::BTreeSet;
@@ -465,6 +465,112 @@ fn current_sens_source_cond_lowers_to_exact_d1_x86_and_v11_imports() {
             .expect("create-only current SENS x86 assembly output");
         file.write_all(assembly.as_bytes())
             .expect("write current SENS x86 assembly output");
+    }
+}
+
+#[test]
+fn current_sens_d1_eq_cond_wraps_explicit_mmio_machine_operations() {
+    // Language roles (EQ and COND) are admitted by the SENS compiler export.
+    // MMIO calls are not language functions: CML maps only their exact
+    // target-ABI names to the closed MachineOp enum at this boundary.
+    let source = "((функція (mmio) ((функція (_) (за-умовою ((тотожне? (mmio-read32 mmio 20) 1) 42))) (mmio-write32 mmio 20 1))) (mmio-capability))";
+    let lowered = lower_current_sens_source(source, pinned_compiler_export())
+        .expect("current SENS EQ/COND with explicit MMIO operations must lower");
+
+    assert_eq!(
+        lowered.authority,
+        cml::sens_domain_bridge::pinned_authority().expect("pinned SENS provenance")
+    );
+    assert!(!lowered.authority.language_contract_version.is_empty());
+
+    fn collect_machine_ops(ir: &Ir, found: &mut Vec<MachineOp>) {
+        match ir {
+            Ir::MachinePrim { op, args } => {
+                found.push(*op);
+                args.iter().for_each(|arg| collect_machine_ops(arg, found));
+            }
+            Ir::Prim { args, .. } => args.iter().for_each(|arg| collect_machine_ops(arg, found)),
+            Ir::App { func, args } => {
+                collect_machine_ops(func, found);
+                args.iter().for_each(|arg| collect_machine_ops(arg, found));
+            }
+            Ir::Lambda { body, .. } | Ir::Def { value: body, .. } => {
+                collect_machine_ops(body, found)
+            }
+            Ir::Cond { branches } => {
+                for (test, body) in branches {
+                    collect_machine_ops(test, found);
+                    collect_machine_ops(body, found);
+                }
+            }
+            Ir::CondMatch { branches } => {
+                for (test, _, body) in branches {
+                    collect_machine_ops(test, found);
+                    collect_machine_ops(body, found);
+                }
+            }
+            Ir::Let { bindings, body } => {
+                for (_, value) in bindings {
+                    collect_machine_ops(value, found);
+                }
+                collect_machine_ops(body, found);
+            }
+            _ => {}
+        }
+    }
+
+    let mut machine_ops = Vec::new();
+    for expression in &lowered.ir {
+        collect_machine_ops(expression, &mut machine_ops);
+    }
+    assert_eq!(
+        machine_ops,
+        vec![
+            MachineOp::MmioCapability,
+            MachineOp::MmioWrite32,
+            MachineOp::MmioRead32,
+        ],
+        "device names must be consumed into typed target operations exactly once"
+    );
+
+    let assembly = X86FreestandingBackend::new()
+        .compile_program(&lowered.ir)
+        .expect("verified SENS EQ/COND plus target MMIO ops must compile");
+    for import in [
+        "wsm_mmio_capability",
+        "wsm_mmio_write32",
+        "wsm_mmio_read32",
+        "wsm_eq_predicate_bit",
+        "wsm_predicate_bit_bits",
+    ] {
+        assert!(assembly.contains(&format!("call {import}")), "missing {import}");
+    }
+    assert!(!assembly.contains("call wsm_eq\\n"));
+    assert!(!assembly.contains("call wsm_atom\\n"));
+    assert!(
+        !lowered.ir.iter().any(|node| matches!(node, Ir::Sid(_) | Ir::Builtin(_))),
+        "current SENS/MMIO source must not leak legacy callable IR"
+    );
+
+    let undefined = assemble_and_undefined_symbols(&assembly);
+    let ratified: BTreeSet<String> = wsm_os_target::RUNTIME_IMPORTS
+        .iter()
+        .map(|name| (*name).to_string())
+        .collect();
+    assert!(
+        undefined.is_subset(&ratified),
+        "SENS D1/EQ/COND plus MMIO assembly escaped target ABI v11: {undefined:?}"
+    );
+
+    if let Some(path) = std::env::var_os("CML_CURRENT_SENS_MMIO_X86_ASM_OUT") {
+        use std::io::Write;
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)
+            .expect("create-only current SENS MMIO assembly output");
+        file.write_all(assembly.as_bytes())
+            .expect("write current SENS MMIO assembly output");
     }
 }
 
