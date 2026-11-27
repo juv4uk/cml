@@ -14,6 +14,8 @@ on:
       - "tests/explicit_cond_backend_test.rs"
       - "tests/my_lisp_witness_bridge_test.rs"
       - "tests/wsm_os_current_x86_bridge_test.rs"
+      - "examples/emit-wsm-os-observer.rs"
+      - "tests/current_x86_observer_emission_test.rs"
       - "tests/direct_sens8_x86_dispatch_test.rs"
       - "tests/x86_freestanding_test.rs"
       - "tests/target_abi_v11_pin_test.rs"
@@ -82,6 +84,9 @@ jobs:
       - name: Current exact-D1 freestanding x86
         working-directory: cml
         run: cargo test --test wsm_os_current_x86_bridge_test -- --nocapture
+      - name: Current generic symbol observer emission
+        working-directory: cml
+        run: cargo test --test current_x86_observer_emission_test -- --nocapture
       - name: Current Tier-1 C backend conformance
         working-directory: cml
         run: cargo test --test c_backend_conformance_test -- --nocapture
