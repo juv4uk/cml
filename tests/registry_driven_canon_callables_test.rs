@@ -263,8 +263,8 @@ fn target_v11_registry_separates_current_mechanisms_from_legacy_operations() {
     }
 
     for retired_projection in [
-        "(x86_freestanding . \\"unsupported-legacy-flat-identity\\")",
-        "(x86_freestanding . \\"unsupported-legacy-truthiness-cond\\")",
+        r#"(x86_freestanding . "unsupported-legacy-flat-identity")"#,
+        r#"(x86_freestanding . "unsupported-legacy-truthiness-cond")"#,
     ] {
         assert!(
             table.contains(retired_projection),
