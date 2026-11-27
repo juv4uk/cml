@@ -1,5 +1,6 @@
 use cml::compiler_mechanism::RichCompilerMechanismRef;
 use cml::ir::{Ir, PrimOp, Quoted};
+use cml::sens_current_lowering::lower_current_sens_source;
 use cml::x86_freestanding::{CompileError, X86FreestandingBackend};
 use std::collections::BTreeSet;
 use std::fs;
@@ -348,6 +349,124 @@ fn current_cond_accepts_only_exact_d1_and_exhausts_to_structural_empty() {
             !output.status.success(),
             "non-D1 current COND input {name} must fail closed"
         );
+    }
+}
+
+fn pinned_compiler_export() -> &'static str {
+    use std::sync::OnceLock;
+
+    static EXPORT: OnceLock<String> = OnceLock::new();
+    EXPORT
+        .get_or_init(|| {
+            let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+            let manifest = root.join("external/sens/Cargo.toml");
+            let output = Command::new("cargo")
+                .current_dir(root.join("external/sens"))
+                .args([
+                    "run",
+                    "--quiet",
+                    "--manifest-path",
+                    manifest.to_str().expect("UTF-8 SENS manifest path"),
+                    "-p",
+                    "xtask",
+                    "--",
+                    "compiler-export",
+                ])
+                .output()
+                .expect("pinned SENS compiler-export must execute");
+
+            assert!(
+                output.status.success(),
+                "pinned SENS compiler-export failed: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            String::from_utf8(output.stdout).expect("compiler export is UTF-8")
+        })
+        .as_str()
+}
+
+#[test]
+fn current_sens_source_cond_lowers_to_exact_d1_x86_and_v11_imports() {
+    // This source is parsed and semantically lowered by the pinned SENS crate.
+    // CML consumes the verified compiler-role export; no historical CML parser,
+    // SID table, or PrimOp name lookup participates in this path.
+    let source = "(за-умовою ((атом? 7) 42))";
+    let lowered = lower_current_sens_source(source, pinned_compiler_export())
+        .expect("current SENS D1/COND source must lower through the verified registry");
+
+    assert_eq!(
+        lowered.authority,
+        cml::sens_domain_bridge::pinned_authority().expect("pinned SENS provenance")
+    );
+    assert!(
+        lowered.authority.language_contract_version.starts_with("11."),
+        "the current CML SENS gitlink is still a Contract 11.x compatibility pin;          do not relabel this witness as full Contract 12.0"
+    );
+
+    fn reject_legacy(ir: &Ir) {
+        match ir {
+            Ir::Sid(_) | Ir::Builtin(_) => {
+                panic!("current SENS lowering leaked legacy callable IR: {ir:?}")
+            }
+            Ir::Prim { args, .. } => args.iter().for_each(reject_legacy),
+            Ir::App { func, args } => {
+                reject_legacy(func);
+                args.iter().for_each(reject_legacy);
+            }
+            Ir::Lambda { body, .. } | Ir::Def { value: body, .. } => reject_legacy(body),
+            Ir::Cond { branches } => {
+                for (test, body) in branches {
+                    reject_legacy(test);
+                    reject_legacy(body);
+                }
+            }
+            Ir::CondMatch { branches } => {
+                for (test, _, body) in branches {
+                    reject_legacy(test);
+                    reject_legacy(body);
+                }
+            }
+            Ir::Let { bindings, body } => {
+                for (_, value) in bindings {
+                    reject_legacy(value);
+                }
+                reject_legacy(body);
+            }
+            _ => {}
+        }
+    }
+
+    for expression in &lowered.ir {
+        reject_legacy(expression);
+    }
+    let assembly = X86FreestandingBackend::new()
+        .compile_program(&lowered.ir)
+        .expect("verified SENS exact-D1 COND must reach freestanding x86");
+
+    assert!(assembly.contains("call wsm_atom_predicate_bit"));
+    assert!(assembly.contains("call wsm_predicate_bit_bits"));
+    assert!(!assembly.contains("call wsm_atom\\n"));
+    assert!(!assembly.contains("call wsm_eq\\n"));
+
+    let undefined = assemble_and_undefined_symbols(&assembly);
+    let ratified: BTreeSet<String> = wsm_os_target::RUNTIME_IMPORTS
+        .iter()
+        .map(|name| (*name).to_string())
+        .collect();
+    assert!(
+        undefined.is_subset(&ratified),
+        "current SENS D1/COND assembly escaped target ABI v11: {undefined:?}"
+    );
+
+    if let Some(path) = std::env::var_os("CML_CURRENT_SENS_X86_ASM_OUT") {
+        use std::io::Write;
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)
+            .expect("create-only current SENS x86 assembly output");
+        file.write_all(assembly.as_bytes())
+            .expect("write current SENS x86 assembly output");
     }
 }
 
