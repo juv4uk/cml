@@ -87,6 +87,13 @@ jobs:
       - name: Current generic symbol observer emission
         working-directory: cml
         run: cargo test --test current_x86_observer_emission_test -- --nocapture
+      - name: Emit current PairConstruct observer object source
+        working-directory: cml
+        run: |
+          cargo run --quiet --release --example emit-wsm-os-observer > "$RUNNER_TEMP/wsm-os-observer.s"
+          grep -Fq 'movabsq $28, %rax' "$RUNNER_TEMP/wsm-os-observer.s"
+          as --64 "$RUNNER_TEMP/wsm-os-observer.s" -o "$RUNNER_TEMP/wsm-os-observer.o"
+          nm -u "$RUNNER_TEMP/wsm-os-observer.o"
       - name: Current Tier-1 C backend conformance
         working-directory: cml
         run: cargo test --test c_backend_conformance_test -- --nocapture
