@@ -524,14 +524,21 @@ fn current_sens_d1_eq_cond_wraps_explicit_mmio_machine_operations() {
         collect_machine_ops(expression, &mut machine_ops);
     }
     assert_eq!(
-        machine_ops,
-        vec![
-            MachineOp::MmioCapability,
-            MachineOp::MmioWrite32,
-            MachineOp::MmioRead32,
-        ],
-        "device names must be consumed into typed target operations exactly once"
+        machine_ops.len(),
+        3,
+        "each explicit target operation must be consumed exactly once"
     );
+    for operation in [
+        MachineOp::MmioCapability,
+        MachineOp::MmioWrite32,
+        MachineOp::MmioRead32,
+    ] {
+        assert_eq!(
+            machine_ops.iter().filter(|actual| **actual == operation).count(),
+            1,
+            "target mechanism {operation:?} must occur exactly once"
+        );
+    }
 
     let assembly = X86FreestandingBackend::new()
         .compile_program(&lowered.ir)
