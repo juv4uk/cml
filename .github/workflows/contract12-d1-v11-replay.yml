@@ -15,6 +15,8 @@ on:
       - "tests/my_lisp_witness_bridge_test.rs"
       - "tests/wsm_os_current_x86_bridge_test.rs"
       - "examples/emit-wsm-os-observer.rs"
+      - "tests/current_x86_mmio_device_status_test.rs"
+      - "examples/emit-wsm-os-mmio-device-status.rs"
       - "tests/current_x86_observer_emission_test.rs"
       - "tests/direct_sens8_x86_dispatch_test.rs"
       - "tests/x86_freestanding_test.rs"
@@ -94,6 +96,17 @@ jobs:
           grep -Fq 'movabsq $28, %rax' "$RUNNER_TEMP/wsm-os-observer.s"
           as --64 "$RUNNER_TEMP/wsm-os-observer.s" -o "$RUNNER_TEMP/wsm-os-observer.o"
           nm -u "$RUNNER_TEMP/wsm-os-observer.o"
+      - name: Current MMIO hardware mechanism IR
+        working-directory: cml
+        run: cargo test --test current_x86_mmio_device_status_test -- --nocapture
+      - name: Emit current MMIO device-status object source
+        working-directory: cml
+        run: |
+          cargo run --quiet --release --example emit-wsm-os-mmio-device-status > "$RUNNER_TEMP/wsm-os-mmio-device-status.s"
+          grep -Fq 'call wsm_mmio_capability' "$RUNNER_TEMP/wsm-os-mmio-device-status.s"
+          grep -Fq 'call wsm_mmio_write32' "$RUNNER_TEMP/wsm-os-mmio-device-status.s"
+          grep -Fq 'call wsm_mmio_read32' "$RUNNER_TEMP/wsm-os-mmio-device-status.s"
+          as --64 "$RUNNER_TEMP/wsm-os-mmio-device-status.s" -o "$RUNNER_TEMP/wsm-os-mmio-device-status.o"
       - name: Current Tier-1 C backend conformance
         working-directory: cml
         run: cargo test --test c_backend_conformance_test -- --nocapture
