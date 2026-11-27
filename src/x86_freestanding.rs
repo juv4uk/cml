@@ -931,11 +931,8 @@ fn preflight_env(
                 preflight_env(argument, bindings, symbols, def_arities, slots)?;
             }
         }
-        Ir::Cond { branches } => {
-            for (test, expr) in branches {
-                preflight_env(test, bindings, symbols, def_arities, slots)?;
-                preflight_env(expr, bindings, symbols, def_arities, slots)?;
-            }
+        Ir::Cond { .. } | Ir::CondMatch { .. } => {
+            Err(CompileError::LegacyIdentityForbidden)
         }
         Ir::Let {
             bindings: let_bindings,
@@ -1087,12 +1084,8 @@ fn preflight_lambda_body(
             }
             Ok(())
         }
-        Ir::Cond { branches } => {
-            for (test, expression) in branches {
-                preflight_lambda_body(test, bindings, symbols, slots)?;
-                preflight_lambda_body(expression, bindings, symbols, slots)?;
-            }
-            Ok(())
+        Ir::Cond { .. } | Ir::CondMatch { .. } => {
+            Err(CompileError::LegacyIdentityForbidden)
         }
         Ir::App { func, args } => {
             if matches!(func.as_ref(), Ir::Sid(_)) {
@@ -1202,11 +1195,8 @@ fn preflight_tail_body(
                 preflight_def_body(arg, bindings, symbols, def_arities, slots)?;
             }
         }
-        Ir::Cond { branches } => {
-            for (test, expr) in branches {
-                preflight_def_body(test, bindings, symbols, def_arities, slots)?;
-                preflight_tail_body(expr, bindings, symbols, def_arities, slots)?;
-            }
+        Ir::Cond { .. } | Ir::CondMatch { .. } => {
+            Err(CompileError::LegacyIdentityForbidden)
         }
         Ir::Let {
             bindings: let_bindings,
@@ -1248,14 +1238,8 @@ fn preflight_def_body(
             Some(DefArity::Data) => Ok(()),
             None => Err(CompileError::UnsupportedVariant("unbound variable")),
         },
-        // A Canon builtin identity (e.g. numeric `=`, SID 00011100) is a
-        // legitimate first-class value inside a def body; the preflight
-        // admits the identity, while actual machine support remains an emit
-        // concern that fail-closes precisely (admitted-but-partial, #92).
-        // #246: first-class callables now carry the exact Sid8, admitted here
-        // the same way -- the emit layer still fail-closes on the standalone
-        // word unless it can materialize an actual loadable value.
-        Ir::Builtin(_) | Ir::Sid(_) => Ok(()),
+        Ir::Builtin(_) => Ok(()),
+        Ir::Sid(_) => Err(CompileError::LegacyIdentityForbidden),
         Ir::Int(value) => {
             wsm_os_target::encode_fixnum(*value).ok_or(CompileError::FixnumOutOfRange(*value))?;
             Ok(())
@@ -1477,20 +1461,8 @@ fn preflight_def_body(
             }
             Ok(())
         }
-        Ir::Cond { branches } => {
-            for (test, expr) in branches {
-                preflight_def_body(test, bindings, symbols, def_arities, slots)?;
-                preflight_def_body(expr, bindings, symbols, def_arities, slots)?;
-            }
-            Ok(())
-        }
-        Ir::CondMatch { branches } => {
-            for (query, expected, body) in branches {
-                preflight_def_body(query, bindings, symbols, def_arities, slots)?;
-                preflight_quoted(expected, symbols, slots)?;
-                preflight_def_body(body, bindings, symbols, def_arities, slots)?;
-            }
-            Ok(())
+        Ir::Cond { .. } | Ir::CondMatch { .. } => {
+            Err(CompileError::LegacyIdentityForbidden)
         }
         Ir::Let {
             bindings: let_bindings,
@@ -1770,8 +1742,9 @@ impl Emitter {
                     self.emit_fixed_arity_closure_call(func, args)
                 }
             }
-            Ir::Cond { branches } => self.emit_cond(branches),
-            Ir::CondMatch { branches } => self.emit_cond_match(branches),
+            Ir::Cond { .. } | Ir::CondMatch { .. } => {
+                Err(CompileError::LegacyIdentityForbidden)
+            },
             Ir::Let { bindings, body } => {
                 // Top-level `let` binds in parallel: evaluate every value in
                 // the enclosing environment, then install the name->slot
@@ -2707,93 +2680,6 @@ impl Emitter {
         self.emit_immediate(word);
     }
 
-    fn emit_cond(&mut self, branches: &[(Ir, Ir)]) -> Result<(), CompileError> {
-        let end_label = self.allocate_label();
-        let mut next_branch_label = self.allocate_label();
-
-        for (test, expr) in branches {
-            self.line(&format!(".Lcond_branch_{}:", next_branch_label));
-            self.emit_ir(test)?;
-
-            next_branch_label = self.allocate_label();
-
-            self.line(&format!("    movabsq ${}, %rcx", wsm_os_target::NIL));
-            self.line("    cmpq %rcx, %rax");
-            self.line(&format!("    je .Lcond_branch_{}", next_branch_label));
-
-            self.emit_ir(expr)?;
-            self.line(&format!("    jmp .Lcond_end_{}", end_label));
-        }
-
-        self.line(&format!(".Lcond_branch_{}:", next_branch_label));
-        self.emit_immediate(wsm_os_target::NIL);
-
-        self.line(&format!(".Lcond_end_{}:", end_label));
-        Ok(())
-    }
-
-    fn emit_cond_match(&mut self, branches: &[(Ir, Quoted, Ir)]) -> Result<(), CompileError> {
-        let end_label = self.allocate_label();
-        let mut next_branch_label = self.allocate_label();
-
-        for (query, expected, body) in branches {
-            self.line(&format!(".Lcm_branch_{}:", next_branch_label));
-
-            // Emit query and save result
-            self.emit_ir(query)?;
-            let query_slot = self.allocate_slot();
-            self.line(&format!(
-                "    movq %rax, {}(%rsp)",
-                Self::slot_offset(query_slot)
-            ));
-
-            // Emit expected (quoted constant) and save result
-            self.emit_quoted(expected)?;
-            let expected_slot = self.allocate_slot();
-            self.line(&format!(
-                "    movq %rax, {}(%rsp)",
-                Self::slot_offset(expected_slot)
-            ));
-
-            // Compare query and expected using wsm_eq
-            self.line("    movq %r12, %rdi");
-            self.line(&format!(
-                "    movq {}(%rsp), %rsi",
-                Self::slot_offset(query_slot)
-            ));
-            self.line(&format!(
-                "    movq {}(%rsp), %rdx",
-                Self::slot_offset(expected_slot)
-            ));
-            self.line("    call wsm_eq");
-
-            next_branch_label = self.allocate_label();
-
-            // If equal (result is canonical T), jump to body
-            self.line(&format!(
-                "    movabsq ${}, %rcx",
-                wsm_os_target::CANONICAL_T
-            ));
-            self.line("    cmpq %rcx, %rax");
-            self.line(&format!("    je .Lcm_body_{}", next_branch_label));
-
-            // Not equal, continue to next branch
-            self.line(&format!("    jmp .Lcm_branch_{}", next_branch_label));
-
-            // Body label - emit body and jump to end
-            self.line(&format!(".Lcm_body_{}:", next_branch_label));
-            self.emit_ir(body)?;
-            self.line(&format!("    jmp .Lcm_end_{}", end_label));
-        }
-
-        // No branch matched - emit NIL
-        self.line(&format!(".Lcm_branch_{}:", next_branch_label));
-        self.emit_immediate(wsm_os_target::NIL);
-
-        self.line(&format!(".Lcm_end_{}:", end_label));
-        Ok(())
-    }
-
     fn emit_quoted(&mut self, quoted: &Quoted) -> Result<(), CompileError> {
         // #422: quote-list collection is certified only when this emitter can
         // explain every older live location in the current native frame.
@@ -2989,63 +2875,6 @@ impl Emitter {
 
     /// Emit a variadic List primitive: (list) -> NIL, (list a b c) -> (a b c)
     /// Builds the list right-to-left using wsm_cons.
-    fn emit_primitive_list(&mut self, args: &[Ir]) -> Result<(), CompileError> {
-        if args.is_empty() {
-            self.emit_immediate(wsm_os_target::NIL);
-            return Ok(());
-        }
-
-        // #423: certify LIST only when every older live same-frame location
-        // is already explained. A structured parent contributes its exact
-        // older roots; an otherwise empty top-level frame contributes none.
-        // All other contexts fail closed.
-        let certificate_outer_slots = if self.gc_structured_context_complete {
-            Some(self.gc_structured_live_slots.clone())
-        } else if self.next_slot == 0 && self.env.is_empty() {
-            Some(Vec::new())
-        } else {
-            None
-        };
-
-        // Evaluate left-to-right into rewriteable source slots.
-        let mut slots = Vec::new();
-        for arg in args {
-            self.emit_ir(arg)?;
-            let slot = self.allocate_slot();
-            self.line(&format!("    movq %rax, {}(%rsp)", Self::slot_offset(slot)));
-            slots.push(slot);
-        }
-
-        // Build right-to-left. Pending source slots remain live; one source
-        // dies per cons. The newly constructed tail lives in %rdx.
-        self.emit_immediate(wsm_os_target::NIL);
-        for index in (0..slots.len()).rev() {
-            let slot = slots[index];
-            self.line("    movq %rax, %rdx");
-            self.line(&format!("    movq {}(%rsp), %rsi", Self::slot_offset(slot)));
-            self.line("    movq %r12, %rdi");
-
-            let gc_return_label = if let Some(outer_slots) = &certificate_outer_slots {
-                let mut live_stack_slots = outer_slots.clone();
-                live_stack_slots.extend_from_slice(&slots[..=index]);
-                Some(self.emit_gc_root_certificate(
-                    "list-bounded",
-                    "wsm_cons",
-                    &live_stack_slots,
-                    &["%rsi", "%rdx"],
-                ))
-            } else {
-                None
-            };
-
-            self.line("    call wsm_cons");
-            if let Some(return_label) = gc_return_label {
-                self.line(&format!("{return_label}:"));
-            }
-        }
-        Ok(())
-    }
-
     fn emit_exact_q_le(&mut self, args: &[Ir]) -> Result<(), CompileError> {
         debug_assert_eq!(args.len(), 2);
         self.emit_ir(&args[0])?;
@@ -3523,9 +3352,7 @@ impl Emitter {
                 self.line(&format!("    jmp .Ltcloop_{loop_label}"));
                 Ok(())
             }
-            Ir::Cond { branches } => {
-                self.emit_cond_tail(branches, loop_label, param_count, variadic_fixed)
-            }
+            Ir::Cond { .. } => Err(CompileError::LegacyIdentityForbidden),
             Ir::Let { bindings, body } => {
                 // Lisp `let` is parallel: every value form observes the same
                 // enclosing lexical environment. Store all values first and
@@ -3551,36 +3378,7 @@ impl Emitter {
 
     /// Cond emission in a tail-call context: branch bodies use `emit_tail_body`
     /// so that `TailSelfCall` nodes within them produce `jmp` rather than `call`.
-    fn emit_cond_tail(
-        &mut self,
-        branches: &[(Ir, Ir)],
-        loop_label: usize,
-        param_count: usize,
-        variadic_fixed: Option<usize>,
-    ) -> Result<(), CompileError> {
-        let end_label = self.allocate_label();
-        let mut next_branch_label = self.allocate_label();
 
-        for (test, expr) in branches {
-            self.line(&format!(".Lcond_branch_{next_branch_label}:"));
-            self.emit_ir(test)?;
-
-            next_branch_label = self.allocate_label();
-
-            self.line(&format!("    movabsq ${}, %rcx", wsm_os_target::NIL));
-            self.line("    cmpq %rcx, %rax");
-            self.line(&format!("    je .Lcond_branch_{next_branch_label}"));
-
-            self.emit_tail_body(expr, loop_label, param_count, variadic_fixed)?;
-            self.line(&format!("    jmp .Lcond_end_{end_label}"));
-        }
-
-        self.line(&format!(".Lcond_branch_{next_branch_label}:"));
-        self.emit_immediate(wsm_os_target::NIL);
-
-        self.line(&format!(".Lcond_end_{end_label}:"));
-        Ok(())
-    }
 }
 
 /// Resolve the path to the asm nucleus (`nucleus.s`), used for freestanding x86 linking and witnesses.
