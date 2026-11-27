@@ -5,8 +5,10 @@ use cml::{
 };
 
 fn lower_legacy_call(source: &str) -> Vec<Ir> {
-    let expressions = parser::parse(source).expect("historical spelling must remain readable for migration rejection");
-    lower::lower_program(&expressions).expect("legacy call syntax must reach fail-closed backend boundary")
+    let expressions = parser::parse(source)
+        .expect("historical spelling must remain readable for migration rejection");
+    lower::lower_program(&expressions)
+        .expect("legacy call syntax must reach fail-closed backend boundary")
 }
 
 #[test]
