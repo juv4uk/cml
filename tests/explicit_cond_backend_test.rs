@@ -70,10 +70,9 @@ fn x86_freestanding_rejects_canonical_cond_until_private_matcher_exists() {
     let error = X86FreestandingBackend::new()
         .compile_program(&program)
         .expect_err("x86 must fail closed instead of falling back to historical truthiness");
-    let message = error.to_string();
-    assert!(
-        message.contains("unsupported"),
-        "x86 must reject canonical CondMatch fail-closed; error was: {message}"
+    assert_eq!(
+        error,
+        cml::x86_freestanding::CompileError::LegacyIdentityForbidden
     );
 }
 
