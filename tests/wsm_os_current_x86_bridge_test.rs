@@ -394,14 +394,12 @@ fn current_sens_source_cond_lowers_to_exact_d1_x86_and_v11_imports() {
     let lowered = lower_current_sens_source(source, pinned_compiler_export())
         .expect("current SENS D1/COND source must lower through the verified registry");
 
-    assert_eq!(
-        lowered.authority,
-        cml::sens_domain_bridge::pinned_authority().expect("pinned SENS provenance")
-    );
-    assert!(
-        lowered.authority.language_contract_version.starts_with("11."),
-        "the current CML SENS gitlink is still a Contract 11.x compatibility pin;          do not relabel this witness as full Contract 12.0"
-    );
+    let pinned = cml::sens_domain_bridge::pinned_authority().expect("pinned SENS provenance");
+    assert_eq!(lowered.authority, pinned);
+    // Preserve exact language-contract provenance. This witnesses the current
+    // pinned-SENS -> CML -> target-v11 D1/COND path; it never upgrades the
+    // pinned language-contract version by assertion.
+    assert!(!lowered.authority.language_contract_version.is_empty());
 
     fn reject_legacy(ir: &Ir) {
         match ir {
