@@ -8,6 +8,11 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "src/x86_freestanding.rs"
+      - "build.rs"
+      - "contracts/cml-operations.lisp"
+      - "tests/registry_driven_canon_callables_test.rs"
+      - "tests/explicit_cond_backend_test.rs"
+      - "tests/my_lisp_witness_bridge_test.rs"
       - "tests/wsm_os_current_x86_bridge_test.rs"
       - "tests/direct_sens8_x86_dispatch_test.rs"
       - "tests/x86_freestanding_test.rs"
@@ -24,6 +29,11 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "src/x86_freestanding.rs"
+      - "build.rs"
+      - "contracts/cml-operations.lisp"
+      - "tests/registry_driven_canon_callables_test.rs"
+      - "tests/explicit_cond_backend_test.rs"
+      - "tests/my_lisp_witness_bridge_test.rs"
       - "tests/wsm_os_current_x86_bridge_test.rs"
       - "tests/direct_sens8_x86_dispatch_test.rs"
       - "tests/x86_freestanding_test.rs"
@@ -75,6 +85,12 @@ jobs:
       - name: Current Tier-1 C backend conformance
         working-directory: cml
         run: cargo test --test c_backend_conformance_test -- --nocapture
+      - name: Keep legacy operation registry explicit
+        working-directory: cml
+        run: cargo test --test registry_driven_canon_callables_test -- --nocapture
+      - name: Reject old three-field control on freestanding x86
+        working-directory: cml
+        run: cargo test --test explicit_cond_backend_test -- --nocapture
       - name: Exact Tier-1 IR lowering inventory
         working-directory: cml
         run: cargo test --test ir_lowering_test -- --nocapture
