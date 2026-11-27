@@ -84,7 +84,7 @@ const OPERATIONS: &[OperationSpec] = &[
         backend_projections: &[
             ("fpga-lisp", "OP_ATOM"),
             ("c", "prim_atom"),
-            ("x86_freestanding", "wsm_atom"),
+            ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "supported",
         authority_owner: "sens:language-core cml:compiler-middle-end",
@@ -97,7 +97,7 @@ const OPERATIONS: &[OperationSpec] = &[
         backend_projections: &[
             ("fpga-lisp", "OP_EQ"),
             ("c", "prim_eq"),
-            ("x86_freestanding", "wsm_eq"),
+            ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "supported",
         authority_owner: "sens:language-core cml:compiler-middle-end",
@@ -110,7 +110,7 @@ const OPERATIONS: &[OperationSpec] = &[
         backend_projections: &[
             ("fpga-lisp", "OP_CONS"),
             ("c", "mk_cons"),
-            ("x86_freestanding", "wsm_cons"),
+            ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "supported",
         authority_owner: "sens:language-core cml:compiler-middle-end",
@@ -123,7 +123,7 @@ const OPERATIONS: &[OperationSpec] = &[
         backend_projections: &[
             ("fpga-lisp", "OP_CAR"),
             ("c", "v_car"),
-            ("x86_freestanding", "wsm_car"),
+            ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "supported",
         authority_owner: "sens:language-core cml:compiler-middle-end",
@@ -136,7 +136,7 @@ const OPERATIONS: &[OperationSpec] = &[
         backend_projections: &[
             ("fpga-lisp", "OP_CDR"),
             ("c", "v_cdr"),
-            ("x86_freestanding", "wsm_cdr"),
+            ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "supported",
         authority_owner: "sens:language-core cml:compiler-middle-end",
@@ -149,7 +149,7 @@ const OPERATIONS: &[OperationSpec] = &[
         backend_projections: &[
             ("fpga-lisp", "CJMP/JMP"),
             ("c", "if-else-chain"),
-            ("x86_freestanding", "testq/jz"),
+            ("x86_freestanding", "unsupported-legacy-truthiness-cond"),
         ],
         status: "supported",
         authority_owner: "sens:language-core cml:compiler-middle-end",
@@ -214,7 +214,7 @@ const OPERATIONS: &[OperationSpec] = &[
         backend_projections: &[
             ("fpga-lisp", "OP_ADD"),
             ("c", "prim_add"),
-            ("x86_freestanding", "addq"),
+            ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "supported",
         authority_owner: "sens:language-core cml:compiler-middle-end",
@@ -227,7 +227,7 @@ const OPERATIONS: &[OperationSpec] = &[
         backend_projections: &[
             ("fpga-lisp", "OP_SUB"),
             ("c", "prim_sub"),
-            ("x86_freestanding", "subq"),
+            ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "supported",
         authority_owner: "sens:language-core cml:compiler-middle-end",
@@ -331,7 +331,7 @@ const OPERATIONS: &[OperationSpec] = &[
         backend_projections: &[
             ("fpga-lisp", "unsupported"),
             ("c", "unsupported"),
-            ("x86_freestanding", "bounded-fixnum/numeric-0-or-1"),
+            ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "partial",
         authority_owner: "sens:exact-q-binary cml:compiler-middle-end",
@@ -344,7 +344,7 @@ const OPERATIONS: &[OperationSpec] = &[
         backend_projections: &[
             ("fpga-lisp", "unsupported"),
             ("c", "unsupported"),
-            ("x86_freestanding", "bounded-fixnum/numeric-0-or-1"),
+            ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "partial",
         authority_owner: "sens:exact-q-binary cml:compiler-middle-end",
@@ -979,7 +979,30 @@ fn main() {
             op.provenance_witness
         ));
     }
-    s_expr.push_str(")))\n");
+    // Current x86 semantics are admitted through verified CML-private
+    // mechanism IR, never by reconstructing a flat SID8 callable address.
+    // Keep these rows separate from the historical Canon operation registry:
+    // equal payload spelling does not grant a current-domain identity.
+    s_expr.push_str("))\\n");
+    s_expr.push_str(" (current-x86-mechanisms\\n  . (");
+    let current_mechanisms = [
+        ("atom-predicate-d1", "PrimOp::CompilerMechanism(AtomPredicateD1)", "wsm_atom_predicate_bit", "tests/wsm_os_current_x86_bridge_test.rs"),
+        ("atom-equality-d1", "PrimOp::CompilerMechanism(AtomEqualityD1)", "wsm_eq_predicate_bit", "tests/wsm_os_current_x86_bridge_test.rs"),
+        ("pair-construct", "PrimOp::CompilerMechanism(PairConstruct)", "wsm_cons", "tests/wsm_os_current_x86_bridge_test.rs"),
+        ("pair-head", "PrimOp::CompilerMechanism(SelectorHead)", "wsm_car", "tests/wsm_os_current_x86_bridge_test.rs"),
+        ("pair-tail", "PrimOp::CompilerMechanism(SelectorTail)", "wsm_cdr", "tests/wsm_os_current_x86_bridge_test.rs"),
+        ("conditional-exact-d1", "PrimOp::CompilerConditionalExactD1(ConditionalD1)", "wsm_predicate_bit_bits", "tests/wsm_os_current_x86_bridge_test.rs"),
+    ];
+    for (i, (name, ir, import, witness)) in current_mechanisms.iter().enumerate() {
+        if i > 0 {
+            s_expr.push_str("\\n    ");
+        }
+        s_expr.push_str(&format!(
+            "((mechanism . {name}) (cml-ir . {:?}) (runtime-import . {import}) (target-abi-version . 11) (status . evidence-backed) (witness . {witness}))",
+            ir
+        ));
+    }
+    s_expr.push_str(")))\\n");
 
     let operations_path = PathBuf::from(&manifest_dir)
         .join("contracts")
