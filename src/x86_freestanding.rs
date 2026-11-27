@@ -1454,9 +1454,7 @@ fn preflight_def_body(
             }
             Ok(())
         }
-        Ir::Cond { .. } | Ir::CondMatch { .. } => {
-            Err(CompileError::LegacyIdentityForbidden)
-        }
+        Ir::Cond { .. } | Ir::CondMatch { .. } => Err(CompileError::LegacyIdentityForbidden),
         Ir::Let {
             bindings: let_bindings,
             body,
