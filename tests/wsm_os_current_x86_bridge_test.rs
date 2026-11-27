@@ -534,7 +534,10 @@ fn current_sens_d1_eq_cond_wraps_explicit_mmio_machine_operations() {
         MachineOp::MmioRead32,
     ] {
         assert_eq!(
-            machine_ops.iter().filter(|actual| **actual == operation).count(),
+            machine_ops
+                .iter()
+                .filter(|actual| **actual == operation)
+                .count(),
             1,
             "target mechanism {operation:?} must occur exactly once"
         );
@@ -550,12 +553,18 @@ fn current_sens_d1_eq_cond_wraps_explicit_mmio_machine_operations() {
         "wsm_eq_predicate_bit",
         "wsm_predicate_bit_bits",
     ] {
-        assert!(assembly.contains(&format!("call {import}")), "missing {import}");
+        assert!(
+            assembly.contains(&format!("call {import}")),
+            "missing {import}"
+        );
     }
     assert!(!assembly.contains("call wsm_eq\\n"));
     assert!(!assembly.contains("call wsm_atom\\n"));
     assert!(
-        !lowered.ir.iter().any(|node| matches!(node, Ir::Sid(_) | Ir::Builtin(_))),
+        !lowered
+            .ir
+            .iter()
+            .any(|node| matches!(node, Ir::Sid(_) | Ir::Builtin(_))),
         "current SENS/MMIO source must not leak legacy callable IR"
     );
 
@@ -614,7 +623,11 @@ fn write_current_sens_asm_from_env(name: &str, assembly: &str) {
 fn current_sens_bounded_mmio_poll_uses_only_d1_eq_cond_and_typed_machine_ops() {
     for (name, expected_status, output_env) in [
         ("ack", 1_u64, "CML_CURRENT_SENS_MMIO_ACK_ASM_OUT"),
-        ("never-ready", 4_u64, "CML_CURRENT_SENS_MMIO_NEVER_READY_ASM_OUT"),
+        (
+            "never-ready",
+            4_u64,
+            "CML_CURRENT_SENS_MMIO_NEVER_READY_ASM_OUT",
+        ),
     ] {
         let source = bounded_current_sens_mmio_poll_source(expected_status);
         let lowered = lower_current_sens_source(&source, pinned_compiler_export())
