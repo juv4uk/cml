@@ -509,7 +509,7 @@ fn lower_call(func: &str, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
 /// spelling selects a mechanism, and it happens once, at the reader boundary.
 /// After this point the mechanism travels as a `MachineOp` value, never as
 /// text.
-fn target_abi_mechanism(func: &str) -> Option<MachineOp> {
+pub(crate) fn target_abi_mechanism(func: &str) -> Option<MachineOp> {
     match func {
         "pci-config-capability" | "PCI-CONFIG-CAPABILITY" => Some(MachineOp::PciConfigCapability),
         "pci-config-read16" | "PCI-CONFIG-READ16" => Some(MachineOp::PciConfigRead16),
@@ -520,7 +520,7 @@ fn target_abi_mechanism(func: &str) -> Option<MachineOp> {
     }
 }
 
-fn target_abi_mechanism_name(op: MachineOp) -> &'static str {
+pub(crate) fn target_abi_mechanism_name(op: MachineOp) -> &'static str {
     match op {
         MachineOp::PciConfigCapability => "pci-config-capability",
         MachineOp::PciConfigRead16 => "pci-config-read16",
@@ -531,7 +531,7 @@ fn target_abi_mechanism_name(op: MachineOp) -> &'static str {
     }
 }
 
-fn target_abi_mechanism_arity(op: MachineOp) -> usize {
+pub(crate) fn target_abi_mechanism_arity(op: MachineOp) -> usize {
     match op {
         MachineOp::PciConfigCapability | MachineOp::MmioCapability => 0,
         MachineOp::PciConfigRead16 => 5,
