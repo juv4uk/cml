@@ -986,12 +986,42 @@ fn main() {
     s_expr.push_str("))\n");
     s_expr.push_str(" (current-x86-mechanisms\n  . (");
     let current_mechanisms = [
-        ("atom-predicate-d1", "PrimOp::CompilerMechanism(AtomPredicateD1)", "wsm_atom_predicate_bit", "tests/wsm_os_current_x86_bridge_test.rs"),
-        ("atom-equality-d1", "PrimOp::CompilerMechanism(AtomEqualityD1)", "wsm_eq_predicate_bit", "tests/wsm_os_current_x86_bridge_test.rs"),
-        ("pair-construct", "PrimOp::CompilerMechanism(PairConstruct)", "wsm_cons", "tests/wsm_os_current_x86_bridge_test.rs"),
-        ("pair-head", "PrimOp::CompilerMechanism(SelectorHead)", "wsm_car", "tests/wsm_os_current_x86_bridge_test.rs"),
-        ("pair-tail", "PrimOp::CompilerMechanism(SelectorTail)", "wsm_cdr", "tests/wsm_os_current_x86_bridge_test.rs"),
-        ("conditional-exact-d1", "PrimOp::CompilerConditionalExactD1(ConditionalD1)", "wsm_predicate_bit_bits", "tests/wsm_os_current_x86_bridge_test.rs"),
+        (
+            "atom-predicate-d1",
+            "PrimOp::CompilerMechanism(AtomPredicateD1)",
+            "wsm_atom_predicate_bit",
+            "tests/wsm_os_current_x86_bridge_test.rs",
+        ),
+        (
+            "atom-equality-d1",
+            "PrimOp::CompilerMechanism(AtomEqualityD1)",
+            "wsm_eq_predicate_bit",
+            "tests/wsm_os_current_x86_bridge_test.rs",
+        ),
+        (
+            "pair-construct",
+            "PrimOp::CompilerMechanism(PairConstruct)",
+            "wsm_cons",
+            "tests/wsm_os_current_x86_bridge_test.rs",
+        ),
+        (
+            "pair-head",
+            "PrimOp::CompilerMechanism(SelectorHead)",
+            "wsm_car",
+            "tests/wsm_os_current_x86_bridge_test.rs",
+        ),
+        (
+            "pair-tail",
+            "PrimOp::CompilerMechanism(SelectorTail)",
+            "wsm_cdr",
+            "tests/wsm_os_current_x86_bridge_test.rs",
+        ),
+        (
+            "conditional-exact-d1",
+            "PrimOp::CompilerConditionalExactD1(ConditionalD1)",
+            "wsm_predicate_bit_bits",
+            "tests/wsm_os_current_x86_bridge_test.rs",
+        ),
     ];
     for (i, (name, ir, import, witness)) in current_mechanisms.iter().enumerate() {
         if i > 0 {
