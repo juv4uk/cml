@@ -1079,9 +1079,7 @@ fn preflight_lambda_body(
             }
             Ok(())
         }
-        Ir::Cond { .. } | Ir::CondMatch { .. } => {
-            Err(CompileError::LegacyIdentityForbidden)
-        }
+        Ir::Cond { .. } | Ir::CondMatch { .. } => Err(CompileError::LegacyIdentityForbidden),
         Ir::App { func, args } => {
             if matches!(func.as_ref(), Ir::Sid(_)) {
                 return Err(CompileError::LegacyIdentityForbidden);
@@ -1737,9 +1735,7 @@ impl Emitter {
                     self.emit_fixed_arity_closure_call(func, args)
                 }
             }
-            Ir::Cond { .. } | Ir::CondMatch { .. } => {
-                Err(CompileError::LegacyIdentityForbidden)
-            },
+            Ir::Cond { .. } | Ir::CondMatch { .. } => Err(CompileError::LegacyIdentityForbidden),
             Ir::Let { bindings, body } => {
                 // Top-level `let` binds in parallel: evaluate every value in
                 // the enclosing environment, then install the name->slot
@@ -3370,7 +3366,6 @@ impl Emitter {
             other => self.emit_ir(other),
         }
     }
-
 }
 
 /// Resolve the path to the asm nucleus (`nucleus.s`), used for freestanding x86 linking and witnesses.
