@@ -11,7 +11,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use cml::sens_current_lowering::lower_current_sens_source;
-use cml::witness_bridge::{execute_x86_actual, execute_x86_predicate_bit_actual};
+use cml::witness_bridge::execute_x86_predicate_bit_actual;
 use cml::x86_freestanding::X86FreestandingBackend;
 use cml::{lower, parser};
 use sens::{Session, eval_program, load_core_library};
@@ -171,18 +171,17 @@ fn executed_cml_actual_is_judged_only_by_lisp_owned_witness_logic() {
         .expect("target runtime must verify the exact D1 PredicateBit carrier");
     lisp_owned_verdict_passes(row, &actual);
 
-    // Negative control: the old SID/truthiness path must NOT be accepted as
-    // current D1, even if its historical result is the symbol t.
+    // Negative control: the old SID/truthiness path must not enter the
+    // production freestanding x86 backend, even if its historical result
+    // used to be interpreted as the symbol t.
     let expressions =
-        parser::parse(source).expect("historical compiler-corpus witness must remain parseable");
+        parser::parse(source).expect("historical compiler-corpus witness remains readable");
     let program = lower::lower_program(&expressions)
-        .expect("historical compiler-corpus witness must remain lowerable");
-    let old_assembly = X86FreestandingBackend::new()
-        .compile_program(&program)
-        .expect("historical witness still compiles as compatibility evidence");
-    assert!(
-        execute_x86_predicate_bit_actual(&old_assembly).is_err(),
-        "historical Symbol(t) is not an exact D1 PredicateBit"
+        .expect("historical parser may retain the archived surface syntax");
+    assert_eq!(
+        X86FreestandingBackend::new().compile_program(&program),
+        Err(cml::x86_freestanding::CompileError::LegacyIdentityForbidden),
+        "historical SID8 source must be rejected before any machine code is emitted"
     );
 }
 
