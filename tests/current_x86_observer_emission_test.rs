@@ -18,10 +18,7 @@ fn pair(car: Ir, cdr: Ir) -> Ir {
 
 #[test]
 fn current_pair_mechanism_emits_the_third_generic_symbol_id() {
-    let program = vec![pair(
-        symbol("A"),
-        pair(symbol("B"), symbol("C")),
-    )];
+    let program = vec![pair(symbol("A"), pair(symbol("B"), symbol("C")))];
     let assembly = X86FreestandingBackend::new()
         .compile_program(&program)
         .expect("current PairConstruct mechanism must compile");
