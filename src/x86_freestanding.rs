@@ -932,7 +932,7 @@ fn preflight_env(
             }
         }
         Ir::Cond { .. } | Ir::CondMatch { .. } => {
-            Err(CompileError::LegacyIdentityForbidden)
+            return Err(CompileError::LegacyIdentityForbidden);
         }
         Ir::Let {
             bindings: let_bindings,
@@ -1196,7 +1196,7 @@ fn preflight_tail_body(
             }
         }
         Ir::Cond { .. } | Ir::CondMatch { .. } => {
-            Err(CompileError::LegacyIdentityForbidden)
+            return Err(CompileError::LegacyIdentityForbidden);
         }
         Ir::Let {
             bindings: let_bindings,
