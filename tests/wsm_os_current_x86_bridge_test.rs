@@ -590,6 +590,54 @@ fn current_sens_d1_eq_cond_wraps_explicit_mmio_machine_operations() {
     }
 }
 
+#[test]
+fn current_sens_selector_on_fixnum_emits_typed_runtime_failure() {
+    // The exact current SENS D3 SelectorHead role (ук "перше") must reach the
+    // WSM runtime as a typed mechanism call. A fixnum is not a pair, so the
+    // runtime must report TYPE/source=0/offending-value=91, not a legacy SID
+    // dispatch failure and not a successful RESULT.
+    let source = "(перше 11)";
+    let lowered = lower_current_sens_source(source, pinned_compiler_export())
+        .expect("current SENS SelectorHead source must lower through verified registry");
+    assert_eq!(
+        lowered.authority,
+        cml::sens_domain_bridge::pinned_authority().expect("pinned SENS provenance")
+    );
+    assert!(!lowered.authority.language_contract_version.is_empty());
+
+    let assembly = X86FreestandingBackend::new()
+        .compile_program(&lowered.ir)
+        .expect("verified current SENS SelectorHead must compile");
+    assert!(assembly.contains("call wsm_car"));
+    assert!(!assembly.contains("call wsm_eq\\n"));
+    assert!(!assembly.contains("call wsm_atom\\n"));
+
+    let undefined = assemble_and_undefined_symbols(&assembly);
+    assert!(
+        undefined.contains("wsm_car"),
+        "typed selector must use the runtime car import: {undefined:?}"
+    );
+    let ratified: BTreeSet<String> = wsm_os_target::RUNTIME_IMPORTS
+        .iter()
+        .map(|name| (*name).to_string())
+        .collect();
+    assert!(
+        undefined.is_subset(&ratified),
+        "current SENS selector escaped target ABI v11: {undefined:?}"
+    );
+
+    if let Some(path) = std::env::var_os("CML_CURRENT_SENS_TYPE_FAILURE_ASM_OUT") {
+        use std::io::Write;
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)
+            .expect("create-only current SENS type-failure assembly output");
+        file.write_all(assembly.as_bytes())
+            .expect("write current SENS type-failure assembly output");
+    }
+}
+
 fn bounded_current_sens_mmio_poll_source(expected_status: u64) -> String {
     // A finite 64-clause D3:110 scan. Each clause evaluates one exact D1 EQ
     // over a volatile MMIO read; no legacy SID identity, recursive host loop,
