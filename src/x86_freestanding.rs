@@ -1016,11 +1016,6 @@ fn preflight_env(
                 "Builtin value in x86 preflight",
             ));
         }
-        Ir::CondMatch { .. } => {
-            return Err(CompileError::UnsupportedVariant(
-                "CondMatch in x86 preflight",
-            ));
-        }
     }
     Ok(())
 }
@@ -3375,9 +3370,6 @@ impl Emitter {
             other => self.emit_ir(other),
         }
     }
-
-    /// Cond emission in a tail-call context: branch bodies use `emit_tail_body`
-    /// so that `TailSelfCall` nodes within them produce `jmp` rather than `call`.
 
 }
 
