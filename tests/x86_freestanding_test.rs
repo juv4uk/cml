@@ -28,7 +28,11 @@ fn assemble_and_undefined_symbols(assembly: &str, stem: &str) -> BTreeSet<String
         String::from_utf8_lossy(&assembled.stderr)
     );
 
-    let nm = Command::new("nm").arg("-u").arg(&object).output().expect("nm must execute");
+    let nm = Command::new("nm")
+        .arg("-u")
+        .arg(&object)
+        .output()
+        .expect("nm must execute");
     assert!(nm.status.success(), "nm must inspect object");
     let _ = fs::remove_file(source);
     let _ = fs::remove_file(object);
@@ -50,8 +54,12 @@ fn scalar_and_quoted_data_compile_deterministically() {
         }),
     ];
     let backend = X86FreestandingBackend::new();
-    let first = backend.compile_program(&program).expect("scalar data admitted");
-    let second = backend.compile_program(&program).expect("repeat build admitted");
+    let first = backend
+        .compile_program(&program)
+        .expect("scalar data admitted");
+    let second = backend
+        .compile_program(&program)
+        .expect("repeat build admitted");
     assert_eq!(first, second);
     let expected = wsm_os_target::encode_fixnum(42).expect("42 fits the target");
     assert!(first.contains(&format!("movabsq ${expected}, %rax")));
@@ -74,7 +82,10 @@ fn bounded_lambda_uses_the_runtime_closure_mechanism() {
         .iter()
         .map(|item| (*item).to_string())
         .collect();
-    assert!(imports.is_subset(&allowed), "unratified runtime imports: {imports:?}");
+    assert!(
+        imports.is_subset(&allowed),
+        "unratified runtime imports: {imports:?}"
+    );
 }
 
 #[test]
