@@ -96,6 +96,8 @@ jobs:
           grep -Fq 'movabsq $28, %rax' "$RUNNER_TEMP/wsm-os-observer.s"
           as --64 "$RUNNER_TEMP/wsm-os-observer.s" -o "$RUNNER_TEMP/wsm-os-observer.o"
           nm -u "$RUNNER_TEMP/wsm-os-observer.o"
+      # MMIO DeviceStatus is tested as compiler-owned MachinePrim IR,
+      # never by reviving the historical SID8 surface-call path.
       - name: Current MMIO hardware mechanism IR
         working-directory: cml
         run: cargo test --test current_x86_mmio_device_status_test -- --nocapture
