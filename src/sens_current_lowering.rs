@@ -317,6 +317,33 @@ fn lower_expr(expr: &Expr, registry: &VerifiedCurrentRegistry) -> Result<Ir, Cur
             if items.is_empty() {
                 return Ok(Ir::Nil);
             }
+
+            // Target device access is a CML-owned machine mechanism, not a
+            // SENS language identity. Admit only the existing closed MachineOp
+            // names and arities; pass the operation as typed IR, never as a
+            // runtime name or legacy SID. SENS still owns every language role
+            // in the surrounding expression (ATOM/EQ/COND, lambda, define).
+            if let ExprKind::Symbol(surface) = &items[0].kind {
+                if let Some(operation) = crate::lower::target_abi_mechanism(surface) {
+                    let expected = crate::lower::target_abi_mechanism_arity(operation);
+                    let actual = items.len() - 1;
+                    if actual != expected {
+                        return Err(CurrentLowerError::Arity {
+                            role: crate::lower::target_abi_mechanism_name(operation),
+                            expected,
+                            actual,
+                        });
+                    }
+                    return Ok(Ir::MachinePrim {
+                        op: operation,
+                        args: items[1..]
+                            .iter()
+                            .map(|arg| lower_expr(arg, registry))
+                            .collect::<Result<Vec<_>, _>>()?,
+                    });
+                }
+            }
+
             let func = lower_expr(&items[0], registry)?;
             let args = items[1..]
                 .iter()
