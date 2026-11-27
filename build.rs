@@ -983,8 +983,8 @@ fn main() {
     // mechanism IR, never by reconstructing a flat SID8 callable address.
     // Keep these rows separate from the historical Canon operation registry:
     // equal payload spelling does not grant a current-domain identity.
-    s_expr.push_str("))\\n");
-    s_expr.push_str(" (current-x86-mechanisms\\n  . (");
+    s_expr.push_str("))\n");
+    s_expr.push_str(" (current-x86-mechanisms\n  . (");
     let current_mechanisms = [
         ("atom-predicate-d1", "PrimOp::CompilerMechanism(AtomPredicateD1)", "wsm_atom_predicate_bit", "tests/wsm_os_current_x86_bridge_test.rs"),
         ("atom-equality-d1", "PrimOp::CompilerMechanism(AtomEqualityD1)", "wsm_eq_predicate_bit", "tests/wsm_os_current_x86_bridge_test.rs"),
@@ -995,14 +995,14 @@ fn main() {
     ];
     for (i, (name, ir, import, witness)) in current_mechanisms.iter().enumerate() {
         if i > 0 {
-            s_expr.push_str("\\n    ");
+            s_expr.push_str("\n    ");
         }
         s_expr.push_str(&format!(
             "((mechanism . {name}) (cml-ir . {:?}) (runtime-import . {import}) (target-abi-version . 11) (status . evidence-backed) (witness . {witness}))",
             ir
         ));
     }
-    s_expr.push_str(")))\\n");
+    s_expr.push_str(")))\n");
 
     let operations_path = PathBuf::from(&manifest_dir)
         .join("contracts")
