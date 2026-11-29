@@ -11,6 +11,29 @@ use wasmparser::{Parser, Payload};
 
 struct TempModule(PathBuf);
 
+struct TempDirectory(PathBuf);
+
+impl TempDirectory {
+    fn new() -> Self {
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("system clock is after Unix epoch")
+            .as_nanos();
+        let path = std::env::temp_dir().join(format!(
+            "cml-wasi-cli-{}-{nonce}",
+            std::process::id()
+        ));
+        fs::create_dir(&path).expect("temporary directory is created");
+        Self(path)
+    }
+}
+
+impl Drop for TempDirectory {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
 impl TempModule {
     fn new() -> Self {
         let nonce = SystemTime::now()
@@ -180,6 +203,55 @@ fn wasi_preview1_preserves_exact_d1_eq_and_two_field_cond() {
         String::from_utf8_lossy(&result.stderr)
     );
     assert_eq!(result.stdout, b"#<d1 1>\n23\n");
+}
+
+#[test]
+fn wasi_cli_compiles_verified_current_sens_source() {
+    let source = concat!(
+        "(сполучити (як-є A) (як-є B))\n",
+        "(за-умовою ((тотожне? (як-є A) (як-є A)) 23) ((тотожне? (як-є A) (як-є B)) 31))\n",
+    );
+    let directory = TempDirectory::new();
+    let source_path = directory.0.join("program.lisp");
+    let export_path = directory.0.join("compiler-export.lisp");
+    let module_path = directory.0.join("program.wasm");
+    fs::write(&source_path, source).expect("SENS source is written");
+    fs::write(&export_path, pinned_compiler_export()).expect("verified SENS export is written");
+
+    let compile = Command::new(env!("CARGO_BIN_EXE_cml"))
+        .arg("wasi-sens")
+        .arg(&source_path)
+        .arg(&export_path)
+        .arg(&module_path)
+        .output()
+        .expect("CML CLI starts");
+    assert!(
+        compile.status.success(),
+        "CML SENS-to-WASI compilation failed: {}",
+        String::from_utf8_lossy(&compile.stderr)
+    );
+
+    let mut session = sens::Session::default();
+    let expected = source
+        .lines()
+        .map(|form| {
+            let result = sens::eval_program(form, &mut session)
+                .expect("SENS oracle evaluates each source form");
+            format!("{}\n", result.value)
+        })
+        .collect::<String>();
+    let wasmtime = std::env::var_os("WASMTIME").unwrap_or_else(|| "wasmtime".into());
+    let execution = Command::new(wasmtime)
+        .arg("run")
+        .arg(&module_path)
+        .output()
+        .expect("Wasmtime is available on PATH");
+    assert!(
+        execution.status.success(),
+        "Wasmtime failed: {}",
+        String::from_utf8_lossy(&execution.stderr)
+    );
+    assert_eq!(execution.stdout, expected.as_bytes());
 }
 
 #[test]

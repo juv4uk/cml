@@ -23,6 +23,37 @@ generated C to the compiler's stdin using this target invocation:
 clang --target=wasm32-wasip1 -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections -std=gnu11 -x c - -o witness.wasm
 ```
 
+## SENS source to WASI
+
+`cml wasi-sens <source.lisp> <compiler-export.lisp> <output.wasm>` compiles
+the admitted SENS source path, separately from the historical CML reader used
+by `cml wasi`. Generate the proof-carrying export from this checkout's pinned
+SENS source, then compile and run a source file:
+
+```text
+mkdir -p target
+cargo run --manifest-path external/sens/Cargo.toml -p xtask -- compiler-export > target/sens-compiler-export.lisp
+cargo run --locked -- wasi-sens path/to/program.lisp target/sens-compiler-export.lisp target/program.wasm
+wasmtime run target/program.wasm
+```
+
+The current-source CLI E2E compiles both a pair construction and a conditional
+from one SENS source file:
+
+```lisp
+(сполучити (як-є A) (як-є B))
+(за-умовою ((тотожне? (як-є A) (як-є A)) 23) ((тотожне? (як-є A) (як-є B)) 31))
+```
+
+The test runs the module and compares the complete stdout byte-for-byte with
+the pinned SENS evaluator; the observed output is `(A . B)\n23\n`. The
+compiler verifies the exported nine-mechanism closure and its pinned
+compiler-nucleus digest before lowering; unsupported source forms and IR still
+fail closed. This demonstrates only the current-source subset admitted by
+`lower_current_sens_source` and the WASI backend. It does not claim complete
+SENS Contract 12.0 source parity, Preview 2/component support, a shared WIT
+interface, or a change to CML's global compatibility contract.
+
 Before spawning Clang, the backend removes host `CPATH`, `C_INCLUDE_PATH`,
 `CPLUS_INCLUDE_PATH`, Objective-C include paths, `LIBRARY_PATH`,
 `COMPILER_PATH`, and `GCC_EXEC_PREFIX`. This prevents a host sysroot from

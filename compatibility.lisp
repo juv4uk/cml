@@ -42,10 +42,15 @@
                                         quote lambda application cond-compatibility cond-match
                                         let top-level-def sid8-compatibility-callables
                                         i32-buffer numeric-buffer-map-i32
-                                        current-d1-eq current-two-field-cond))
+                                        current-pair-construct current-d1-eq current-two-field-cond))
                   (fail-closed . (float f32-buffer builtin direct-legacy-prim machine-prim
                                   mmio tail-self-call unknown-sid-callable
                                   rational-denominator-over-i64))
+                  (sens-source-admission . ((command . "cml wasi-sens")
+                                            (requires . proof-carrying-compiler-export)
+                                            (verified-source-forms . (current-pair-construct current-d1-eq current-two-field-cond))
+                                            (verified-by . "tests/wasi_backend_test.rs")
+                                            (contract-12-source-parity . not-claimed)))
                   (verified-by . "tests/wasi_backend_test.rs")
                   (semantic-scope . ((cml-supported-contract . (2 0))
                                      (sens-build-source-sha . "d0787a40fcea36501747732aa61b6de19fe29c70")

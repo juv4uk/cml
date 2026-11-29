@@ -11,7 +11,7 @@ use std::path::PathBuf;
 
 fn usage() -> ! {
     eprintln!(
-        "Usage:\n  cml <file.lisp>                  emit fpga-lisp assembly\n  cml build <file.lisp> [-o out] [--keep-c]\n                                   COMPILER-01: C backend \u{2192} native executable\n  cml wasi <file.lisp> <output.wasm> compile for wasm32-wasip1\n  cml x86-asm <file.lisp>          emit x86 freestanding assembly\n  cml x86-elf <file.lisp> <output> link x86 freestanding ELF"
+        "Usage:\n  cml <file.lisp>                  emit fpga-lisp assembly\n  cml build <file.lisp> [-o out] [--keep-c]\n                                   COMPILER-01: C backend \u{2192} native executable\n  cml wasi <file.lisp> <output.wasm> compile for wasm32-wasip1\n  cml wasi-sens <source.lisp> <compiler-export.lisp> <output.wasm>\n                                   compile admitted SENS source for wasm32-wasip1\n  cml x86-asm <file.lisp>          emit x86 freestanding assembly\n  cml x86-elf <file.lisp> <output> link x86 freestanding ELF"
     );
     std::process::exit(1);
 }
@@ -26,6 +26,15 @@ fn main() {
     if args.get(1).map(|s| s.as_str()) == Some("build") {
         run_build(&args[2..]);
         return;
+    }
+    if args.get(1).map(|s| s.as_str()) == Some("wasi-sens") {
+        match args.as_slice() {
+            [_, _, source, compiler_export, output] => {
+                run_wasi_sens(source, compiler_export, output);
+                return;
+            }
+            _ => usage(),
+        }
     }
 
     let (x86_asm, x86_elf, wasi, filename, output) = match args.as_slice() {
@@ -147,6 +156,29 @@ fn run_build(args: &[String]) {
         std::process::exit(1);
     }
     eprintln!("wrote {}", output.display());
+}
+
+fn run_wasi_sens(source_path: &str, compiler_export_path: &str, output_path: &str) {
+    let source = fs::read_to_string(source_path).unwrap_or_else(|err| {
+        eprintln!("Error reading SENS source {source_path}: {err}");
+        std::process::exit(1);
+    });
+    let compiler_export = fs::read_to_string(compiler_export_path).unwrap_or_else(|err| {
+        eprintln!("Error reading SENS compiler export {compiler_export_path}: {err}");
+        std::process::exit(1);
+    });
+    let lowered = cml::sens_current_lowering::lower_current_sens_source(&source, &compiler_export)
+        .unwrap_or_else(|err| {
+            eprintln!("SENS source lowering error: {err}");
+            std::process::exit(1);
+        });
+
+    WasiBackend::new()
+        .compile_program(&lowered.ir, output_path)
+        .unwrap_or_else(|err| {
+            eprintln!("SENS WASI compile error: {err}");
+            std::process::exit(1);
+        });
 }
 
 fn fatal(message: &str) -> ! {
