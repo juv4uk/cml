@@ -1,7 +1,7 @@
 use cml::ir::{Ir, PrimOp};
 use cml::sens_current_lowering::lower_current_sens_source;
 use cml::{lower, macros::MacroExpander, parser, wasi_backend::WasiBackend};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -77,12 +77,24 @@ fn compile_and_run(program: &[Ir], module: &TempModule) -> std::process::Output 
     assert!(wasm.starts_with(b"\0asm"), "output is a WebAssembly binary");
 
     let mut imports = BTreeSet::new();
+    let mut exports = BTreeMap::new();
+    let mut has_start_section = false;
     for payload in Parser::new(0).parse_all(&wasm) {
-        if let Payload::ImportSection(section) = payload.expect("valid WebAssembly section") {
-            for import in section {
-                let import = import.expect("valid WebAssembly import");
-                imports.insert((import.module.to_owned(), import.name.to_owned()));
+        match payload.expect("valid WebAssembly section") {
+            Payload::ImportSection(section) => {
+                for import in section {
+                    let import = import.expect("valid WebAssembly import");
+                    imports.insert((import.module.to_owned(), import.name.to_owned()));
+                }
             }
+            Payload::ExportSection(section) => {
+                for export in section {
+                    let export = export.expect("valid WebAssembly export");
+                    exports.insert(export.name.to_owned(), export.kind);
+                }
+            }
+            Payload::StartSection { .. } => has_start_section = true,
+            _ => {}
         }
     }
     assert!(imports.contains(&("wasi_snapshot_preview1".into(), "fd_write".into())));
@@ -96,6 +108,18 @@ fn compile_and_run(program: &[Ir], module: &TempModule) -> std::process::Output 
     assert!(
         unexpected.is_empty(),
         "unexpected WASI capability imports {unexpected:?}; full import set: {imports:?}"
+    );
+    assert_eq!(
+        exports,
+        BTreeMap::from([
+            ("_start".to_owned(), wasmparser::ExternalKind::Func),
+            ("memory".to_owned(), wasmparser::ExternalKind::Memory),
+        ]),
+        "unexpected WebAssembly exports"
+    );
+    assert!(
+        !has_start_section,
+        "the WASI command module must not define a WebAssembly Start section"
     );
 
     let wasmtime = std::env::var_os("WASMTIME").unwrap_or_else(|| "wasmtime".into());

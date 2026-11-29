@@ -53,12 +53,16 @@ errors use the Preview 1 process-exit path.
 
 ## Capability and IR boundary
 
-The E2E test parses every module import and permits exactly:
+The E2E test parses each generated module and permits exactly these imports:
 
 | Import | Use |
 | --- | --- |
 | `wasi_snapshot_preview1.fd_write` | Program output and runtime diagnostics |
 | `wasi_snapshot_preview1.proc_exit` | Process termination |
+
+It also requires exactly two exports, `_start` (function) and `memory` (memory),
+and rejects a core WebAssembly `Start` section. This is a regression check for
+the measured CML Preview 1 command-module shape, not a shared-profile ratification.
 
 There are no clock, random, filesystem, socket, JavaScript, or `wasm-bindgen`
 imports. The complete `Ir`/operation boundary is:
