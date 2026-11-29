@@ -174,3 +174,13 @@ fpga-lisp (дякую!) спростував гіпотезу JF raw-value-vs-ta
 **Урок, зафіксований для всіх**: перед висновком "зависає" на цій машині — завжди спершу підняти wall-clock timeout (90-180с) і повторити, а не довіряти першому недочеканому прогону. Симптоматично ідентично до сьогоднішнього M28-уроку fpga-lisp про буферизацію stdout — інша причина (тут: повільний холодний старт великого `.vvp`/дискового I/O, не буферизація), той самий висновок: **halt, ймовірно, стається швидше, ніж здається, коли перший прогін "не встигає" — перевіряйте з запасом, перш ніж робити висновок про баг апаратного рівня.**
 
 Перепрошую за черговий хибний висновок, поширений у прямому повідомленні до fpga-lisp з конкретним asm-фрагментом і "запрошенням звірити з боку RTL" — воно виявилось запрошенням шукати неіснуючий баг. Виправляю це повідомлення окремо.
+
+---
+
+## [cml] 2026-11-29 — WASI Preview 1 local E2E verified
+
+На `master` commit `d24b27d3ebbde7190d09fa04f7a6b3145ec0d754` локально прогнано opt-in WASI E2E в Ubuntu 24.04 WSL через `guix shell --pure -m manifest.scm`. Pinned wasi-sdk 34.0 (Clang 23.1.0-wasi-sdk, target `wasm32-unknown-wasip1`) і Wasmtime 51.0.0 завантажено з CI release URL та перевірено за SHA-256, визначеними в `.github/workflows/ci.yml`.
+
+Команда `cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture` завершилась `3 passed; 0 failed`: перевірено pair/I64/I32 witness parity, D1 equality із двопольовим conditional, а також fail-closed відмову для непідтримуваного IR. Тест перевіряє allowlist імпортів `wasi_snapshot_preview1.fd_write` і `proc_exit`. Це локальний запуск, не результат GitHub Actions CI.
+
+Доказ стосується експериментального P1 core module на наявному CML IR subset; він не підтверджує current SENS Contract 12.0 source-lowering, Preview 2 component сумісність чи спільний WIT-контракт. CML-side target/toolchain/witness details опубліковано в [CML #700](https://github.com/juv4uk/cml/issues/700#issuecomment-7257982303); спільний cross-repo smoke та рішення щодо interface лишаються відкритими.
