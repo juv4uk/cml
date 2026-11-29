@@ -82,6 +82,41 @@ imports. The complete `Ir`/operation boundary is:
 | `MachinePrim` | Rejected | All `MachineOp`s (`Rdtsc`, PCI-config, MMIO) fail before Clang; none is mapped to a host import. |
 | `TailSelfCall` | Rejected | No WASI-specific loop lowering is implemented. |
 
+## Import inventory / Перелік імпортів
+
+For a generated module, list its observed imports with:
+
+```text
+cargo run --locked --bin cml-wasm-imports -- witness.wasm
+```
+
+The command accepts only a WebAssembly core module, reads its `ImportSection`,
+and prints unique `module.field` names in sorted order. It rejects Preview 2
+components rather than reporting them as empty core-module inventories, and it
+does not replace WebAssembly validation or runtime execution.
+
+Reproduce the checked-in CONS witness with:
+
+```text
+cargo run --locked --bin cml -- wasi tests/fixtures/wasi_cons_witness.lisp target/cml-cons.wasm
+cargo run --locked --bin cml-wasm-imports -- target/cml-cons.wasm
+wasmtime run target/cml-cons.wasm
+```
+
+The observed output is `(A . B)` and the imports are
+`wasi_snapshot_preview1.fd_write` and `wasi_snapshot_preview1.proc_exit`.
+
+Для переліку імпортів згенерованого модуля використовуйте команду
+`cml-wasm-imports` вище. Вона приймає лише WebAssembly core module, читає його
+`ImportSection` і друкує унікальні `module.field` у відсортованому порядку.
+P2-компоненти відхиляються, а не подаються як модулі без імпортів; це не
+замінює валідацію модуля чи запуск runtime.
+
+Повторне виконання свідка CONS: спочатку зберіть `.wasm` командою `cml wasi`
+вище, потім перелічіть імпорти й запустіть його через `wasmtime`. Очікуваний
+stdout — `(A . B)`, дозволені імпорти —
+`wasi_snapshot_preview1.fd_write` та `wasi_snapshot_preview1.proc_exit`.
+
 The existing C backend also retains a bounded **historical CML callable
 compatibility projection** for source forms lowered as `Ir::Sid`/`App(Sid)`:
 `atom`, `eq`, `cons`, `car`, `cdr`, `+`, `-`, `*`, `/`, `<`, `=`, `equal?`,
@@ -124,3 +159,11 @@ cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture
 The CI job downloads both release assets by version and verifies their
 published SHA-256 digests before running this test. The existing x86-64/QEMU
 tests remain a separate, unchanged check.
+
+The import inventory CLI unit tests are run with
+`cargo test --locked --bin cml-wasm-imports`. The WASI E2E suite remains the
+separate check that compiled modules have only the permitted imports.
+
+Модуль імпортів перевіряється командою
+`cargo test --locked --bin cml-wasm-imports`; окремий набір тестів WASI E2E
+підтверджує, що зібрані модулі містять лише дозволені імпорти.
