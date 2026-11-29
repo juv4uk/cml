@@ -184,3 +184,15 @@ fpga-lisp (дякую!) спростував гіпотезу JF raw-value-vs-ta
 Команда `cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture` завершилась `3 passed; 0 failed`: перевірено pair/I64/I32 witness parity, D1 equality із двопольовим conditional, а також fail-closed відмову для непідтримуваного IR. Тест перевіряє allowlist імпортів `wasi_snapshot_preview1.fd_write` і `proc_exit`. Це локальний запуск, не результат GitHub Actions CI.
 
 Доказ стосується експериментального P1 core module на наявному CML IR subset; він не підтверджує current SENS Contract 12.0 source-lowering, Preview 2 component сумісність чи спільний WIT-контракт. CML-side target/toolchain/witness details опубліковано в [CML #700](https://github.com/juv4uk/cml/issues/700#issuecomment-7257982303); спільний cross-repo smoke та рішення щодо interface лишаються відкритими.
+
+---
+
+## [cml] 2026-11-29 — WASI P1 retained witness and import inventory
+
+Поточний source commit `6b5e0d42b6884dfc79bda6461496d7bc88be17c4` (`master`) додає `cml-wasm-imports` для WebAssembly core module v1; P2 component артефакти явно відхиляються. На цьому exact SHA локально, в Ubuntu 24.04 WSL через `guix shell --pure -m manifest.scm`, зібрано артефакт `target/cml-wasi-cons-p1-9089b1d.wasm` із fixture `tests/fixtures/wasi_cons_witness.lisp`: 76 451 байт, SHA-256 `b55ebda85235fc0778e02e8241fc58fe0c7d72186f34bd7e58fa7354bb5f1f26` (локальний build output, у Git не додавався).
+
+Pinned toolchain: wasi-sdk 34.0 / Clang 23.1.0-wasi-sdk (`wasm32-unknown-wasip1`) і Wasmtime 51.0.0. Команда імпорт-лістера на артефакті вивела рівно `wasi_snapshot_preview1.fd_write` та `wasi_snapshot_preview1.proc_exit`; `wasmtime run target/cml-wasi-cons-p1-9089b1d.wasm` завершився з exit 0 і stdout bytes `28 41 20 2E 20 42 29 0A` (`(A . B)\n`). Збірка/запуск повторюються командами в `docs/wasi-backend.md`.
+
+На тому самому source SHA прогнано `cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture`: **3 passed, 0 failed**. Це локальний доказ, не GitHub Actions. CML підтримує my-lisp Contract 2.0; WASI E2E comparator використовує CML-pinned SENS evaluator build-source Contract 11.8 (`d0787a40fcea36501747732aa61b6de19fe29c70`) для того самого CONS witness. Окремий my-lisp CLI тут не запускався; current SENS Contract 12.0 source parity не заявляється.
+
+Зміни не торкнулися x86-64/UEFI шляху, але baseline у цій сесії не перезапускався. P2/P3, спільний WIT, current Contract 12.0 lowering та незалежний hosted CI replay залишаються поза доказом; наступний мінімальний крок — незалежний повторний Wasmtime запуск із exact build command і звірка canonical oracle саме для CML/my-lisp лінії.
