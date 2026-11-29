@@ -133,6 +133,15 @@ fn ci_resolves_active_my_lisp_revisions_from_the_channel_manifest() {
         !revision_test.contains("const MY_LISP_SHA"),
         "#84 revision contract test must not own a second my-lisp SHA constant"
     );
+
+    let hosted_workflow = fs::read_to_string(".github/workflows/ci-hosted.yml")
+        .expect("manual hosted workflow should be readable");
+    assert!(
+        hosted_workflow.contains("steps.revisions.outputs.supported_pin_sha")
+            && hosted_workflow.contains("path: sens-supported")
+            && hosted_workflow.contains("--sens-dir ../sens-supported"),
+        "Contract 11.8 oracle evidence must come from the explicit supported-pin checkout"
+    );
 }
 
 #[test]

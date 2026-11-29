@@ -10,12 +10,13 @@ default = []
 core1-t5-candidate = []
 gpu-wgpu = ["dep:pollster", "dep:wgpu"]
 gpu-cuda = ["dep:cudarc"]
+wasi-e2e = []
 
 [dependencies]
 cudarc = { version = "0.19.9", default-features = false, features = ["std", "driver", "nvrtc", "dynamic-loading", "cuda-12000"], optional = true }
 pollster = { version = "1.0.1", optional = true }
 wgpu = { version = "30.0.0", default-features = false, features = ["std", "wgsl", "vulkan", "gles"], optional = true }
-wsm-os-target = { git = "https://github.com/juv4uk/wsm-target-contract.git", rev = "b2176f95e1965d6c3c425dd42bde95958d5d4469" }
+wsm-os-target = { git = "https://github.com/juv4uk/wsm-target-contract.git", rev = "a4b6c44f59385dce3b3fdef6e40847fb42798ed1" }
 sens = { path = "external/sens/crates/sens" }
 
 [dev-dependencies]
@@ -25,8 +26,14 @@ sens = { path = "external/sens/crates/sens" }
 # in addition to its Rust API. This contract dependency is resolved from
 # external/sens; observed-current is evidence/drift input, not Cargo authority.
 sens = { path = "external/sens/crates/sens" }
+wasmparser = "=0.240.0"
 
 [[test]]
 name = "core1_t5_to_native_test"
 path = "tests/core1_t5_to_native_test.rs"
 required-features = ["core1-t5-candidate"]
+
+[[test]]
+name = "wasi_backend_test"
+path = "tests/wasi_backend_test.rs"
+required-features = ["wasi-e2e"]

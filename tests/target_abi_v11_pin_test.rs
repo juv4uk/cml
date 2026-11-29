@@ -1,5 +1,13 @@
 use wsm_os_target::{BoxedKind, BoxedPredicateBit, ErrorCode, PREDICATE_BIT_BITS, Tag};
 
+const EXPECTED_TARGET_ABI_REVISION: &str = "a4b6c44f59385dce3b3fdef6e40847fb42798ed1";
+const EXPECTED_TARGET_ABI_PROJECTION_SHA256: &str =
+    "ca9eab483faac8a09ff05adfe547b93e03580e1c78ee896c698ea2453e375ed5";
+const CARGO_MANIFEST: &str = include_str!("../Cargo.toml");
+const CARGO_LOCK: &str = include_str!("../Cargo.lock");
+const REPLAY_WORKFLOW: &str =
+    include_str!("../.github/workflows/contract12-d1-v11-replay.yml");
+
 #[test]
 fn pinned_target_abi_is_contract12_v11_authority() {
     assert_eq!(wsm_os_target::CONTRACT_SCHEMA, "wsm-os-target-v1");
@@ -61,4 +69,17 @@ fn pinned_target_abi_is_contract12_v11_authority() {
         wsm_os_target::CONTRACT_PROJECTION.contains("predicate-bit"),
         "pinned projection omitted PredicateBit representation"
     );
+}
+
+#[test]
+fn target_abi_revision_and_projection_digest_are_pinned_across_build_and_replay() {
+    assert!(CARGO_MANIFEST.contains(EXPECTED_TARGET_ABI_REVISION));
+    assert!(CARGO_LOCK.contains(EXPECTED_TARGET_ABI_REVISION));
+    assert!(REPLAY_WORKFLOW.contains(EXPECTED_TARGET_ABI_REVISION));
+
+    let projection_digest = sens::sha256_source(wsm_os_target::CONTRACT_PROJECTION.as_bytes())
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
+    assert_eq!(projection_digest, EXPECTED_TARGET_ABI_PROJECTION_SHA256);
 }

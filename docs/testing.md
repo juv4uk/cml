@@ -25,6 +25,17 @@ Run it locally:
 cargo test --test conformance_test
 ```
 
+The opt-in WASI Preview 1 proof is separate from the x86-64/QEMU suite. Set
+`WASI_CC` to a WASI-capable Clang and `WASMTIME` to Wasmtime, then run:
+
+```bash
+cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture
+```
+
+CI pins wasi-sdk 34.0 and Wasmtime 51.0.0 by SHA-256. This proves the existing
+CML IR subset on WASI; it does not claim current SENS Contract 12.0 source
+lowering. See [`wasi-backend.md`](wasi-backend.md).
+
 This requires, checked out as siblings of this repo (matching the `.github/workflows/ci.yml` layout):
 - `../my-lisp` — provides `tests/fixtures/conformance.my`
 - `../fpga-lisp` — provides `assembler.py` and the compiled `tb_cml_e2e.vvp` testbench
@@ -55,6 +66,17 @@ CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) checks out both s
 cargo test --test conformance_test
 ```
 
+Окреме WASI Preview 1 E2E-доведення не замінює x86-64/QEMU-набір. Вкажіть
+`WASI_CC` на Clang із WASI sysroot, `WASMTIME` на Wasmtime і запустіть:
+
+```bash
+cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture
+```
+
+CI фіксує wasi-sdk 34.0 і Wasmtime 51.0.0 за SHA-256. Це перевіряє наявний
+піднабір CML IR для WASI, але не заявляє lowering джерел поточного SENS
+Contract 12.0. Деталі: [`wasi-backend.md`](wasi-backend.md).
+
 Це вимагає, як сусідні репозиторії поряд із цим (той самий layout, що й у `.github/workflows/ci.yml`):
 - `../my-lisp` — надає `tests/fixtures/conformance.my`
 - `../fpga-lisp` — надає `assembler.py` і зібраний testbench `tb_cml_e2e.vvp`
@@ -84,6 +106,17 @@ Lokal ausführen:
 ```bash
 cargo test --test conformance_test
 ```
+
+Der optionale WASI-Preview-1-Nachweis läuft getrennt von der x86-64/QEMU-Suite.
+`WASI_CC` muss auf Clang mit WASI-Sysroot und `WASMTIME` auf Wasmtime zeigen:
+
+```bash
+cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture
+```
+
+CI pinnt wasi-sdk 34.0 und Wasmtime 51.0.0 per SHA-256. Dies belegt die
+WASI-Ausführung des vorhandenen CML-IR-Teilumfangs, nicht das aktuelle
+SENS-Contract-12.0-Source-Lowering. Siehe [`wasi-backend.md`](wasi-backend.md).
 
 Dies erfordert, als Geschwister dieses Repos ausgecheckt (gleiches Layout wie `.github/workflows/ci.yml`):
 - `../my-lisp` — liefert `tests/fixtures/conformance.my`

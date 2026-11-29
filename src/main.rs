@@ -3,6 +3,7 @@ use cml::compiler::{CompiledAssembly, Compiler};
 use cml::lower;
 use cml::macros::MacroExpander;
 use cml::parser;
+use cml::wasi_backend::WasiBackend;
 use cml::x86_freestanding::X86FreestandingBackend;
 use std::env;
 use std::fs;
@@ -10,7 +11,7 @@ use std::path::PathBuf;
 
 fn usage() -> ! {
     eprintln!(
-        "Usage:\n  cml <file.lisp>                  emit fpga-lisp assembly\n  cml build <file.lisp> [-o out] [--keep-c]\n                                   COMPILER-01: C backend \u{2192} native executable\n  cml x86-asm <file.lisp>          emit x86 freestanding assembly\n  cml x86-elf <file.lisp> <output> link x86 freestanding ELF"
+        "Usage:\n  cml <file.lisp>                  emit fpga-lisp assembly\n  cml build <file.lisp> [-o out] [--keep-c]\n                                   COMPILER-01: C backend \u{2192} native executable\n  cml wasi <file.lisp> <output.wasm> compile for wasm32-wasip1\n  cml x86-asm <file.lisp>          emit x86 freestanding assembly\n  cml x86-elf <file.lisp> <output> link x86 freestanding ELF"
     );
     std::process::exit(1);
 }
@@ -27,12 +28,15 @@ fn main() {
         return;
     }
 
-    let (x86_asm, x86_elf, filename, output) = match args.as_slice() {
-        [_, command, filename, output] if command == "x86-elf" => {
-            (false, true, filename, Some(output))
+    let (x86_asm, x86_elf, wasi, filename, output) = match args.as_slice() {
+        [_, command, filename, output] if command == "wasi" => {
+            (false, false, true, filename, Some(output))
         }
-        [_, command, filename] if command == "x86-asm" => (true, false, filename, None),
-        [_, filename] => (false, false, filename, None),
+        [_, command, filename, output] if command == "x86-elf" => {
+            (false, true, false, filename, Some(output))
+        }
+        [_, command, filename] if command == "x86-asm" => (true, false, false, filename, None),
+        [_, filename] => (false, false, false, filename, None),
         _ => usage(),
     };
     let contents = fs::read_to_string(filename).unwrap_or_else(|err| {
@@ -68,6 +72,16 @@ fn main() {
         } else {
             print!("{assembly}");
         }
+        return;
+    }
+    if wasi {
+        let output = output.expect("WASI target requires an output path");
+        WasiBackend::new()
+            .compile_program(&program, output)
+            .unwrap_or_else(|err| {
+                eprintln!("WASI compile error: {err}");
+                std::process::exit(1);
+            });
         return;
     }
     let mut compiler = Compiler::new();

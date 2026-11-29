@@ -10,6 +10,7 @@ pub mod compiler_mechanism;
 pub mod compiler_passes;
 pub mod compute;
 pub mod core_profile;
+pub mod wasi_backend;
 // Modern SENS proof-carrying AST/IR types are admitted only on candidate.
 // Historical pinned production continues to use its unmodified old modules.
 pub mod coverage;

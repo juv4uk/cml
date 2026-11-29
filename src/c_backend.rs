@@ -54,6 +54,25 @@ fn c_ident(name: &str) -> String {
     out
 }
 
+fn c_i64_literal(value: i64) -> String {
+    match value {
+        i64::MIN => "INT64_MIN".to_string(),
+        value if value < 0 => format!("(-INT64_C({}))", value.unsigned_abs()),
+        value => format!("INT64_C({value})"),
+    }
+}
+
+fn c_rational_expr(num: i64, den: u64) -> Result<String, CompileError> {
+    let den = i64::try_from(den).map_err(|_| {
+        CompileError::UnsupportedVariant("rational denominator exceeds signed 64-bit C runtime")
+    })?;
+    Ok(format!(
+        "mk_rational({}, {})",
+        c_i64_literal(num),
+        c_i64_literal(den)
+    ))
+}
+
 /// Errors that can occur during C code generation.
 #[derive(Debug, Clone)]
 pub enum CompileError {
@@ -101,30 +120,141 @@ pub struct CBackend {
 }
 
 const RUNTIME: &str = r##"
+#if defined(__wasi__)
+#include <errno.h>
+#include <stdarg.h>
+#include <unistd.h>
+#else
 #include <stdio.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>
 #include <limits.h>
 #include <stdint.h>
+#include <inttypes.h>
 
 typedef struct Value Value;
 typedef enum { TAG_NIL, TAG_INT, TAG_SYM, TAG_CONS, TAG_I32_BUFFER, TAG_CLOSURE, TAG_BUILTIN, TAG_SID_CALLABLE, TAG_RATIONAL, TAG_STRING, TAG_PREDICATE_BIT, TAG_DOMAIN_IDENTITY } Tag;
 struct Value {
     Tag tag;
     union {
-        long i;
+        int64_t i;
         const char *sym;
         struct { Value *car; Value *cdr; } cons;
-        struct { int *data; size_t len; } i32_buffer;
+        struct { int32_t *data; size_t len; } i32_buffer;
         struct { Value *(*fn)(Value *args, Value *env); Value *env; } closure;
         struct { const char *name; Value *(*fn)(Value *args, Value *env); } builtin;
         uint8_t sid;
         uint8_t predicate_bit;
         struct { uint8_t width; uint8_t packed_bits; } domain_identity;
-        struct { long num; long den; } rat;
+        struct { int64_t num; int64_t den; } rat;
         const char *str;
     } u;
 };
+#if defined(__wasi__)
+_Static_assert(sizeof(void *) == 4, "WASI backend requires wasm32 pointers");
+_Static_assert(sizeof(size_t) == 4, "WASI backend requires wasm32 size_t");
+_Static_assert(sizeof(Tag) == 4, "WASI backend requires a 32-bit C enum Tag");
+_Static_assert(sizeof(int32_t) == 4, "CML I32 buffers require 32-bit int32_t");
+_Static_assert(sizeof(int64_t) == 8, "CML integers require 64-bit int64_t");
+_Static_assert(offsetof(Value, u) == 8, "unexpected wasm32 CML Value union offset");
+_Static_assert(sizeof(Value) == 24, "unexpected wasm32 CML Value layout");
+
+static void cml_wasi_write_all(int fd, const char *data, size_t length) {
+    while (length != 0) {
+        ssize_t written = write(fd, data, length);
+        if (written < 0) {
+            if (errno == EINTR) continue;
+            return;
+        }
+        if (written == 0) return;
+        data += written;
+        length -= (size_t)written;
+    }
+}
+
+static void cml_wasi_write_u64(int fd, uint64_t value) {
+    char digits[20];
+    size_t length = 0;
+    do {
+        digits[length++] = (char)('0' + value % 10);
+        value /= 10;
+    } while (value != 0);
+    while (length != 0) cml_wasi_write_all(fd, &digits[--length], 1);
+}
+
+static void cml_wasi_write_i64(int fd, int64_t value) {
+    uint64_t magnitude;
+    if (value < 0) {
+        cml_wasi_write_all(fd, "-", 1);
+        magnitude = (uint64_t)(-(value + 1)) + UINT64_C(1);
+    } else {
+        magnitude = (uint64_t)value;
+    }
+    cml_wasi_write_u64(fd, magnitude);
+}
+
+static void cml_wasi_write_string(int fd, const char *value) {
+    if (value == NULL) value = "(null)";
+    cml_wasi_write_all(fd, value, strlen(value));
+}
+
+static void cml_wasi_vprintf_fd(int fd, const char *format, va_list arguments) {
+    while (*format != '\0') {
+        if (*format != '%') {
+            const char *start = format;
+            while (*format != '\0' && *format != '%') ++format;
+            cml_wasi_write_all(fd, start, (size_t)(format - start));
+            continue;
+        }
+        ++format;
+        if (*format == '%') {
+            cml_wasi_write_all(fd, "%", 1);
+            ++format;
+            continue;
+        }
+        int is_long = 0;
+        while (*format == 'l') { is_long = 1; ++format; }
+        switch (*format++) {
+            case 's': cml_wasi_write_string(fd, va_arg(arguments, const char *)); break;
+            case 'd':
+            case 'i':
+                if (is_long) cml_wasi_write_i64(fd, va_arg(arguments, int64_t));
+                else cml_wasi_write_i64(fd, (int64_t)va_arg(arguments, int));
+                break;
+            case 'u':
+                if (is_long) cml_wasi_write_u64(fd, va_arg(arguments, uint64_t));
+                else cml_wasi_write_u64(fd, (uint64_t)va_arg(arguments, unsigned int));
+                break;
+            default: cml_wasi_write_all(fd, "<?>", 3); break;
+        }
+    }
+}
+
+static void cml_wasi_printf_fd(int fd, const char *format, ...) {
+    va_list arguments;
+    va_start(arguments, format);
+    cml_wasi_vprintf_fd(fd, format, arguments);
+    va_end(arguments);
+}
+
+static void cml_wasi_printf(const char *format, ...) {
+    va_list arguments;
+    va_start(arguments, format);
+    cml_wasi_vprintf_fd(STDOUT_FILENO, format, arguments);
+    va_end(arguments);
+}
+
+static int cml_wasi_putchar(int character) {
+    char byte = (char)character;
+    cml_wasi_write_all(STDOUT_FILENO, &byte, 1);
+    return (unsigned char)byte;
+}
+
+#define printf cml_wasi_printf
+#define putchar cml_wasi_putchar
+#endif
 
 static Value NIL_V = { TAG_NIL, { .i = 0 } };
 /* Canonical `t` as an ordinary Symbol, not a manufactured Tag::True
@@ -157,10 +287,10 @@ static void *checked_malloc(size_t bytes) {
     return memory;
 }
 
-static Value *mk_int(long n) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_INT; v->u.i = n; return v; }
+static Value *mk_int(int64_t n) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_INT; v->u.i = n; return v; }
 static Value *mk_sym(const char *s) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_SYM; v->u.sym = s; return v; }
 static Value *mk_cons(Value *a, Value *b) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_CONS; v->u.cons.car = a; v->u.cons.cdr = b; return v; }
-static Value *mk_i32_buffer(const int *data, size_t len) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_I32_BUFFER; v->u.i32_buffer.data = checked_malloc(len * sizeof(int)); v->u.i32_buffer.len = len; memcpy(v->u.i32_buffer.data, data, len * sizeof(int)); return v; }
+static Value *mk_i32_buffer(const int32_t *data, size_t len) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_I32_BUFFER; v->u.i32_buffer.data = checked_malloc(len * sizeof(int32_t)); v->u.i32_buffer.len = len; memcpy(v->u.i32_buffer.data, data, len * sizeof(int32_t)); return v; }
 static Value *mk_closure(Value *(*fn)(Value*, Value*), Value *env) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_CLOSURE; v->u.closure.fn = fn; v->u.closure.env = env; return v; }
 static Value *mk_builtin(const char *name, Value *(*fn)(Value*, Value*)) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_BUILTIN; v->u.builtin.name = name; v->u.builtin.fn = fn; return v; }
 static Value *mk_sid_callable(uint8_t sid) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_SID_CALLABLE; v->u.sid = sid; return v; }
@@ -206,21 +336,24 @@ static Value *domain_identity_shape(Value *identity) {
 }
 
 
-static long rational_gcd(long a, long b) {
-    if (a < 0) a = -a;
-    if (b < 0) b = -b;
-    while (b != 0) { long t = a % b; a = b; b = t; }
-    return a;
+static int64_t checked_i64_add(int64_t a, int64_t b);
+static int64_t checked_i64_sub(int64_t a, int64_t b);
+
+static uint64_t rational_gcd(int64_t a, int64_t b) {
+    uint64_t left = a < 0 ? (uint64_t)(-(a + 1)) + UINT64_C(1) : (uint64_t)a;
+    uint64_t right = b < 0 ? (uint64_t)(-(b + 1)) + UINT64_C(1) : (uint64_t)b;
+    while (right != 0) { uint64_t t = left % right; left = right; right = t; }
+    return left;
 }
 
-static long rational_checked_mul(long a, long b) {
+static int64_t rational_checked_mul(int64_t a, int64_t b) {
     // Contract 3.0 named kind: NumericOverflow
     if (a > 0) {
-        if (b > 0) { if (a > LONG_MAX / b) runtime_error("NumericOverflow", "rational numerator/denominator overflow"); }
-        else if (b < 0) { if (b < LONG_MIN / a) runtime_error("NumericOverflow", "rational numerator/denominator overflow"); }
+        if (b > 0) { if (a > INT64_MAX / b) runtime_error("NumericOverflow", "rational numerator/denominator overflow"); }
+        else if (b < 0) { if (b < INT64_MIN / a) runtime_error("NumericOverflow", "rational numerator/denominator overflow"); }
     } else if (a < 0) {
-        if (b > 0) { if (a < LONG_MIN / b) runtime_error("NumericOverflow", "rational numerator/denominator overflow"); }
-        else if (b < 0) { if (a != 0 && b < LONG_MAX / a) runtime_error("NumericOverflow", "rational numerator/denominator overflow"); }
+        if (b > 0) { if (a < INT64_MIN / b) runtime_error("NumericOverflow", "rational numerator/denominator overflow"); }
+        else if (b < 0) { if (a != 0 && b < INT64_MAX / a) runtime_error("NumericOverflow", "rational numerator/denominator overflow"); }
     }
     return a * b;
 }
@@ -231,11 +364,18 @@ static long rational_checked_mul(long a, long b) {
 // the printed form is stable and the exact denominator is preserved -- but a
 // zero denominator is a hard Type error, matching the WSM exact-arithmetic
 // contract.
-static Value *mk_rational(long num, long den) {
+static Value *mk_rational(int64_t num, int64_t den) {
     if (den == 0) runtime_error("Type", "rational denominator is zero");
-    if (den < 0) { num = -num; den = -den; }
-    long g = rational_gcd(num, den);
-    if (g != 0) { num /= g; den /= g; }
+    if (den < 0) {
+        num = rational_checked_mul(num, -1);
+        den = rational_checked_mul(den, -1);
+    }
+    uint64_t g = rational_gcd(num, den);
+    if (g != 0) {
+        int64_t signed_g = (int64_t)g;
+        num /= signed_g;
+        den /= signed_g;
+    }
     Value *v = checked_malloc(sizeof(Value));
     v->tag = TAG_RATIONAL;
     v->u.rat.num = num;
@@ -246,24 +386,24 @@ static Value *mk_rational(long num, long den) {
 static int rat_is_integer(Value *v) { return v->tag == TAG_RATIONAL && v->u.rat.den == 1; }
 
 static Value *v_rat_add(Value *a, Value *b) {
-    long n = rational_checked_mul(a->u.rat.num, b->u.rat.den) + rational_checked_mul(b->u.rat.num, a->u.rat.den);
-    long d = rational_checked_mul(a->u.rat.den, b->u.rat.den);
+    int64_t n = checked_i64_add(rational_checked_mul(a->u.rat.num, b->u.rat.den), rational_checked_mul(b->u.rat.num, a->u.rat.den));
+    int64_t d = rational_checked_mul(a->u.rat.den, b->u.rat.den);
     return mk_rational(n, d);
 }
 static Value *v_rat_sub(Value *a, Value *b) {
-    long n = rational_checked_mul(a->u.rat.num, b->u.rat.den) - rational_checked_mul(b->u.rat.num, a->u.rat.den);
-    long d = rational_checked_mul(a->u.rat.den, b->u.rat.den);
+    int64_t n = checked_i64_sub(rational_checked_mul(a->u.rat.num, b->u.rat.den), rational_checked_mul(b->u.rat.num, a->u.rat.den));
+    int64_t d = rational_checked_mul(a->u.rat.den, b->u.rat.den);
     return mk_rational(n, d);
 }
 static Value *v_rat_mul(Value *a, Value *b) {
-    long n = rational_checked_mul(a->u.rat.num, b->u.rat.num);
-    long d = rational_checked_mul(a->u.rat.den, b->u.rat.den);
+    int64_t n = rational_checked_mul(a->u.rat.num, b->u.rat.num);
+    int64_t d = rational_checked_mul(a->u.rat.den, b->u.rat.den);
     return mk_rational(n, d);
 }
 static Value *v_rat_div(Value *a, Value *b) {
     if (b->u.rat.num == 0) runtime_error("DivisionByZero", "rational division by zero");
-    long n = rational_checked_mul(a->u.rat.num, b->u.rat.den);
-    long d = rational_checked_mul(a->u.rat.den, b->u.rat.num);
+    int64_t n = rational_checked_mul(a->u.rat.num, b->u.rat.den);
+    int64_t d = rational_checked_mul(a->u.rat.den, b->u.rat.num);
     return mk_rational(n, d);
 }
 
@@ -385,48 +525,53 @@ static Value *v_exact_q_lt(Value *a, Value *b) {
     if ((a->tag != TAG_INT && a->tag != TAG_RATIONAL) ||
         (b->tag != TAG_INT && b->tag != TAG_RATIONAL))
         runtime_error("Type", "<");
-    long a_num = a->tag == TAG_INT ? a->u.i : a->u.rat.num;
-    long a_den = a->tag == TAG_INT ? 1 : a->u.rat.den;
-    long b_num = b->tag == TAG_INT ? b->u.i : b->u.rat.num;
-    long b_den = b->tag == TAG_INT ? 1 : b->u.rat.den;
-    long left = rational_checked_mul(a_num, b_den);
-    long right = rational_checked_mul(b_num, a_den);
+    int64_t a_num = a->tag == TAG_INT ? a->u.i : a->u.rat.num;
+    int64_t a_den = a->tag == TAG_INT ? 1 : a->u.rat.den;
+    int64_t b_num = b->tag == TAG_INT ? b->u.i : b->u.rat.num;
+    int64_t b_den = b->tag == TAG_INT ? 1 : b->u.rat.den;
+    int64_t left = rational_checked_mul(a_num, b_den);
+    int64_t right = rational_checked_mul(b_num, a_den);
     return mk_int(left < right ? 1 : 0);
 }
-static long checked_long_add(long a, long b) {
-    if ((b > 0 && a > LONG_MAX - b) || (b < 0 && a < LONG_MIN - b))
+static int64_t checked_i64_add(int64_t a, int64_t b) {
+    if ((b > 0 && a > INT64_MAX - b) || (b < 0 && a < INT64_MIN - b))
         runtime_error("NumericOverflow", "integer addition overflow");
     return a + b;
 }
-static long checked_long_sub(long a, long b) {
-    if ((b < 0 && a > LONG_MAX + b) || (b > 0 && a < LONG_MIN + b))
+static int64_t checked_i64_sub(int64_t a, int64_t b) {
+    if ((b < 0 && a > INT64_MAX + b) || (b > 0 && a < INT64_MIN + b))
         runtime_error("NumericOverflow", "integer subtraction overflow");
     return a - b;
 }
-static long checked_long_mul(long a, long b) {
+static int64_t checked_i64_mul(int64_t a, int64_t b) {
     if (a > 0) {
-        if (b > 0) { if (a > LONG_MAX / b) runtime_error("NumericOverflow", "integer multiplication overflow"); }
-        else if (b < 0) { if (b < LONG_MIN / a) runtime_error("NumericOverflow", "integer multiplication overflow"); }
+        if (b > 0) { if (a > INT64_MAX / b) runtime_error("NumericOverflow", "integer multiplication overflow"); }
+        else if (b < 0) { if (b < INT64_MIN / a) runtime_error("NumericOverflow", "integer multiplication overflow"); }
     } else if (a < 0) {
-        if (b > 0) { if (a < LONG_MIN / b) runtime_error("NumericOverflow", "integer multiplication overflow"); }
-        else if (b < 0) { if (a != 0 && b < LONG_MAX / a) runtime_error("NumericOverflow", "integer multiplication overflow"); }
+        if (b > 0) { if (a < INT64_MIN / b) runtime_error("NumericOverflow", "integer multiplication overflow"); }
+        else if (b < 0) { if (a != 0 && b < INT64_MAX / a) runtime_error("NumericOverflow", "integer multiplication overflow"); }
     }
     return a * b;
 }
 static Value *v_add(Value *a, Value *b) {
     if (a->tag == TAG_RATIONAL || b->tag == TAG_RATIONAL)
         return v_rat_add(to_rational(a), to_rational(b));
-    return mk_int(checked_long_add(a->u.i, b->u.i));
+    return mk_int(checked_i64_add(a->u.i, b->u.i));
 }
 static Value *v_sub(Value *a, Value *b) {
     if (a->tag == TAG_RATIONAL || b->tag == TAG_RATIONAL)
         return v_rat_sub(to_rational(a), to_rational(b));
-    return mk_int(checked_long_sub(a->u.i, b->u.i));
+    return mk_int(checked_i64_sub(a->u.i, b->u.i));
 }
 
 static void runtime_error(const char *kind, const char *detail) {
+#if defined(__wasi__)
+    cml_wasi_printf_fd(STDERR_FILENO, "%s: %s\n", kind, detail);
+    _Exit(1);
+#else
     fprintf(stderr, "%s: %s\n", kind, detail);
     exit(1);
+#endif
 }
 
 static int list_length(Value *args) {
@@ -474,8 +619,9 @@ static Value *builtin_subtract(Value *args, Value *env) {
     require_number(result, "-");
     args = v_cdr(args);
     if (args->tag == TAG_NIL) {
-        if (result->tag == TAG_RATIONAL) return mk_rational(-result->u.rat.num, result->u.rat.den);
-        return mk_int(-result->u.i);
+        if (result->tag == TAG_RATIONAL)
+            return mk_rational(rational_checked_mul(result->u.rat.num, -1), result->u.rat.den);
+        return mk_int(checked_i64_sub(0, result->u.i));
     }
     while (args->tag == TAG_CONS) {
         Value *operand = v_car(args);
@@ -496,7 +642,7 @@ static Value *builtin_mul(Value *args, Value *env) {
         require_number(operand, "*");
         if (result->tag == TAG_RATIONAL || operand->tag == TAG_RATIONAL)
             result = v_rat_mul(to_rational(result), to_rational(operand));
-        else result = mk_int(checked_long_mul(result->u.i, operand->u.i));
+        else result = mk_int(checked_i64_mul(result->u.i, operand->u.i));
         args = v_cdr(args);
     }
     return result;
@@ -574,7 +720,7 @@ static Value *sw_decode_expr(const uint8_t *bytes, size_t len, size_t *pos, unsi
     if (*pos >= len) runtime_error("Wire", "truncated SW expression");
 
     uint8_t tag = bytes[(*pos)++];
-    if (tag < 0x40u) return mk_int((long)tag);
+    if (tag < 0x40u) return mk_int((int64_t)tag);
     if (tag >= 0x40u && tag < 0x50u)
         return sw_decode_list(bytes, len, pos, (size_t)(tag - 0x40u), depth);
 
@@ -590,9 +736,7 @@ static Value *sw_decode_expr(const uint8_t *bytes, size_t len, size_t *pos, unsi
         case 0x52u: {
             uint64_t zigzag = sw_get_varint(bytes, len, pos);
             int64_t integer = (int64_t)(zigzag >> 1) ^ -(int64_t)(zigzag & 1u);
-            if (integer < LONG_MIN || integer > LONG_MAX)
-                runtime_error("Wire", "SW integer exceeds C runtime long");
-            return mk_int((long)integer);
+            return mk_int(integer);
         }
         case 0x53u:
             runtime_error("Wire", "floating SW number unsupported in current C1 nucleus");
@@ -707,14 +851,14 @@ static Value *v_apply(Value *callable, Value *args) {
 static Value *v_map_i32_buffer(Value *callable, Value *buffer) {
     require_tag(buffer, TAG_I32_BUFFER, "numeric-buffer-map");
     size_t len = buffer->u.i32_buffer.len;
-    int *out = checked_malloc(len * sizeof(int));
+    int32_t *out = checked_malloc(len * sizeof(int32_t));
     for (size_t i = 0; i < len; i++) {
         Value *mapped = v_apply(callable, mk_cons(mk_int(buffer->u.i32_buffer.data[i]), &NIL_V));
         require_tag(mapped, TAG_INT, "numeric-buffer-map");
-        if (mapped->u.i < INT_MIN || mapped->u.i > INT_MAX) {
+        if (mapped->u.i < INT32_MIN || mapped->u.i > INT32_MAX) {
             runtime_error("NumericOverflow", "numeric-buffer-map");
         }
-        out[i] = (int)mapped->u.i;
+        out[i] = (int32_t)mapped->u.i;
     }
     Value *result = mk_i32_buffer(out, len);
     free(out);
@@ -760,13 +904,13 @@ static void bootstrap_builtins(void) {
 static void print_value(Value *v) {
     switch (v->tag) {
         case TAG_NIL: printf("()"); break;
-        case TAG_INT: printf("%ld", v->u.i); break;
+        case TAG_INT: printf("%" PRId64, v->u.i); break;
         case TAG_RATIONAL:
             // Same shape as my-lisp's Value::Rational Display: `n` when the
             // reduced denominator is 1, else `n/d`. Keeps a compiled
             // program's output directly comparable against the oracle.
-            if (v->u.rat.den == 1) printf("%ld", v->u.rat.num);
-            else printf("%ld/%ld", v->u.rat.num, v->u.rat.den);
+            if (v->u.rat.den == 1) printf("%" PRId64, v->u.rat.num);
+            else printf("%" PRId64 "/%" PRId64, v->u.rat.num, v->u.rat.den);
             break;
         case TAG_SYM: printf("%s", v->u.sym); break;
         case TAG_STRING: printf("%s", v->u.str); break;
@@ -808,7 +952,7 @@ static void print_value(Value *v) {
         }
         case TAG_I32_BUFFER:
             printf("#i32(");
-            for (size_t i = 0; i < v->u.i32_buffer.len; i++) { if (i) printf(" "); printf("%d", v->u.i32_buffer.data[i]); }
+            for (size_t i = 0; i < v->u.i32_buffer.len; i++) { if (i) printf(" "); printf("%" PRId32, v->u.i32_buffer.data[i]); }
             printf(")");
             break;
         case TAG_CONS: {
@@ -977,9 +1121,9 @@ impl CBackend {
     fn compile_expr(&mut self, ir: &Ir, env: &str) -> Result<String, CompileError> {
         match ir {
             Ir::Sid(sid) => Ok(format!("mk_sid_callable(0b{sid})")),
-            Ir::Int(n) => Ok(format!("mk_int({n})")),
+            Ir::Int(n) => Ok(format!("mk_int({})", c_i64_literal(*n))),
             Ir::Float(_) => Err(CompileError::UnsupportedVariant("Float")),
-            Ir::Rational(num, den) => Ok(format!("mk_rational({num}, {den})")),
+            Ir::Rational(num, den) => c_rational_expr(*num, *den),
             Ir::String(s) => {
                 let escaped = s.replace('\\', "\\\\").replace('"', "\\\"");
                 Ok(format!("mk_string(\"{escaped}\")"))
@@ -991,7 +1135,7 @@ impl CBackend {
                     .collect::<Vec<_>>()
                     .join(", ");
                 Ok(format!(
-                    "mk_i32_buffer((int[]){{{data}}}, {})",
+                    "mk_i32_buffer((int32_t[]){{{data}}}, {})",
                     values.len()
                 ))
             }
@@ -1107,9 +1251,9 @@ impl CBackend {
 
     fn compile_quoted(&mut self, q: &Quoted) -> Result<String, CompileError> {
         match q {
-            Quoted::Int(n) => Ok(format!("mk_int({n})")),
+            Quoted::Int(n) => Ok(format!("mk_int({})", c_i64_literal(*n))),
             Quoted::Float(_) => Err(CompileError::UnsupportedVariant("Quoted::Float")),
-            Quoted::Rational(num, den) => Ok(format!("mk_rational({num}, {den})")),
+            Quoted::Rational(num, den) => c_rational_expr(*num, *den),
             // Compatibility compilation keeps the historical uppercase
             // spelling; the C1 selfhost driver preserves exact SENS data.
             Quoted::Sym {

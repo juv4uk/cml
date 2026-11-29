@@ -63,7 +63,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: juv4uk/wsm-target-contract
-          ref: b2176f95e1965d6c3c425dd42bde95958d5d4469
+          ref: a4b6c44f59385dce3b3fdef6e40847fb42798ed1
           path: wsm-target-contract
       - name: Seed pinned target ABI Git source
         run: |

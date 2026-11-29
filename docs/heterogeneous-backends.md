@@ -85,14 +85,23 @@ it is the architectural precondition for multi-target execution.
 - Backends:
   - **FPGA (`src/compiler.rs`)**: fpga-lisp ISA, hardware-verified.
   - **C (`src/c_backend.rs`)**: Hosted C source, verified against the my-lisp oracle.
+  - **WASI Preview 1 (`src/wasi_backend.rs`)**: Experimental `wasm32-wasip1` adapter over the C runtime; its import budget is restricted to `fd_write` and `proc_exit`.
   - **x86_64 Freestanding (`src/x86_freestanding.rs`)**: Target ABI compatible GNU assembly for `wsm-os`, featuring bounded fail-closed semantics.
   - **CUDA (`src/gpu_cuda.rs` / `src/gpu_cuda_runtime.rs`)**: Emits and launches PTX compute kernels based on explicit execution graph analysis.
   - **WGPU (`src/gpu_wgsl.rs` / `src/gpu_wgpu_runtime.rs`)**: Portable WGSL compute backend (optional).
 - `Ir` covers: literals, `nil`/`t`, variables, `quote`, `lambda`, application, `cond`, `let`, `def`, primitives, and new Compute representations (`Map`, `Reduce`, `Scan`, `Index`, `ParallelRegion`). It also features `Buffer` (I32/F32) and `TailSelfCall`.
-- Neither backend supports rationals/bignums/inexact numbers yet (`compatibility.my`'s `limitations`).
+- The C runtime can consume bounded exact-rational IR; that does not change CML's global language-compatibility claim or add bignum/inexact-number support. Numeric limits remain backend-specific (`compatibility.lisp`).
 - Backends explicitly fail-closed in a preflight validation step (`validate_ir`), meaning if an IR variant (like `Ir::Builtin`) is not supported, it is rejected with a typed `CompileError` rather than silently admitted and panicked upon.
 
 The Execution Graph (in `src/execution*.rs`) now orchestrates these nodes, ensuring typed buffers correctly map between CPU host logic and GPU compute kernels, without claiming direct GPU-to-FPGA transfers.
+
+### WASI Preview 1 target
+
+The WASI command-line adapter is an isolated output target over the existing
+C backend, not a new semantic frontend. Its ABI, import allowlist, admission
+matrix, and current SENS Contract 12.0 limitation are recorded in
+[`wasi-backend.md`](wasi-backend.md); x86-64/UEFI and QEMU evidence remains a
+separate baseline.
 
 ## Historical Plan & Architecture Path (Preserved)
 

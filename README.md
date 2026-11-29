@@ -6,7 +6,7 @@
 
 ## Українська
 
-`cml` — це heterogeneous middle-end і Ahead-of-Time (AOT) компілятор для `my-lisp`. Він знижує єдиний semantic IR до CPU/C, GPU compute backends, виконання `fpga-lisp` і вузького freestanding x86_64 assembly target для `wsm-os`, залишаючи можливості backend'ів явними й fail-closed.
+`cml` — це heterogeneous middle-end і Ahead-of-Time (AOT) компілятор для `my-lisp`. Він знижує єдиний semantic IR до CPU/C, GPU compute backends, виконання `fpga-lisp`, вузького freestanding x86_64 assembly target для `wsm-os` та експериментальної WASI Preview 1 цілі, залишаючи можливості backend'ів явними й fail-closed.
 
 Цей підхід відділяє семантику мови від фізичного виконання. Поточний graph має live CPU, CUDA і FPGA шляхи, включно з host-staged typed-buffer→FPGA-register edge; прямий GPU→FPGA transfer не заявляється.
 
@@ -43,6 +43,11 @@ Freestanding x86_64 зріз окремо описаний у
 він підтримує literals, явний `(quote ...)`, `cons`/`car`/`cdr`/`eq`/`atom`, `cond`, арифметику з перевіркою (`+`/`-`), та loop-optimized self-tail-calls, без заяви про повну
 мовну або boot parity.
 
+Експериментальний WASI Preview 1 backend описано в
+[`docs/wasi-backend.md`](docs/wasi-backend.md). Це окрема ціль на основі
+наявного C runtime, а не оновлення x86-64 ABI чи заява про повну підтримку
+поточного SENS Contract 12.0.
+
 [Переглянути результати тестів](test_results.md) · [Тестування](docs/testing.md)
 
 ### Пов'язані репозиторії (мовна лінія my-lisp)
@@ -56,11 +61,14 @@ Freestanding x86_64 зріз окремо описаний у
 ```bash
 cargo build
 cargo run -- path/to/source.lisp
+cargo run -- wasi path/to/source.lisp out.wasm
 ```
+Для WASI потрібен Clang із sysroot `wasm32-wasip1`; запуск перевіряється через
+сумісний WASI runtime.
 
 ## English
 
-`cml` is an Ahead-of-Time (AOT) compiler middle-end for `my-lisp`. It lowers one semantic IR toward CPU/C, GPU compute backends, `fpga-lisp` execution, and a bounded freestanding x86_64 assembly target for `wsm-os`. Backend capabilities remain explicit and fail-closed.
+`cml` is an Ahead-of-Time (AOT) compiler middle-end for `my-lisp`. It lowers one semantic IR toward CPU/C, GPU compute backends, `fpga-lisp` execution, a bounded freestanding x86_64 assembly target for `wsm-os`, and an experimental WASI Preview 1 target. Backend capabilities remain explicit and fail-closed.
 
 This approach separates language semantics from physical execution. The current graph has live CPU, CUDA, and FPGA paths, including a host-staged typed-buffer-to-FPGA-register edge; direct GPU-to-FPGA transfer is not claimed.
 
@@ -95,6 +103,11 @@ The freestanding x86_64 slice is documented separately in
 currently supports literals, explicit `(quote ...)`, `cons`/`car`/`cdr`/`eq`/`atom`, `cond`, checked fixnum arithmetic (`+`/`-`), and loop-optimized self-tail-calls;
 this is not a claim of full language or boot parity.
 
+The experimental WASI Preview 1 target is documented in
+[`docs/wasi-backend.md`](docs/wasi-backend.md). It is a separate adapter over
+the existing C runtime, does not change the x86-64 ABI, and does not claim full
+support for current SENS Contract 12.0 source semantics.
+
 [View Test Results](test_results.md) · [Testing](docs/testing.md)
 
 ### Related Repositories (my-lisp language line)
@@ -108,11 +121,14 @@ this is not a claim of full language or boot parity.
 ```bash
 cargo build
 cargo run -- path/to/source.lisp
+cargo run -- wasi path/to/source.lisp out.wasm
 ```
+WASI requires Clang with a `wasm32-wasip1` sysroot; run the module with a
+compatible WASI runtime.
 
 ## Deutsch
 
-`cml` ist ein heterogenes AOT-Compiler-Middle-End für `my-lisp`. Es senkt eine gemeinsame semantische IR zu CPU/C-, GPU-Compute-Backends und `fpga-lisp` ab; Backend-Fähigkeiten bleiben explizit und fail-closed.
+`cml` ist ein heterogenes AOT-Compiler-Middle-End für `my-lisp`. Es senkt eine gemeinsame semantische IR zu CPU/C-, GPU-Compute-Backends, `fpga-lisp` sowie experimentellen WASI- und freistehenden x86_64-Zielen ab; Backend-Fähigkeiten bleiben explizit und fail-closed.
 
 Dieser Ansatz trennt Sprachsemantik von physischer Ausführung. Der aktuelle Graph hat live CPU-, CUDA- und FPGA-Pfade einschließlich eines host-gestagten Typed-Buffer→FPGA-Register-Pfads; direkter GPU→FPGA-Transfer wird nicht behauptet.
 
@@ -133,6 +149,11 @@ Der Compiler verarbeitet:
 - Inexakte Zahlen und exakte rationale Zahlen werden von der Zieldarstellung nicht unterstützt.
 
 [`compatibility.lisp`](compatibility.lisp) hält den genauen my-lisp-Sprachvertrag, fpga-lisp-ISA-Vertrag, geprüfte SHAs, die unterstützte Oberfläche und bekannte Lücken dieser Compilerrevision fest.
+
+Das experimentelle WASI-Preview-1-Ziel ist in
+[`docs/wasi-backend.md`](docs/wasi-backend.md) beschrieben; es ändert weder
+die x86-64-ABI noch behauptet es vollständige Unterstützung des aktuellen
+SENS-Contract-12.0-Quellsemantik.
 
 Der freistehende x86_64-Slice ist separat dokumentiert in
 [`docs/x86-freestanding-backend.md`](docs/x86-freestanding-backend.md). Er

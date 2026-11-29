@@ -1,0 +1,126 @@
+# WASI Preview 1 backend
+
+`src/wasi_backend.rs` is an experimental, separate target adapter over the
+existing C backend. It compiles CML's existing `ir::Ir` to a WASI command-line
+module; it does not change `src/x86_freestanding.rs`, the x86-64 ABI, or the
+UEFI/QEMU parity path.
+
+## Build and run
+
+The selected target is `wasm32-wasip1` (WASI Preview 1). The pinned validation
+toolchain is wasi-sdk 34.0 Clang plus Wasmtime 51.0.0:
+
+```text
+cargo run -- wasi tests/fixtures/vertical_witness_add.lisp witness.wasm
+wasmtime run witness.wasm
+```
+
+`WASI_CC` selects the C compiler; without it, `clang` is resolved from `PATH`.
+The selected compiler must have a WASI Preview 1 sysroot. The backend pipes
+generated C to the compiler's stdin using this target invocation:
+
+```text
+clang --target=wasm32-wasip1 -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections -std=gnu11 -x c - -o witness.wasm
+```
+
+Before spawning Clang, the backend removes host `CPATH`, `C_INCLUDE_PATH`,
+`CPLUS_INCLUDE_PATH`, Objective-C include paths, `LIBRARY_PATH`,
+`COMPILER_PATH`, and `GCC_EXEC_PREFIX`. This prevents a host sysroot from
+silently overriding the selected WASI sysroot.
+
+## ABI and value representation
+
+This target uses the C ABI for `wasm32-wasip1`, not the freestanding x86-64
+packed-word ABI:
+
+- `void *` and `size_t` are 32-bit; CML integer payloads are explicit `int64_t`
+  and I32 buffer elements are explicit `int32_t`.
+- A closure call passes `Value *args` and `Value *env` and returns a `Value *`;
+  pointers address objects in WebAssembly linear memory. Heap objects are
+  allocated with `malloc`, using the existing C runtime's tagged-union model.
+- In the pinned WASI ABI, `Tag` is 4 bytes, the union starts at offset 8, its
+  largest member (the two-`int64_t` rational) is 16 bytes, and `Value` is 24
+  bytes. WASI-only `_Static_assert`s enforce those widths and offsets at build
+  time; this layout is not a language-level identity or a cross-target ABI.
+- Signed integer arithmetic uses checked 64-bit bounds. Generated constants
+  use `INT64_C`/`INT64_MIN`; I32 mapping checks `INT32_MIN`/`INT32_MAX` before
+  storing the result.
+
+For WASI only, CML formats output itself and writes to file descriptor 1 or 2
+through POSIX `write`, which wasi-libc maps to the Preview 1 `fd_write`
+capability. It does not use buffered `stdio`; normal termination and runtime
+errors use the Preview 1 process-exit path.
+
+## Capability and IR boundary
+
+The E2E test parses every module import and permits exactly:
+
+| Import | Use |
+| --- | --- |
+| `wasi_snapshot_preview1.fd_write` | Program output and runtime diagnostics |
+| `wasi_snapshot_preview1.proc_exit` | Process termination |
+
+There are no clock, random, filesystem, socket, JavaScript, or `wasm-bindgen`
+imports. The complete `Ir`/operation boundary is:
+
+| CML IR form or operation | WASI result | Boundary |
+| --- | --- | --- |
+| `Int`, `Nil`, `True`, `String`, `Var` | Supported | Integers are signed 64-bit; strings use the existing C runtime representation. |
+| `Rational` | Bounded support | Signed 64-bit numerator and denominator; denominators above `INT64_MAX` reject at compile time, arithmetic overflow is a named runtime error. |
+| `Float`, quoted float | Rejected | `CompileError::UnsupportedVariant`. |
+| `Buffer(I32)` | Supported | Packed `int32_t` values in WASM linear memory. |
+| `Buffer(F32)` | Rejected | `CompileError::UnsupportedTypedBuffer`. |
+| `Quote` | Partial support | Integers, symbols, nil, proper/dotted lists, and bounded rationals; the existing C backend maps quoted strings to symbols, not string values. |
+| `Lambda`, `App`, `Let` | Supported | C closures receive `Value *args` and `Value *env`; calls use the tagged runtime. |
+| `Def` | Top-level only | Two-pass placeholder/backpatch; nested `def` rejects. |
+| `Cond` | Compatibility only | Existing `Ir::Cond` uses non-nil truthiness by default; this is not current SENS exact-D1 conditional semantics. |
+| `CondMatch` | Supported | Three-field query/expected/body matching via structural equality; distinct from the current two-field D1 `COND` mechanism. |
+| `PrimOp` legacy variants | Rejected as direct `Ir::Prim` | `Add`, `Sub`, `Cons`, `Car`, `Cdr`, `Cddr`, `Cadddr`, `Caar`, `Cadr`, `Caddr`, `List`, `Eq`, `Atom`, `EqualP`, `ExactQLt`, `ExactQLe`, `ExactQGe`, and `Quotient` have no direct C backend primitive arm. Existing source calls may instead enter through the historical callable compatibility path below. |
+| `CompilerMechanism` | Selective support | `AtomPredicateD1`, `AtomEqualityD1`, `SelectorHead`, `SelectorTail`, and `PairConstruct`; syntax roles (`Quote`, `Lambda`, `Define`, `ConditionalD1`) are not callable primitives and reject here. |
+| `CompilerConditionalExactD1(ConditionalD1)` | Supported | Even-length test/body pairs; D1:1 selects, D1:0 or empty skips. |
+| `Builtin` | Rejected | No generic first-class `Ir::Builtin` representation in this backend. |
+| `MachinePrim` | Rejected | All `MachineOp`s (`Rdtsc`, PCI-config, MMIO) fail before Clang; none is mapped to a host import. |
+| `TailSelfCall` | Rejected | No WASI-specific loop lowering is implemented. |
+
+The existing C backend also retains a bounded **historical CML callable
+compatibility projection** for source forms lowered as `Ir::Sid`/`App(Sid)`:
+`atom`, `eq`, `cons`, `car`, `cdr`, `+`, `-`, `*`, `/`, `<`, `=`, `equal?`,
+`<=`, `>=`, `list`, `caar`, `cadr`, `cddr`, `cadddr`, and I32
+`numeric-buffer-map`. `quotient` and unknown callable identities reject. The
+WASI adapter does not decode or assign meaning to those identities; this
+legacy route is not current SENS Contract 12.0 authority.
+
+Compute-graph operations (`Map`, `Reduce`, `Scan`, `Index`,
+`ParallelRegion`) belong to the separate execution-graph IR and are not inputs
+to `WasiBackend::compile_program`. No additional WASI capability is required
+for any admitted operation.
+
+The E2E test compares the pair/I64/I32 witness with the CML build-source SENS
+runtime (Contract 11.8). The explicit D1 equality/two-field conditional
+witness is lowered with the compiler export from that same pinned build
+source; this does not establish current Contract 12.0 source-lowering parity.
+
+## Contract boundary
+
+The observed SENS `main` snapshot is Contract 12.0 at
+`92739b058658dcb92e1e5aa7a86deb8d919f42ae`. CML's build-source/supported pin
+remains SENS `d0787a40fcea36501747732aa61b6de19fe29c70` (Contract 11.8), and
+CML's global supported-language claim remains 2.0. Accordingly, this backend
+is an execution-target proof for the existing CML IR subset; it does **not**
+claim that the normal `cml wasi` parser/lowering path implements current SENS
+Contract 12.0 source semantics. `compatibility.lisp` records that gap
+explicitly. Do not infer semantic roles from surface names, domain widths, or
+historical Sid8 values in the WASI adapter.
+
+## Verification
+
+Run the opt-in end-to-end proof with the pinned compiler/runtime available via
+`WASI_CC` and `WASMTIME`:
+
+```text
+cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture
+```
+
+The CI job downloads both release assets by version and verifies their
+published SHA-256 digests before running this test. The existing x86-64/QEMU
+tests remain a separate, unchanged check.

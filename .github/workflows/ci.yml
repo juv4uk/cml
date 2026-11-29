@@ -185,13 +185,42 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Import real SENS Contract 11.8 oracle rows
+      - name: Install pinned WASI Preview 1 toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          wasi_sdk_archive="$RUNNER_TEMP/wasi-sdk-34.0-x86_64-linux.tar.gz"
+          wasmtime_archive="$RUNNER_TEMP/wasmtime-v51.0.0-x86_64-linux.tar.xz"
+          curl --fail --location --silent --show-error --retry 3 \
+            'https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz' \
+            --output "$wasi_sdk_archive"
+          curl --fail --location --silent --show-error --retry 3 \
+            'https://github.com/bytecodealliance/wasmtime/releases/download/v51.0.0/wasmtime-v51.0.0-x86_64-linux.tar.xz' \
+            --output "$wasmtime_archive"
+          printf '%s  %s\n' \
+            'b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4' "$wasi_sdk_archive" \
+            | sha256sum --check
+          printf '%s  %s\n' \
+            'a18020674fac4107f329bc9ed720ea9c88e4b30a61e8a527787bcce051123d32' "$wasmtime_archive" \
+            | sha256sum --check
+          tar -xzf "$wasi_sdk_archive" -C "$RUNNER_TEMP"
+          tar -xJf "$wasmtime_archive" -C "$RUNNER_TEMP"
+          wasi_cc="$RUNNER_TEMP/wasi-sdk-34.0-x86_64-linux/bin/clang"
+          wasmtime="$RUNNER_TEMP/wasmtime-v51.0.0-x86_64-linux/wasmtime"
+          test -x "$wasi_cc"
+          test -x "$wasmtime"
+          "$wasi_cc" --version
+          "$wasmtime" --version
+          echo "WASI_CC=$wasi_cc" >> "$GITHUB_ENV"
+          echo "WASMTIME=$wasmtime" >> "$GITHUB_ENV"
+
+      - name: Import supported-pin SENS Contract 11.8 oracle rows
         working-directory: cml
         shell: bash
         run: |
           set -euo pipefail
           (
-            cd ../sens
+            cd ../sens-supported
             cargo build --release -p sens --example current_en_vs_d1d8_cpu
             python3 benchmarks/execution-ladder-conformance/emit_oracle.py \
               --manifest benchmarks/current-en-vs-d1d8/fixtures/d3-smoke.json \
@@ -200,7 +229,7 @@ jobs:
           )
           python3 scripts/check-sens-execution-conformance.py \
             /tmp/sens-d3-oracle.jsonl \
-            --sens-dir ../sens \
+            --sens-dir ../sens-supported \
             | tee /tmp/cml-sens-oracle-import.txt
           test "$(grep -c '^CML-CONFORMANCE-CASE ' /tmp/cml-sens-oracle-import.txt)" -eq 2
           grep -F "CML-CONFORMANCE-IMPORT-GREEN cases=2" /tmp/cml-sens-oracle-import.txt
@@ -222,3 +251,8 @@ jobs:
         working-directory: cml
         timeout-minutes: 30
         run: cargo test --verbose --no-fail-fast
+
+      - name: WASI Preview 1 end-to-end
+        working-directory: cml
+        timeout-minutes: 30
+        run: cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture

@@ -12,7 +12,7 @@
               ; compatibility claim.
               (contract . (2 0))
               (supported-revision-channel . supported-pin)
-              (observed-upstream-contract . (11 8))
+              (observed-upstream-contract . (12 0))
               (observed-revision-channel . observed-current)
               (status . upgrade-required)
               (contract-3.0-gap . ((status . unsupported)
@@ -30,6 +30,28 @@
                                                   (required-semantics . (canon-0-7-surface-names-reserved canon-resolution-before-environment canon-name-binding-is-invalidform))
                                                   (note . "Contract 6.0 (ratified 2026-09-08) reserves all Canon 0+7 surface spellings (EN/UK/SA/symbolic) against binding and resolves Canon before Environment lookup; breaking vs 5.0. OBSERVED upstream in my-lisp, NOT implemented or verified in CML.")))
               ))
+ (wasi-backend . ((status . experimental-e2e-verified-cml-ir-subset)
+                  (target-triple . "wasm32-wasip1")
+                  (toolchain . ((wasi-sdk . "34.0") (runtime . "Wasmtime 51.0.0")))
+                  (abi . ((pointer-bits . 32)
+                          (size-t-bits . 32)
+                          (integer-bits . 64)
+                          (tagged-value-layout-bytes . 24)))
+                  (imports . ((wasi_snapshot_preview1 . (fd_write proc_exit))))
+                  (supported-ir . (nil true integer string bounded-rational-ir
+                                        quote lambda application cond-compatibility cond-match
+                                        let top-level-def sid8-compatibility-callables
+                                        i32-buffer numeric-buffer-map-i32
+                                        current-d1-eq current-two-field-cond))
+                  (fail-closed . (float f32-buffer builtin direct-legacy-prim machine-prim
+                                  mmio tail-self-call unknown-sid-callable
+                                  rational-denominator-over-i64))
+                  (verified-by . "tests/wasi_backend_test.rs")
+                  (semantic-scope . ((cml-supported-contract . (2 0))
+                                     (sens-build-source-sha . "d0787a40fcea36501747732aa61b6de19fe29c70")
+                                     (observed-sens-contract . (12 0))
+                                     (observed-sens-sha . "92739b058658dcb92e1e5aa7a86deb8d919f42ae")
+                                     (contract-12-source-lowering . not-claimed)))))
  (target . ((repository . juv4uk/fpga-lisp)
             (isa . (1 4))
             (tested-sha . "d1cb7eb79f675e8f2cc128c3b12918d6b08b9413")
