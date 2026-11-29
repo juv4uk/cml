@@ -106,6 +106,12 @@ wasmtime run target/cml-cons.wasm
 The observed output is `(A . B)` and the imports are
 `wasi_snapshot_preview1.fd_write` and `wasi_snapshot_preview1.proc_exit`.
 
+For the `vertical_witness_add.lisp` artifact built from source commit
+`cdb70a57e4a6ce9d6e7ec0a15ec7586c06e3e77c`, `llvm-objdump` reported exports
+`memory` (kind `Memory`) and `_start` (kind `Func`), with no `Start` section.
+This describes the measured CML P1 artifact; it does not ratify or adopt an
+emerging cross-repository WASI profile.
+
 Для переліку імпортів згенерованого модуля використовуйте команду
 `cml-wasm-imports` вище. Вона приймає лише WebAssembly core module, читає його
 `ImportSection` і друкує унікальні `module.field` у відсортованому порядку.
@@ -116,6 +122,11 @@ P2-компоненти відхиляються, а не подаються я�
 вище, потім перелічіть імпорти й запустіть його через `wasmtime`. Очікуваний
 stdout — `(A . B)`, дозволені імпорти —
 `wasi_snapshot_preview1.fd_write` та `wasi_snapshot_preview1.proc_exit`.
+Для зібраного з `vertical_witness_add.lisp` артефакту на source commit
+`cdb70a57e4a6ce9d6e7ec0a15ec7586c06e3e77c` `llvm-objdump` показав exports
+`memory` (kind `Memory`) і `_start` (kind `Func`), без секції `Start`. Це
+спостереження про конкретний CML P1 артефакт, а не ратифікація спільного
+WASI-профілю.
 
 The existing C backend also retains a bounded **historical CML callable
 compatibility projection** for source forms lowered as `Ir::Sid`/`App(Sid)`:

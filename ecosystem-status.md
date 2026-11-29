@@ -196,3 +196,13 @@ Pinned toolchain: wasi-sdk 34.0 / Clang 23.1.0-wasi-sdk (`wasm32-unknown-wasip1`
 На тому самому source SHA прогнано `cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture`: **3 passed, 0 failed**. Це локальний доказ, не GitHub Actions. CML підтримує my-lisp Contract 2.0; WASI E2E comparator використовує CML-pinned SENS evaluator build-source Contract 11.8 (`d0787a40fcea36501747732aa61b6de19fe29c70`) для того самого CONS witness. Окремий my-lisp CLI тут не запускався; current SENS Contract 12.0 source parity не заявляється.
 
 Зміни не торкнулися x86-64/UEFI шляху, але baseline у цій сесії не перезапускався. P2/P3, спільний WIT, current Contract 12.0 lowering та незалежний hosted CI replay залишаються поза доказом; наступний мінімальний крок — незалежний повторний Wasmtime запуск із exact build command і звірка canonical oracle саме для CML/my-lisp лінії.
+
+---
+
+## [cml] 2026-11-29 — WASI P1 exact-master arithmetic witness and module shape
+
+На exact `master` source SHA `cdb70a57e4a6ce9d6e7ec0a15ec7586c06e3e77c` повторено `cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture` в Ubuntu 24.04 WSL через `guix shell --pure -m manifest.scm`: **3 passed, 0 failed**. Це локальний запуск на поточному `master`, не GitHub Actions CI.
+
+З `tests/fixtures/vertical_witness_add.lisp` зібрано `target/cml-wasi-add-p1-cdb70a5.wasm` для `wasm32-wasip1` (wasi-sdk 34.0 / Clang 23.1.0-wasi-sdk); Wasmtime 51.0.0 завершив запуск з exit 0 і stdout `42`. Перелік імпортів: рівно `wasi_snapshot_preview1.fd_write`, `wasi_snapshot_preview1.proc_exit`. `llvm-objdump` показав exports `memory` (kind `Memory`) і `_start` (kind `Func`), без `Start` section. C backend генерує `int main(void)`; виміряні imports не містять argv/environment capability.
+
+Це лише виміряний CML Preview 1 core-module witness/shape, не ратифікація спільного профілю, не Preview 2/WIT і не canonical my-lisp oracle parity. Зміни не торкнулися x86-64/UEFI backend; його baseline у цьому прогоні не запускався. Локальний `.wasm` не додавався до Git.
