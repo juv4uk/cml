@@ -5,8 +5,7 @@ const EXPECTED_TARGET_ABI_PROJECTION_SHA256: &str =
     "ca9eab483faac8a09ff05adfe547b93e03580e1c78ee896c698ea2453e375ed5";
 const CARGO_MANIFEST: &str = include_str!("../Cargo.toml");
 const CARGO_LOCK: &str = include_str!("../Cargo.lock");
-const REPLAY_WORKFLOW: &str =
-    include_str!("../.github/workflows/contract12-d1-v11-replay.yml");
+const REPLAY_WORKFLOW: &str = include_str!("../.github/workflows/contract12-d1-v11-replay.yml");
 
 #[test]
 fn pinned_target_abi_is_contract12_v11_authority() {
