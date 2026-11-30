@@ -183,7 +183,7 @@ jobs:
           path: wsm-my-lisp
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.88.0
 
       - name: Install pinned WASI Preview 1 toolchain
         shell: bash

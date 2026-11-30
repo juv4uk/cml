@@ -63,6 +63,7 @@ cargo build
 cargo run -- path/to/source.lisp
 cargo run -- wasi path/to/source.lisp out.wasm
 ```
+Потрібен stable Rust **1.88 або новіший**; це мінімум, оголошений у `Cargo.toml` і перевірюваний основним CI.
 Для WASI потрібен Clang із sysroot `wasm32-wasip1`; запуск перевіряється через
 сумісний WASI runtime.
 
@@ -123,6 +124,7 @@ cargo build
 cargo run -- path/to/source.lisp
 cargo run -- wasi path/to/source.lisp out.wasm
 ```
+CML requires stable Rust **1.88 or newer**; this minimum is declared in `Cargo.toml` and exercised by the main CI workflow.
 WASI requires Clang with a `wasm32-wasip1` sysroot; run the module with a
 compatible WASI runtime.
 
@@ -173,6 +175,7 @@ dies ist kein Anspruch auf vollständige Sprach-oder Boot-Parität.
 cargo build
 cargo run -- path/to/source.lisp
 ```
+CML benötigt stable Rust **1.88 oder neuer**; diese Mindestversion ist in `Cargo.toml` festgelegt und wird im Haupt-CI geprüft.
 
 ## Ліцензія
 
