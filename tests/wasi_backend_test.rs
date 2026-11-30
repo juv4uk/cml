@@ -19,10 +19,8 @@ impl TempDirectory {
             .duration_since(UNIX_EPOCH)
             .expect("system clock is after Unix epoch")
             .as_nanos();
-        let path = std::env::temp_dir().join(format!(
-            "cml-wasi-cli-{}-{nonce}",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("cml-wasi-cli-{}-{nonce}", std::process::id()));
         fs::create_dir(&path).expect("temporary directory is created");
         Self(path)
     }
@@ -252,6 +250,61 @@ fn wasi_cli_compiles_verified_current_sens_source() {
         String::from_utf8_lossy(&execution.stderr)
     );
     assert_eq!(execution.stdout, expected.as_bytes());
+}
+
+#[test]
+fn current_sens_lowering_checks_exact_integer_source_range() {
+    let boundary = lower_current_sens_source("9007199254740992", pinned_compiler_export())
+        .expect("the inclusive exact-integer boundary remains admitted");
+    assert_eq!(boundary.ir, vec![Ir::Int(9_007_199_254_740_992)]);
+
+    let source = "9007199254740993";
+    let lowered = lower_current_sens_source(source, pinned_compiler_export());
+
+    assert!(
+        matches!(
+            lowered.as_ref(),
+            Err(
+                cml::sens_current_lowering::CurrentLowerError::UnsupportedLiteral(
+                    "exact number outside supported CML integer subset"
+                )
+            )
+        ),
+        "integer literal beyond the exact f64 range must be rejected, got {lowered:?}"
+    );
+}
+
+#[test]
+fn wasi_cli_rejects_unadmitted_binary_number_without_writing_module() {
+    let directory = TempDirectory::new();
+    let source_path = directory.0.join("program.lisp");
+    let export_path = directory.0.join("compiler-export.lisp");
+    let module_path = directory.0.join("program.wasm");
+    fs::write(&source_path, "#b101\n").expect("SENS source is written");
+    fs::write(&export_path, pinned_compiler_export()).expect("verified SENS export is written");
+
+    let compile = Command::new(env!("CARGO_BIN_EXE_cml"))
+        .arg("wasi-sens")
+        .arg(&source_path)
+        .arg(&export_path)
+        .arg(&module_path)
+        .output()
+        .expect("CML CLI starts");
+
+    assert!(
+        !compile.status.success(),
+        "unadmitted source must be rejected"
+    );
+    assert!(
+        String::from_utf8_lossy(&compile.stderr)
+            .contains("current SENS nucleus literal is unsupported in CML IR: binary number"),
+        "unexpected rejection diagnostic: {}",
+        String::from_utf8_lossy(&compile.stderr)
+    );
+    assert!(
+        !module_path.exists(),
+        "rejected source must not create a WebAssembly module"
+    );
 }
 
 #[test]

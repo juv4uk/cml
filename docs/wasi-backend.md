@@ -54,6 +54,12 @@ fail closed. This demonstrates only the current-source subset admitted by
 SENS Contract 12.0 source parity, Preview 2/component support, a shared WIT
 interface, or a change to CML's global compatibility contract.
 
+Current-SENS source lowering admits exact integer values in the inclusive
+range `-2^53` to `2^53` for the supported decimal and `#d` source forms. It
+checks the source span with SENS's exact `Rational` parser before using the
+parsed `f64`, so a larger literal that rounded into range is rejected. Exact
+fractions and wire-number forms outside this integer subset remain unsupported.
+
 Before spawning Clang, the backend removes host `CPATH`, `C_INCLUDE_PATH`,
 `CPLUS_INCLUDE_PATH`, Objective-C include paths, `LIBRARY_PATH`,
 `COMPILER_PATH`, and `GCC_EXEC_PREFIX`. This prevents a host sysroot from

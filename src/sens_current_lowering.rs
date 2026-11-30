@@ -246,14 +246,74 @@ impl From<RichBridgeError> for CurrentLowerError {
     }
 }
 
+const MAX_EXACT_CML_INTEGER: i64 = 9_007_199_254_740_992;
+
 fn exact_int(value: f64) -> Option<i64> {
     if !value.is_finite() || value.fract() != 0.0 {
         return None;
     }
-    if value < i64::MIN as f64 || value > i64::MAX as f64 {
+    let max_exact = MAX_EXACT_CML_INTEGER as f64;
+    if value < -max_exact || value > max_exact {
         return None;
     }
     Some(value as i64)
+}
+
+fn exact_source_integer(source: &str, expr: &Expr) -> Option<i64> {
+    let token = source.get(expr.span.start..expr.span.end)?;
+    let token = token.strip_prefix("#d").unwrap_or(token);
+    let rational = if token.contains(['.', ',', 'e', 'E']) {
+        sens::Rational::from_decimal_literal(&token.replace(',', ".")).ok()?
+    } else {
+        sens::Rational::from_literal(token, "1")?
+    };
+    let value = rational.as_precise_i64()?;
+    (-MAX_EXACT_CML_INTEGER..=MAX_EXACT_CML_INTEGER)
+        .contains(&value)
+        .then_some(value)
+}
+
+fn validate_exact_numbers(source: &str, expr: &Expr) -> Result<(), CurrentLowerError> {
+    match &expr.kind {
+        ExprKind::Number(value, Exactness::Exact) => {
+            let exact =
+                exact_source_integer(source, expr).ok_or(CurrentLowerError::UnsupportedLiteral(
+                    "exact number outside supported CML integer subset",
+                ))?;
+            if *value != exact as f64 {
+                return Err(CurrentLowerError::UnsupportedLiteral(
+                    "exact number does not match its source literal",
+                ));
+            }
+        }
+        ExprKind::Rational(value) => {
+            let minimum = sens::Rational::new(-MAX_EXACT_CML_INTEGER, 1)
+                .expect("the minimum exact CML integer is a valid rational");
+            let maximum = sens::Rational::new(MAX_EXACT_CML_INTEGER, 1)
+                .expect("the maximum exact CML integer is a valid rational");
+            if value.is_integer() && (value < &minimum || value > &maximum) {
+                return Err(CurrentLowerError::UnsupportedLiteral(
+                    "exact number outside supported CML integer subset",
+                ));
+            }
+        }
+        ExprKind::List(items) => {
+            for item in items.iter() {
+                validate_exact_numbers(source, item)?;
+            }
+        }
+        ExprKind::Pair(head, tail) => {
+            validate_exact_numbers(source, head)?;
+            validate_exact_numbers(source, tail)?;
+        }
+        ExprKind::Call(_, arguments) | ExprKind::DomainCall(_, arguments) => {
+            for argument in arguments.iter() {
+                validate_exact_numbers(source, argument)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 fn symbol_name(symbol: &str) -> Ir {
@@ -262,9 +322,19 @@ fn symbol_name(symbol: &str) -> Ir {
 
 fn lower_quoted(expr: &Expr) -> Result<Quoted, CurrentLowerError> {
     match &expr.kind {
-        ExprKind::Number(value, _) => exact_int(*value)
-            .map(Quoted::Int)
-            .ok_or(CurrentLowerError::UnsupportedLiteral("non-integer number")),
+        ExprKind::Number(value, Exactness::Exact) => {
+            exact_int(*value)
+                .map(Quoted::Int)
+                .ok_or(CurrentLowerError::UnsupportedLiteral(
+                    "exact number outside supported CML integer subset",
+                ))
+        }
+        ExprKind::Number(value, Exactness::Inexact) if value.is_finite() => {
+            Ok(Quoted::Float(*value))
+        }
+        ExprKind::Number(_, Exactness::Inexact) => Err(CurrentLowerError::UnsupportedLiteral(
+            "non-finite inexact number",
+        )),
         ExprKind::Rational(_) => Err(CurrentLowerError::UnsupportedLiteral("rational")),
         ExprKind::String(value) => Ok(Quoted::Str(value.to_string())),
         // In the current SENS path a quoted symbol is semantic data, not
@@ -301,15 +371,17 @@ fn lower_quoted(expr: &Expr) -> Result<Quoted, CurrentLowerError> {
 
 fn lower_expr(expr: &Expr, registry: &VerifiedCurrentRegistry) -> Result<Ir, CurrentLowerError> {
     match &expr.kind {
-        ExprKind::Number(value, _) => {
-            if let Some(value) = exact_int(*value) {
-                Ok(Ir::Int(value))
-            } else if value.is_finite() {
-                Ok(Ir::Float(*value))
-            } else {
-                Err(CurrentLowerError::UnsupportedLiteral("number"))
-            }
+        ExprKind::Number(value, Exactness::Exact) => {
+            exact_int(*value)
+                .map(Ir::Int)
+                .ok_or(CurrentLowerError::UnsupportedLiteral(
+                    "exact number outside supported CML integer subset",
+                ))
         }
+        ExprKind::Number(value, Exactness::Inexact) if value.is_finite() => Ok(Ir::Float(*value)),
+        ExprKind::Number(_, Exactness::Inexact) => Err(CurrentLowerError::UnsupportedLiteral(
+            "non-finite inexact number",
+        )),
         ExprKind::Rational(_) => Err(CurrentLowerError::UnsupportedLiteral("rational")),
         ExprKind::String(value) => Ok(Ir::String(value.to_string())),
         ExprKind::Symbol(symbol) => Ok(symbol_name(symbol)),
@@ -523,6 +595,9 @@ pub fn lower_current_sens_source_with_registry(
 ) -> Result<CurrentSensProgram, CurrentLowerError> {
     let parsed =
         sens::parse(source).map_err(|error| CurrentLowerError::Parse(error.to_string()))?;
+    for expression in &parsed {
+        validate_exact_numbers(source, expression)?;
+    }
     let lowered = sens::lower_program(&parsed);
 
     Ok(CurrentSensProgram {
