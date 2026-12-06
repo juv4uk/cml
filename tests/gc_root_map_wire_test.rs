@@ -1,9 +1,12 @@
 use cml::compiler_mechanism::RichCompilerMechanismRef;
 use cml::ir::{Ir, PrimOp, Quoted};
+use cml::sens_current_lowering::lower_current_sens_binary_projection;
 use cml::lower;
 use cml::parser;
 use cml::x86_freestanding::{CompileError, X86FreestandingBackend};
 use cml::x86_freestanding_metadata::parse_gc_root_map_manifest;
+use std::process::Command;
+use std::sync::OnceLock;
 
 fn pair_construct(head: Ir, tail: Ir) -> Ir {
     Ir::Prim {
@@ -235,4 +238,162 @@ fn legacy_sid8_list_fixture_is_rejected_before_root_map_projection() {
         .expect_err("legacy SID8 LIST must not bypass current SENS admission");
 
     assert_eq!(error, CompileError::LegacyIdentityForbidden);
+}
+
+
+fn pinned_compiler_export() -> &'static str {
+    static EXPORT: OnceLock<String> = OnceLock::new();
+    EXPORT
+        .get_or_init(|| {
+            let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+            let manifest = root.join("external/sens/Cargo.toml");
+            let output = Command::new("cargo")
+                .current_dir(root.join("external/sens"))
+                .args([
+                    "run",
+                    "--quiet",
+                    "--manifest-path",
+                    manifest.to_str().expect("UTF-8 SENS manifest path"),
+                    "-p",
+                    "xtask",
+                    "--",
+                    "compiler-export",
+                ])
+                .output()
+                .expect("pinned SENS compiler-export must execute");
+
+            assert!(
+                output.status.success(),
+                "pinned SENS compiler-export failed: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            String::from_utf8(output.stdout).expect("compiler export is UTF-8")
+        })
+        .as_str()
+}
+
+fn count_pair_construct(ir: &Ir) -> usize {
+    match ir {
+        Ir::Prim { op, args } => {
+            usize::from(matches!(
+                op,
+                PrimOp::CompilerMechanism(RichCompilerMechanismRef::PairConstruct)
+            )) + args.iter().map(count_pair_construct).sum::<usize>()
+        }
+        Ir::App { func, args } => {
+            count_pair_construct(func) + args.iter().map(count_pair_construct).sum::<usize>()
+        }
+        Ir::Lambda { body, .. } | Ir::Def { value: body, .. } => count_pair_construct(body),
+        Ir::Cond { branches } => branches
+            .iter()
+            .map(|(test, body)| count_pair_construct(test) + count_pair_construct(body))
+            .sum(),
+        Ir::CondMatch { branches } => branches
+            .iter()
+            .map(|(test, _, body)| count_pair_construct(test) + count_pair_construct(body))
+            .sum(),
+        Ir::Let { bindings, body } => {
+            bindings
+                .iter()
+                .map(|(_, value)| count_pair_construct(value))
+                .sum::<usize>()
+                + count_pair_construct(body)
+        }
+        _ => 0,
+    }
+}
+
+fn assert_no_legacy_callable(ir: &Ir) {
+    match ir {
+        Ir::Sid(_) | Ir::Builtin(_) => {
+            panic!("verified current SENS source leaked legacy callable IR: {ir:?}")
+        }
+        Ir::Prim { args, .. } => args.iter().for_each(assert_no_legacy_callable),
+        Ir::App { func, args } => {
+            assert_no_legacy_callable(func);
+            args.iter().for_each(assert_no_legacy_callable);
+        }
+        Ir::Lambda { body, .. } | Ir::Def { value: body, .. } => assert_no_legacy_callable(body),
+        Ir::Cond { branches } => {
+            for (test, body) in branches {
+                assert_no_legacy_callable(test);
+                assert_no_legacy_callable(body);
+            }
+        }
+        Ir::CondMatch { branches } => {
+            for (test, _, body) in branches {
+                assert_no_legacy_callable(test);
+                assert_no_legacy_callable(body);
+            }
+        }
+        Ir::Let { bindings, body } => {
+            for (_, value) in bindings {
+                assert_no_legacy_callable(value);
+            }
+            assert_no_legacy_callable(body);
+        }
+        _ => {}
+    }
+}
+
+#[test]
+fn pinned_sens_pair_construct_source_projects_to_x86_root_map_wire() {
+    // Reuse the canonical D3 constructor/selector witness already admitted by
+    // the pinned SENS binary reader and SLOT bridge. This test intentionally
+    // does NOT hand-build Ir::Prim: role admission must come from the real
+    // pinned SENS compiler export consumed by CML's verified registry.
+    let source =
+        "10 100 00 10 111 00 10 111 00 000 00 000 01 00 000 01 01";
+    let lowered = lower_current_sens_binary_projection(source, pinned_compiler_export())
+        .expect("pinned SENS canonical PairConstruct source must lower");
+
+    assert_eq!(
+        lowered.authority,
+        cml::sens_domain_bridge::pinned_authority().expect("pinned SENS authority")
+    );
+    assert_eq!(lowered.ir.len(), 1);
+    for expression in &lowered.ir {
+        assert_no_legacy_callable(expression);
+    }
+    let pair_count = count_pair_construct(&lowered.ir[0]);
+    assert_eq!(pair_count, 2, "SENS fixture contains two PairConstruct calls");
+
+    let compiled = X86FreestandingBackend::new()
+        .compile_program_with_metadata(&lowered.ir)
+        .expect("SENS-verified PairConstruct source must compile to x86 metadata");
+
+    let pairs: Vec<_> = compiled
+        .gc_root_maps
+        .iter()
+        .filter(|record| record.certificate_kind == "runtime-call-structured")
+        .collect();
+    assert_eq!(
+        pairs.len(),
+        pair_count,
+        "each SENS-admitted PairConstruct must have one exact wsm_cons root map"
+    );
+    assert!(compiled.validate_gc_root_maps());
+
+    for record in pairs {
+        assert_eq!(record.allocator, "wsm_cons");
+        assert_eq!(record.register_roots, vec!["%rdx", "%rsi"]);
+        assert!(record.stack_offsets.len() <= 2, "WSM wire v1 admits at most two stack roots");
+        assert!(record
+            .stack_offsets
+            .iter()
+            .all(|offset| offset % 8 == 0 && *offset < record.frame_bytes));
+        let call_and_label = format!("    call wsm_cons\\n{}:", record.return_label);
+        assert!(compiled.assembly.contains(&call_and_label));
+    }
+
+    let manifest = compiled.gc_root_map_manifest();
+    let decoded = parse_gc_root_map_manifest(&manifest).expect("SENS PairConstruct manifest decodes");
+    assert_eq!(decoded, compiled.gc_root_maps);
+    assert_eq!(
+        decoded
+            .iter()
+            .filter(|record| record.certificate_kind == "runtime-call-structured")
+            .count(),
+        2
+    );
 }
