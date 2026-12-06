@@ -12,6 +12,7 @@ struct AllocatorOwner {
     name: &'static str,
     direct_cons: usize,
     direct_closure_new: usize,
+    direct_rational_new: usize,
     policy: Policy,
     note: &'static str,
 }
@@ -21,13 +22,23 @@ const OWNERS: &[AllocatorOwner] = &[
         name: "compile_program",
         direct_cons: 0,
         direct_closure_new: 1,
+        direct_rational_new: 0,
         policy: Policy::NotASafepoint,
         note: "startup named-closure allocation; runtime currently OOMs on capacity exhaustion and must not collect here until global rewriteable roots are proved",
+    },
+    AllocatorOwner {
+        name: "emit_rational_literal",
+        direct_cons: 0,
+        direct_closure_new: 0,
+        direct_rational_new: 1,
+        policy: Policy::NotASafepoint,
+        note: "separate append-only Boxed arena with no GC/recycling; preserve deterministic OOM rather than treating this call as a cons-heap safepoint",
     },
     AllocatorOwner {
         name: "emit_runtime_call_with_structured_args",
         direct_cons: 0,
         direct_closure_new: 0,
+        direct_rational_new: 0,
         policy: Policy::ConditionalCertified,
         note: "runtime-call-structured when bounded completeness is proved; otherwise not a safepoint",
     },
@@ -35,6 +46,7 @@ const OWNERS: &[AllocatorOwner] = &[
         name: "emit_pack_rest_list",
         direct_cons: 1,
         direct_closure_new: 0,
+        direct_rational_new: 0,
         policy: Policy::ConditionalCertified,
         note: "pack-rest-bounded when caller proves complete preserved roots; otherwise not a safepoint",
     },
@@ -42,6 +54,7 @@ const OWNERS: &[AllocatorOwner] = &[
         name: "emit_fixed_arity_closure_value",
         direct_cons: 1,
         direct_closure_new: 1,
+        direct_rational_new: 0,
         policy: Policy::ConditionalCertified,
         note: "closure-capture-cons + closure-new-bounded only when current-frame completeness is proved",
     },
@@ -49,6 +62,7 @@ const OWNERS: &[AllocatorOwner] = &[
         name: "emit_quoted",
         direct_cons: 2,
         direct_closure_new: 0,
+        direct_rational_new: 0,
         policy: Policy::ConditionalCertified,
         note: "quote-bounded only when exact outer structured roots and active quote tails are complete",
     },
@@ -56,6 +70,7 @@ const OWNERS: &[AllocatorOwner] = &[
         name: "emit_primitive_list",
         direct_cons: 1,
         direct_closure_new: 0,
+        direct_rational_new: 0,
         policy: Policy::ConditionalCertified,
         note: "list-bounded with exact pending argument slots + tail register when frame completeness is proved",
     },
@@ -110,6 +125,7 @@ fn owner_source<'a>(source: &'a str, name: &str) -> &'a str {
 fn every_direct_allocator_emission_belongs_to_the_declared_owner_census() {
     let expected_cons: usize = OWNERS.iter().map(|owner| owner.direct_cons).sum();
     let expected_closure_new: usize = OWNERS.iter().map(|owner| owner.direct_closure_new).sum();
+    let expected_rational_new: usize = OWNERS.iter().map(|owner| owner.direct_rational_new).sum();
 
     assert_eq!(
         count(SOURCE, "call wsm_cons"),
@@ -120,6 +136,11 @@ fn every_direct_allocator_emission_belongs_to_the_declared_owner_census() {
         count(SOURCE, "call wsm_closure_new"),
         expected_closure_new,
         "new or removed direct wsm_closure_new emission requires an explicit #419 census update"
+    );
+    assert_eq!(
+        count(SOURCE, "call wsm_rational_new"),
+        expected_rational_new,
+        "new or removed direct wsm_rational_new emission requires an explicit #419 census update"
     );
 
     for owner in OWNERS {
@@ -139,6 +160,12 @@ fn every_direct_allocator_emission_belongs_to_the_declared_owner_census() {
             count(body, "call wsm_closure_new"),
             owner.direct_closure_new,
             "{} changed its direct wsm_closure_new ownership; update #419 deliberately",
+            owner.name
+        );
+        assert_eq!(
+            count(body, "call wsm_rational_new"),
+            owner.direct_rational_new,
+            "{} changed its direct wsm_rational_new ownership; update #419 deliberately",
             owner.name
         );
     }
@@ -215,6 +242,29 @@ fn startup_named_closure_allocation_is_explicitly_not_a_safepoint() {
 }
 
 #[test]
+fn boxed_rational_allocation_is_explicitly_not_a_safepoint() {
+    let rational = OWNERS
+        .iter()
+        .find(|owner| owner.name == "emit_rational_literal")
+        .expect("emit_rational_literal must stay in the allocator census");
+    assert_eq!(rational.policy, Policy::NotASafepoint);
+    assert_eq!(rational.direct_rational_new, 1);
+    assert!(rational.note.contains("append-only Boxed arena"));
+    assert!(rational.note.contains("no GC/recycling"));
+
+    let body = owner_source(SOURCE, "emit_rational_literal");
+    assert_eq!(count(body, "call wsm_rational_new"), 1);
+    assert!(body.contains("checked_rational_denominator"));
+    assert!(
+        !body.contains("emit_gc_root_certificate")
+            && !body.contains("GC_SAFEPOINT")
+            && !body.contains("quote-bounded")
+            && !body.contains("closure-new-bounded"),
+        "Boxed Rational allocation is NOT-A-SAFEPOINT and must not enter the cons root-map protocol"
+    );
+}
+
+#[test]
 fn unknown_allocator_owners_are_not_silently_treated_as_certified() {
     for owner in OWNERS
         .iter()
@@ -233,7 +283,7 @@ fn unknown_allocator_owners_are_not_silently_treated_as_certified() {
 
 #[test]
 fn census_is_small_explicit_and_reviewable() {
-    assert_eq!(OWNERS.len(), 6, "allocator frontier changed; update #419");
+    assert_eq!(OWNERS.len(), 7, "allocator frontier changed; update #419");
     assert_eq!(
         OWNERS
             .iter()
@@ -246,7 +296,7 @@ fn census_is_small_explicit_and_reviewable() {
             .iter()
             .filter(|owner| owner.policy == Policy::NotASafepoint)
             .count(),
-        1
+        2
     );
     assert_eq!(
         OWNERS
@@ -259,8 +309,8 @@ fn census_is_small_explicit_and_reviewable() {
     for owner in OWNERS {
         assert!(!owner.note.is_empty());
         eprintln!(
-            "{}: {:?}; direct_cons={}; direct_closure_new={}; {}",
-            owner.name, owner.policy, owner.direct_cons, owner.direct_closure_new, owner.note
+            "{}: {:?}; direct_cons={}; direct_closure_new={}; direct_rational_new={}; {}",
+            owner.name, owner.policy, owner.direct_cons, owner.direct_closure_new, owner.direct_rational_new, owner.note
         );
     }
 }
