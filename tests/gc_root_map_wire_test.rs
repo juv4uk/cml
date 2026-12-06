@@ -356,7 +356,10 @@ fn pinned_sens_pair_construct_source_projects_to_x86_root_map_wire() {
         assert_no_legacy_callable(expression);
     }
     let pair_count = count_pair_construct(&lowered.ir[0]);
-    assert_eq!(pair_count, 2, "SENS fixture contains two PairConstruct calls");
+    assert_eq!(
+        pair_count, 2,
+        "SENS fixture contains two PairConstruct calls"
+    );
 
     let compiled = X86FreestandingBackend::new()
         .compile_program_with_metadata(&lowered.ir)
@@ -377,17 +380,21 @@ fn pinned_sens_pair_construct_source_projects_to_x86_root_map_wire() {
     for record in pairs {
         assert_eq!(record.allocator, "wsm_cons");
         assert_eq!(record.register_roots, vec!["%rdx", "%rsi"]);
-        assert!(record.stack_offsets.len() <= 2, "WSM wire v1 admits at most two stack roots");
+        assert!(
+            record.stack_offsets.len() <= 2,
+            "WSM wire v1 admits at most two stack roots"
+        );
         assert!(record
             .stack_offsets
             .iter()
             .all(|offset| offset % 8 == 0 && *offset < record.frame_bytes));
-        let call_and_label = format!("    call wsm_cons\\n{}:", record.return_label);
+        let call_and_label = format!("    call wsm_cons\n{}:", record.return_label);
         assert!(compiled.assembly.contains(&call_and_label));
     }
 
     let manifest = compiled.gc_root_map_manifest();
-    let decoded = parse_gc_root_map_manifest(&manifest).expect("SENS PairConstruct manifest decodes");
+    let decoded = parse_gc_root_map_manifest(&manifest)
+        .expect("SENS PairConstruct manifest decodes");
     assert_eq!(decoded, compiled.gc_root_maps);
     assert_eq!(
         decoded
