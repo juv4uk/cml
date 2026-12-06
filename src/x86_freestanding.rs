@@ -742,6 +742,15 @@ fn preflight(
     preflight_env(ir, &BTreeSet::new(), symbols, def_arities, slots)
 }
 
+fn checked_rational_denominator(denominator: u64) -> Result<i64, CompileError> {
+    if denominator == 0 {
+        return Err(CompileError::UnsupportedVariant("zero rational denominator"));
+    }
+    i64::try_from(denominator).map_err(|_| {
+        CompileError::UnsupportedVariant("rational denominator exceeds signed 64-bit runtime")
+    })
+}
+
 fn preflight_env(
     ir: &Ir,
     bindings: &BTreeSet<String>,
@@ -755,7 +764,9 @@ fn preflight_env(
             wsm_os_target::encode_fixnum(*value).ok_or(CompileError::FixnumOutOfRange(*value))?;
         }
         Ir::Float(_) => return Err(CompileError::UnsupportedVariant("Float")),
-        Ir::Rational(_, _) => return Err(CompileError::UnsupportedVariant("Rational")),
+        Ir::Rational(_, denominator) => {
+            checked_rational_denominator(*denominator)?;
+        }
         Ir::String(_) => return Err(CompileError::UnsupportedVariant("String")),
         Ir::Nil | Ir::True => {}
         Ir::Quote(value) => preflight_quoted(value, symbols, slots)?,
@@ -1034,6 +1045,10 @@ fn preflight_lambda_body(
             wsm_os_target::encode_fixnum(*value).ok_or(CompileError::FixnumOutOfRange(*value))?;
             Ok(())
         }
+        Ir::Rational(_, denominator) => {
+            checked_rational_denominator(*denominator)?;
+            Ok(())
+        }
         Ir::Nil | Ir::True => Ok(()),
         Ir::Quote(value) => preflight_quoted(value, symbols, slots),
         Ir::Prim {
@@ -1235,6 +1250,10 @@ fn preflight_def_body(
         Ir::Sid(_) => Err(CompileError::LegacyIdentityForbidden),
         Ir::Int(value) => {
             wsm_os_target::encode_fixnum(*value).ok_or(CompileError::FixnumOutOfRange(*value))?;
+            Ok(())
+        }
+        Ir::Rational(_, denominator) => {
+            checked_rational_denominator(*denominator)?;
             Ok(())
         }
         Ir::Nil | Ir::True => Ok(()),
@@ -1649,7 +1668,9 @@ impl Emitter {
                 Ok(())
             }
             Ir::Float(_) => Err(CompileError::UnsupportedVariant("Float")),
-            Ir::Rational(_, _) => Err(CompileError::UnsupportedVariant("Rational")),
+            Ir::Rational(numerator, denominator) => {
+                self.emit_rational_literal(*numerator, *denominator)
+            }
             Ir::String(_) => Err(CompileError::UnsupportedVariant("String")),
             Ir::Buffer(_) => Err(CompileError::UnsupportedVariant("Buffer")),
             Ir::Nil => {
@@ -1945,6 +1966,17 @@ impl Emitter {
 
     fn emit_immediate(&mut self, word: u64) {
         self.line(&format!("    movabsq ${word}, %rax"));
+    }
+
+    /// Materialize a parser-canonical Rational via the pinned ABI v11 runtime.
+    /// The target runtime fixes BoxedKind::Rational; generated code cannot choose a kind.
+    fn emit_rational_literal(&mut self, numerator: i64, denominator: u64) -> Result<(), CompileError> {
+        let denominator = checked_rational_denominator(denominator)?;
+        self.line("    movq %r12, %rdi");
+        self.line(&format!("    movabsq ${numerator}, %rsi"));
+        self.line(&format!("    movabsq ${denominator}, %rdx"));
+        self.line("    call wsm_rational_new");
+        Ok(())
     }
 
     fn emit_current_atom_d1(&mut self, args: &[Ir]) -> Result<(), CompileError> {

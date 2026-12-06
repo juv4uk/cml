@@ -332,6 +332,14 @@
     (context . "Verified slices 2026-09-08: ordinary fixed-arity named Def is emitted out of line after wsm_entry rather than falling through from it; its own SysV-aligned frame stores parameters and bounded spills. tests/x86_freestanding_test.rs links and executes (def increment (lambda (x) (+ x 1))) (increment 41), yielding target fixnum 42; my-lisp oracle yields 42. It also executes ordinary self recursion (down 4), where the recursive call is inside (+ 1 ...), therefore uses a real call/frame rather than the tail-loop path. Verified slice 2026-09-13 (Upamāna, commit 06f4a94): generalized direct lambda application ((lambda (...) ...) ...) from unary-only to bounded N-ary (0..=5 parameters) mirroring Def calling convention (%rsi, %rdx, %rcx, %r8, %r9, with parent %rsp passed via %r10). Propagated lexical bindings through preflight_env. Added 3 x86 unit tests and 4 C-harness execution witness tests (nullary, binary, 5-arg, and capture from outer let). Verified slice 2026-09-13b (Upamāna): admitted direct variadic (Params::Variadic { fixed, rest }) and all-rest (Params::AllRest) lambda application via caller-side right-to-left wsm_cons folding into WSM heap lists. Verified exact Row 12 fixture ((lambda (a b . rest) rest) 1 2 3 4 5) -> (3 4 5), exact Row 13 fixture ((lambda args args) 1 2 3) -> (1 2 3), and exact Row 14 arity error ((lambda (a b . rest) a) 1). Forward references and mutual recursion remain open.")
     (description . "Admit fixed/N-ary and variadic application, def/global bindings, ordinary recursion, mutual recursion and tail calls required by constitutional fixtures; each added shape needs oracle→host→QEMU evidence.")
   ))
+  ("CML-X86-BOXED-RATIONAL-LITERAL-P0" . (
+    (priority . 9.85)
+    (capabilities . (cml compiler x86 rational boxed-runtime target-abi-v11))
+    (origin . cml)
+    (depends-on . (CML-CONSTITUTION-FIRST-CLASS-CLOSURES))
+    (context . "Consumer prerequisite completed: wsm-target-contract ABI v11 pins Tag::Boxed=7, BoxedKind::Rational=3 and wsm_rational_new; juv4uk/wsm-os-lisp implements the bounded runtime table. CML x86 preflight/emitter previously rejected Ir::Rational before assembly.")
+    (description . "Admit only canonical unquoted Ir::Rational literals in the x86-64 freestanding backend. Pass raw numerator and a positive denominator <= INT64_MAX through wsm_rational_new; reject invalid/unrepresentable denominators before emission. Prove exact SysV argument registers, GAS assembly, and pinned ABI import admission. Do not claim Rational arithmetic, quoted Rational data, GC reclamation, or global language compatibility.")
+  ))
   ("CML-CONSTITUTION-VALUE-ERROR-PARITY" . (
     (priority . 9.6)
     (capabilities . (cml compiler x86 strings bignum rational errors contract-3))

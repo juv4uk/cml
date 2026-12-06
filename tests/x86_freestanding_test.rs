@@ -67,6 +67,59 @@ fn scalar_and_quoted_data_compile_deterministically() {
 }
 
 #[test]
+fn x86_rational_literal_uses_only_the_ratified_boxed_constructor() {
+    let assembly = X86FreestandingBackend::new()
+        .compile_program(&[Ir::Rational(-7, 3)])
+        .expect("canonical signed-i64 rational literal is admitted");
+
+    assert!(assembly.contains("movq %r12, %rdi"));
+    assert!(assembly.contains("movabsq $-7, %rsi"));
+    assert!(assembly.contains("movabsq $3, %rdx"));
+    assert!(assembly.contains("call wsm_rational_new"));
+
+    let imports = assemble_and_undefined_symbols(&assembly, "rational-literal");
+    assert_eq!(
+        imports,
+        BTreeSet::from([String::from("wsm_rational_new")]),
+        "literal must use exactly one ratified ABI import"
+    );
+    let allowed: BTreeSet<String> = wsm_os_target::RUNTIME_IMPORTS
+        .iter().map(|item| (*item).to_string()).collect();
+    assert!(imports.is_subset(&allowed), "unratified runtime imports: {imports:?}");
+}
+
+#[test]
+fn x86_rational_literal_is_admitted_inside_a_bounded_lambda_body() {
+    let program = vec![Ir::Lambda {
+        params: Params::Fixed(vec![]),
+        body: Box::new(Ir::Rational(i64::MIN, i64::MAX as u64)),
+    }];
+    let assembly = X86FreestandingBackend::new()
+        .compile_program(&program)
+        .expect("rational constant in a bounded closure body is admitted");
+    assert!(assembly.contains("call wsm_rational_new"));
+    let imports = assemble_and_undefined_symbols(&assembly, "rational-lambda");
+    let allowed: BTreeSet<String> = wsm_os_target::RUNTIME_IMPORTS
+        .iter().map(|item| (*item).to_string()).collect();
+    assert!(imports.is_subset(&allowed), "unratified runtime imports: {imports:?}");
+}
+
+#[test]
+fn x86_rational_literal_rejects_invalid_or_unrepresentable_denominators() {
+    let backend = X86FreestandingBackend::new();
+    assert_eq!(
+        backend.compile_program(&[Ir::Rational(1, 0)]),
+        Err(CompileError::UnsupportedVariant("zero rational denominator"))
+    );
+    assert_eq!(
+        backend.compile_program(&[Ir::Rational(1, (i64::MAX as u64) + 1)]),
+        Err(CompileError::UnsupportedVariant(
+            "rational denominator exceeds signed 64-bit runtime"
+        ))
+    );
+}
+
+#[test]
 fn bounded_lambda_uses_the_runtime_closure_mechanism() {
     let program = vec![Ir::Lambda {
         params: Params::Fixed(vec!["x".into()]),
