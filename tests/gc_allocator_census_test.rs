@@ -310,7 +310,12 @@ fn census_is_small_explicit_and_reviewable() {
         assert!(!owner.note.is_empty());
         eprintln!(
             "{}: {:?}; direct_cons={}; direct_closure_new={}; direct_rational_new={}; {}",
-            owner.name, owner.policy, owner.direct_cons, owner.direct_closure_new, owner.direct_rational_new, owner.note
+            owner.name,
+            owner.policy,
+            owner.direct_cons,
+            owner.direct_closure_new,
+            owner.direct_rational_new,
+            owner.note
         );
     }
 }
