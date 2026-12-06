@@ -337,7 +337,7 @@
     (capabilities . (cml compiler x86 rational boxed-runtime target-abi-v11))
     (origin . cml)
     (depends-on . (CML-CONSTITUTION-FIRST-CLASS-CLOSURES))
-    (context . "Consumer prerequisite completed: wsm-target-contract ABI v11 pins Tag::Boxed=7, BoxedKind::Rational=3 and wsm_rational_new; juv4uk/wsm-os-lisp implements the bounded runtime table. CML x86 preflight/emitter previously rejected Ir::Rational before assembly.")
+    (context . "Verified 2026-12-06 at CML master 3763d90c23130b112bc9e3eb4a2b12ef64984244 (implementation b833d146728fc62306dfe9215fd4906aa2b4e360): unquoted canonical Ir::Rational literals use only ABI v11 wsm_rational_new; cargo test --test x86_freestanding_test passed 7/7 including exact SysV assembly/import allowlist and denominator fail-closed cases. GitHub Actions Contract 12 D1 target v11 replay #47676973940 and current-SENS x86 bridge #47676973986 both passed. Consumer runtime is juv4uk/wsm-os-lisp main 92b6f5ea39c2e4988b500aab319bf775a765f507; its Boxed Rational native gate passed. This closes only literal representation; exact Rational arithmetic, execution parity, quoted Rational data, GC reclamation and the global compatibility claim remain open.")
     (description . "Admit only canonical unquoted Ir::Rational literals in the x86-64 freestanding backend. Pass raw numerator and a positive denominator <= INT64_MAX through wsm_rational_new; reject invalid/unrepresentable denominators before emission. Prove exact SysV argument registers, GAS assembly, and pinned ABI import admission. Do not claim Rational arithmetic, quoted Rational data, GC reclamation, or global language compatibility.")
   ))
   ("CML-CONSTITUTION-VALUE-ERROR-PARITY" . (

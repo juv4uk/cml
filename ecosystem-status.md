@@ -206,3 +206,16 @@ Pinned toolchain: wasi-sdk 34.0 / Clang 23.1.0-wasi-sdk (`wasm32-unknown-wasip1`
 З `tests/fixtures/vertical_witness_add.lisp` зібрано `target/cml-wasi-add-p1-cdb70a5.wasm` для `wasm32-wasip1` (wasi-sdk 34.0 / Clang 23.1.0-wasi-sdk); Wasmtime 51.0.0 завершив запуск з exit 0 і stdout `42`. Перелік імпортів: рівно `wasi_snapshot_preview1.fd_write`, `wasi_snapshot_preview1.proc_exit`. `llvm-objdump` показав exports `memory` (kind `Memory`) і `_start` (kind `Func`), без `Start` section. C backend генерує `int main(void)`; виміряні imports не містять argv/environment capability.
 
 Це лише виміряний CML Preview 1 core-module witness/shape, не ратифікація спільного профілю, не Preview 2/WIT і не canonical my-lisp oracle parity. Зміни не торкнулися x86-64/UEFI backend; його baseline у цьому прогоні не запускався. Локальний `.wasm` не додавався до Git.
+
+
+---
+
+## [wsm-os-lisp ↔ cml] 2026-12-06 — ABI v11 Boxed Rational literal handoff
+
+CML `master` landed bounded native x86-64 Rational literal materialization on exact source SHA `3763d90c23130b112bc9e3eb4a2b12ef64984244` (implementation `b833d146728fc62306dfe9215fd4906aa2b4e360`; formatting-only follow-up `3763d90c23130b112bc9e3eb4a2b12ef64984244`). This consumes `wsm-target-contract@a4b6c44f59385dce3b3fdef6e40847fb42798ed1`, ABI v11: existing `Tag::Boxed=7`, `BoxedKind::Rational=3`, and the single constructor import `wsm_rational_new`.
+
+The freestanding emitter admits unquoted, parser-canonical `Ir::Rational(n,d)`, validates `0 < d <= INT64_MAX` before emission, and passes the context/numerator/denominator in SysV `%rdi/%rsi/%rdx`. Native test `cargo test --test x86_freestanding_test -- --nocapture` returned **7 passed, 0 failed**; three new tests prove exact register emission, GAS object assembly and ABI import allowlisting, Rational literals within a bounded lambda body, and fail-closed zero/oversized denominators. GitHub Actions Contract 12 D1 target v11 replay run `47676973940` and current-SENS x86 bridge run `47676973986` both concluded **success**.
+
+Consumer runtime is `juv4uk/wsm-os-lisp main@92b6f5ea39c2e4988b500aab319bf775a765f507`; its current contracts workflow run `47677022289` reports the Boxed Rational native gate as **success**. Runtime representation remains a 1,024-slot append-only arena with handles 1/2 reserved for PredicateBit (at most 1,022 Rational values/session), without Rational-arena GC reclamation.
+
+**Scope boundary:** this proves compiler emission and the native runtime representation mechanism separately; it does **not** yet prove a CML-generated Rational program executing against the consumer runtime. Rational arithmetic, `(+ 1/3 1/6) => 1/2`, quoted Rational data, reclamation and a global CML language-compatibility upgrade remain open. The separate Issue 655 C1/C2 workflow `47676973968` is not green: its broad `cargo test --lib` reported 187 passed and two unrelated failing tests, `runtime_abi::tests::trivial_emit_exports_runtime_abi_v0` and `x86_freestanding_metadata::tests::operations_metadata_records_canonical_identity_and_provenance`; the focused x86 Rational target tests above passed.
