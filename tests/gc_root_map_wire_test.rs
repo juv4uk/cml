@@ -1,7 +1,23 @@
+use cml::compiler_mechanism::RichCompilerMechanismRef;
+use cml::ir::{Ir, PrimOp, Quoted};
 use cml::lower;
 use cml::parser;
-use cml::x86_freestanding::X86FreestandingBackend;
+use cml::x86_freestanding::{CompileError, X86FreestandingBackend};
 use cml::x86_freestanding_metadata::parse_gc_root_map_manifest;
+
+fn pair_construct(head: Ir, tail: Ir) -> Ir {
+    Ir::Prim {
+        op: PrimOp::CompilerMechanism(RichCompilerMechanismRef::PairConstruct),
+        args: vec![head, tail],
+    }
+}
+
+fn quoted_symbol(name: &str) -> Ir {
+    Ir::Quote(Quoted::Sym {
+        uppercased: name.to_uppercase(),
+        original: name.to_string(),
+    })
+}
 
 #[test]
 fn certified_comments_project_to_deterministic_machine_readable_records() {
@@ -154,44 +170,69 @@ fn quote_bounded_certificates_project_to_machine_readable_wire() {
 }
 
 #[test]
-fn list_bounded_certificates_project_to_machine_readable_wire() {
-    let expressions = parser::parse("(list (quote A) (quote B) (quote C) (quote D))").unwrap();
-    let program = lower::lower_program(&expressions).unwrap();
+fn pair_construct_certificates_project_to_machine_readable_wire() {
+    // This is intentionally a mechanism-level fixture. Current SENS lowering
+    // authorizes PairConstruct through its verified role/export; this test
+    // exercises only the CML-owned mechanism projection and GC wire.
+    let mut value = Ir::Nil;
+    for name in ["D", "C", "B", "A"] {
+        value = pair_construct(quoted_symbol(name), value);
+    }
+    let program = vec![value];
 
     let compiled = X86FreestandingBackend::new()
         .compile_program_with_metadata(&program)
-        .expect("LIST fixture must compile with metadata");
+        .expect("nested verified PairConstruct mechanism fixture must compile");
 
-    let list: Vec<_> = compiled
+    let pairs: Vec<_> = compiled
         .gc_root_maps
         .iter()
-        .filter(|record| record.certificate_kind == "list-bounded")
+        .filter(|record| record.certificate_kind == "runtime-call-structured")
         .collect();
 
-    assert_eq!(list.len(), 4);
+    assert_eq!(pairs.len(), 4);
     assert!(compiled.validate_gc_root_maps());
-    assert_eq!(
-        list.iter()
-            .map(|record| record.stack_offsets.len())
-            .collect::<Vec<_>>(),
-        vec![4, 3, 2, 1]
-    );
 
-    for record in list {
+    for record in pairs {
         assert_eq!(record.allocator, "wsm_cons");
         assert_eq!(record.register_roots, vec!["%rdx", "%rsi"]);
+        assert!(record
+            .stack_offsets
+            .iter()
+            .all(|offset| offset % 8 == 0 && *offset < record.frame_bytes));
         let call_and_label = format!("    call wsm_cons\n{}:", record.return_label);
         assert!(compiled.assembly.contains(&call_and_label));
     }
 
     let manifest = compiled.gc_root_map_manifest();
-    let decoded = parse_gc_root_map_manifest(&manifest).expect("LIST manifest must decode");
+    let decoded = parse_gc_root_map_manifest(&manifest).expect("PairConstruct manifest must decode");
     assert_eq!(decoded, compiled.gc_root_maps);
     assert_eq!(
         decoded
             .iter()
-            .filter(|record| record.certificate_kind == "list-bounded")
+            .filter(|record| record.certificate_kind == "runtime-call-structured")
             .count(),
         4
     );
+
+    let replay = X86FreestandingBackend::new()
+        .compile_program_with_metadata(&program)
+        .expect("same PairConstruct fixture must recompile");
+    assert_eq!(
+        replay.gc_root_map_manifest(),
+        manifest,
+        "PairConstruct wire projection must be byte-deterministic"
+    );
+}
+
+#[test]
+fn legacy_sid8_list_fixture_is_rejected_before_root_map_projection() {
+    let expressions = parser::parse("(list (quote A) (quote B) (quote C) (quote D))").unwrap();
+    let program = lower::lower_program(&expressions).unwrap();
+
+    let error = X86FreestandingBackend::new()
+        .compile_program_with_metadata(&program)
+        .expect_err("legacy SID8 LIST must not bypass current SENS admission");
+
+    assert_eq!(error, CompileError::LegacyIdentityForbidden);
 }
