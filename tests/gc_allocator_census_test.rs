@@ -66,14 +66,6 @@ const OWNERS: &[AllocatorOwner] = &[
         policy: Policy::ConditionalCertified,
         note: "quote-bounded only when exact outer structured roots and active quote tails are complete",
     },
-    AllocatorOwner {
-        name: "emit_primitive_list",
-        direct_cons: 1,
-        direct_closure_new: 0,
-        direct_rational_new: 0,
-        policy: Policy::ConditionalCertified,
-        note: "list-bounded with exact pending argument slots + tail register when frame completeness is proved",
-    },
 ];
 
 fn count(haystack: &str, needle: &str) -> usize {
@@ -195,13 +187,6 @@ fn certified_owner_families_keep_their_fail_closed_certificate_guards() {
     assert_eq!(count(closure, "call wsm_cons"), 1);
     assert_eq!(count(closure, "call wsm_closure_new"), 1);
 
-    let list = owner_source(SOURCE, "emit_primitive_list");
-    assert!(list.contains("certificate_outer_slots"));
-    assert!(list.contains(r#""list-bounded""#));
-    assert!(list.contains(r#""wsm_cons""#));
-    assert!(list.contains("gc_return_label"));
-    assert_eq!(count(list, "call wsm_cons"), 1);
-
     let quoted = owner_source(SOURCE, "emit_quoted");
     assert!(quoted.contains("certificate_complete"));
     assert!(quoted.contains("emit_quoted_with_gc"));
@@ -283,13 +268,13 @@ fn unknown_allocator_owners_are_not_silently_treated_as_certified() {
 
 #[test]
 fn census_is_small_explicit_and_reviewable() {
-    assert_eq!(OWNERS.len(), 7, "allocator frontier changed; update #419");
+    assert_eq!(OWNERS.len(), 6, "allocator frontier changed; update #419");
     assert_eq!(
         OWNERS
             .iter()
             .filter(|owner| owner.policy == Policy::ConditionalCertified)
             .count(),
-        5
+        4
     );
     assert_eq!(
         OWNERS
