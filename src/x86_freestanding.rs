@@ -744,7 +744,9 @@ fn preflight(
 
 fn checked_rational_denominator(denominator: u64) -> Result<i64, CompileError> {
     if denominator == 0 {
-        return Err(CompileError::UnsupportedVariant("zero rational denominator"));
+        return Err(CompileError::UnsupportedVariant(
+            "zero rational denominator",
+        ));
     }
     i64::try_from(denominator).map_err(|_| {
         CompileError::UnsupportedVariant("rational denominator exceeds signed 64-bit runtime")
@@ -1970,7 +1972,11 @@ impl Emitter {
 
     /// Materialize a parser-canonical Rational via the pinned ABI v11 runtime.
     /// The target runtime fixes BoxedKind::Rational; generated code cannot choose a kind.
-    fn emit_rational_literal(&mut self, numerator: i64, denominator: u64) -> Result<(), CompileError> {
+    fn emit_rational_literal(
+        &mut self,
+        numerator: i64,
+        denominator: u64,
+    ) -> Result<(), CompileError> {
         let denominator = checked_rational_denominator(denominator)?;
         self.line("    movq %r12, %rdi");
         self.line(&format!("    movabsq ${numerator}, %rsi"));

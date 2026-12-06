@@ -84,8 +84,13 @@ fn x86_rational_literal_uses_only_the_ratified_boxed_constructor() {
         "literal must use exactly one ratified ABI import"
     );
     let allowed: BTreeSet<String> = wsm_os_target::RUNTIME_IMPORTS
-        .iter().map(|item| (*item).to_string()).collect();
-    assert!(imports.is_subset(&allowed), "unratified runtime imports: {imports:?}");
+        .iter()
+        .map(|item| (*item).to_string())
+        .collect();
+    assert!(
+        imports.is_subset(&allowed),
+        "unratified runtime imports: {imports:?}"
+    );
 }
 
 #[test]
@@ -100,8 +105,13 @@ fn x86_rational_literal_is_admitted_inside_a_bounded_lambda_body() {
     assert!(assembly.contains("call wsm_rational_new"));
     let imports = assemble_and_undefined_symbols(&assembly, "rational-lambda");
     let allowed: BTreeSet<String> = wsm_os_target::RUNTIME_IMPORTS
-        .iter().map(|item| (*item).to_string()).collect();
-    assert!(imports.is_subset(&allowed), "unratified runtime imports: {imports:?}");
+        .iter()
+        .map(|item| (*item).to_string())
+        .collect();
+    assert!(
+        imports.is_subset(&allowed),
+        "unratified runtime imports: {imports:?}"
+    );
 }
 
 #[test]
@@ -109,7 +119,9 @@ fn x86_rational_literal_rejects_invalid_or_unrepresentable_denominators() {
     let backend = X86FreestandingBackend::new();
     assert_eq!(
         backend.compile_program(&[Ir::Rational(1, 0)]),
-        Err(CompileError::UnsupportedVariant("zero rational denominator"))
+        Err(CompileError::UnsupportedVariant(
+            "zero rational denominator"
+        ))
     );
     assert_eq!(
         backend.compile_program(&[Ir::Rational(1, (i64::MAX as u64) + 1)]),
