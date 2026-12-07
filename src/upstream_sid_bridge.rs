@@ -42,14 +42,14 @@ pub fn convert_lisp_expr(expr: &sens::Expr) -> Result<CExpr, BridgeError> {
 }
 
 /// Render a `LegacyByteToken` as its canonical 8-bit ASCII address string.
-pub fn address_of(sid: LegacyByteToken) -> String {
+pub fn address_of(sid: sens::DomainIdentity) -> String {
     semantic_id_bits(sid.packed_byte())
 }
 
 /// Resolve a `LegacyByteToken` to its Lisp-owned canonical surface spelling: the first
 /// `en` (or fallback first) admitted surface row. This is registry-owned
 /// identity, never a CML hardcoded table.
-pub fn surface_of(sid: LegacyByteToken) -> String {
+pub fn surface_of(sid: sens::DomainIdentity) -> String {
     // SENS explicitly supports the raw u8 argument for this historical
     // projection-only API. It is never used to construct a semantic identity.
     let rows = admitted_surfaces_for_semantic_id(sid.packed_byte());

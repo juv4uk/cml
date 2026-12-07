@@ -23,7 +23,7 @@ pub fn is_canon_form(name: &str, upper: &[&str], exact: &[&str]) -> bool {
 /// generated from my-lisp's authoritative registry. The compiler may choose
 /// a mechanism for a known ID, but it does not get to invent identity from a
 /// human-facing spelling.
-pub fn callable_semantic_id(name: &str) -> Option<LegacyByteToken> {
+pub fn callable_semantic_id(name: &str) -> Option<sens::DomainIdentity> {
     // Structural forms are resolved by the parser/lowering rules above the
     // ordinary callable layer; they must never be reclassified as function
     // values merely because they also have registry surfaces.
@@ -64,7 +64,7 @@ pub fn callable_semantic_id(name: &str) -> Option<LegacyByteToken> {
 }
 
 /// Map an admitted semantic ID to its canonical uppercase target builtin name.
-pub fn canonical_builtin_name(semantic_id: LegacyByteToken) -> Option<&'static str> {
+pub fn canonical_builtin_name(semantic_id: sens::DomainIdentity) -> Option<&'static str> {
     CANON_BUILTIN_NAMES
         .iter()
         .find_map(|(id, name)| (*id == semantic_id).then_some(*name))
@@ -99,7 +99,7 @@ pub fn find_operation_by_surface(name: &str) -> Option<&'static CanonOperation> 
 }
 
 /// Find the full machine-readable Canon operation entry by semantic ID.
-pub fn find_operation_by_id(semantic_id: LegacyByteToken) -> Option<&'static CanonOperation> {
+pub fn find_operation_by_id(semantic_id: sens::DomainIdentity) -> Option<&'static CanonOperation> {
     CANON_OPERATIONS_TABLE
         .iter()
         .find(|op| op.semantic_id == semantic_id)
@@ -114,16 +114,16 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
     let mut seen = HashSet::new();
 
     fn record(
-        sid: LegacyByteToken,
-        ids: &mut Vec<LegacyByteToken>,
-        seen: &mut HashSet<LegacyByteToken>,
+        sid: sens::DomainIdentity,
+        ids: &mut Vec<sens::DomainIdentity>,
+        seen: &mut HashSet<sens::DomainIdentity>,
     ) {
         if seen.insert(sid) {
             ids.push(sid);
         }
     }
 
-    fn walk(ir: &Ir, ids: &mut Vec<LegacyByteToken>, seen: &mut HashSet<LegacyByteToken>) {
+    fn walk(ir: &Ir, ids: &mut Vec<sens::DomainIdentity>, seen: &mut HashSet<sens::DomainIdentity>) {
         match ir {
             Ir::Quote(_) => {
                 record(
