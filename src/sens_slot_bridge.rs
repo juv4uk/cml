@@ -151,7 +151,7 @@ impl Builder {
                 "dotted source form",
             )),
             CExpr::Sid(_) => Err(SlotBridgeError::UnsupportedCanonicalForm(
-                "legacy LegacyByteToken",
+                "legacy DomainIdentity",
             )),
             CExpr::Integer(_) => Err(SlotBridgeError::UnsupportedCanonicalForm("integer")),
             CExpr::Rational(_, _) => Err(SlotBridgeError::UnsupportedCanonicalForm("rational")),

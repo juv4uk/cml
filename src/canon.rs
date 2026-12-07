@@ -175,7 +175,7 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
             }
             Ir::Prim { args, .. } => {
                 // #252 / #246: PrimOp is a migration-era mechanism shape, not
-                // semantic function identity. Never reconstruct a LegacyByteToken from a
+                // semantic function identity. Never reconstruct a DomainIdentity from a
                 // host enum here. Current lowering records callable identity as
                 // Ir::Sid and Ir::App(func = Ir::Sid(...)); legacy Prim nodes
                 // may still be traversed so nested exact identities are visible.
@@ -194,7 +194,7 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
                 // into semantic function identity. Exact callable identity is
                 // collected only from typed Ir::Sid nodes.
             }
-            // #246: first-class callables carry the exact LegacyByteToken identity, not a
+            // #246: first-class callables carry the exact DomainIdentity identity, not a
             // compiler Builtin name. Record the operation so a program that
             // references a callable as a value is credited with that operation.
             Ir::Sid(sid) => {

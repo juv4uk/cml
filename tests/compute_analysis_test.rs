@@ -22,11 +22,11 @@ fn map_and_reduce_lower_to_exact_sid8_identity() {
     ] {
         let ir = lower_one(source);
         let Ir::App { func, .. } = ir else {
-            panic!("expected LegacyByteToken-keyed application, got {ir:?}");
+            panic!("expected DomainIdentity-keyed application, got {ir:?}");
         };
         assert!(
             matches!(func.as_ref(), Ir::Sid(sid) if *sid == expected),
-            "expected exact LegacyByteToken {expected}, got {func:?}"
+            "expected exact DomainIdentity {expected}, got {func:?}"
         );
     }
 }

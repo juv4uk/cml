@@ -16,7 +16,7 @@
 //! exactly eight bare binary digits in, a function identity out. Applying an
 //! arithmetic/ordering operation over an SID operand is rejected here, once,
 //! so every backend (C, freestanding, compute) sees the same gate. This
-//! mirrors my-lisp `sid.rs`: `LegacyByteToken` derives `Eq`/`Hash`/`PartialEq` (identity
+//! mirrors my-lisp `sid.rs`: `DomainIdentity` derives `Eq`/`Hash`/`PartialEq` (identity
 //! comparison is meaningful) but deliberately NOT `Ord`/`PartialOrd` and no
 //! arithmetic traits -- "математичні операції над нашим сідом" are
 //! impossible by construction. The static gate below catches the source
@@ -39,7 +39,7 @@ pub enum SemanticErrorKind {
     /// Arithmetic or numeric ordering applied over an SID8 operand. The whole
     /// `00000000..11111111` space is language function identity, never a
     /// number: math over a SID cannot compile (owner directive 2026-09-24,
-    /// mirroring my-lisp sid.rs removing `Ord` and arithmetic from `LegacyByteToken`).
+    /// mirroring my-lisp sid.rs removing `Ord` and arithmetic from `DomainIdentity`).
     MathOperationOnSid,
 }
 

@@ -73,7 +73,7 @@ impl std::error::Error for CompileError {}
 /// тест.
 fn validate_callable_sid(sid: &sens::DomainIdentity) -> Result<(), CompileError> {
     // Порівняння тим самим способом, що й у compile_sid_call: через
-    // crate::sid!(…), бо LegacyByteToken — тип із зовнішнього крейта, і його внутрішнє
+    // crate::sid!(…), бо DomainIdentity — тип із зовнішнього крейта, і його внутрішнє
     // подання тут не є частиною контракту.
     let callable = [
         sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap())),
@@ -523,7 +523,7 @@ impl Compiler {
     }
 
     fn compile_sid_call(&mut self, sid: sens::DomainIdentity, args: &[Ir], target_reg: &str) {
-        // Exact LegacyByteToken is the callable identity. Dispatch directly from that
+        // Exact DomainIdentity is the callable identity. Dispatch directly from that
         // identity to the private fpga-lisp mechanism; do not translate it
         // through PrimOp or any surface/backend name.
         if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap()))

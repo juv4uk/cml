@@ -22,7 +22,7 @@ fn direct_callable_application_stays_exact_sid8() {
     assert!(
         matches!(ir, Ir::App { ref func, .. }
             if matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap())))),
-        "C frontend must preserve exact CAR LegacyByteToken in call position: {ir:?}"
+        "C frontend must preserve exact CAR DomainIdentity in call position: {ir:?}"
     );
 }
 
@@ -37,6 +37,6 @@ fn higher_order_numeric_buffer_map_keeps_nested_sid8_callable() {
     );
     assert!(
         matches!(args.first(), Some(Ir::Sid(sid)) if *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap()))),
-        "higher-order + must remain exact LegacyByteToken, got {args:?}"
+        "higher-order + must remain exact DomainIdentity, got {args:?}"
     );
 }

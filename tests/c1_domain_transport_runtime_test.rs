@@ -187,7 +187,7 @@ int main(int argc, char **argv) {{
         "legacy Sid wire unexpectedly entered current C1 program-data"
     );
     assert!(
-        String::from_utf8_lossy(&forbidden.stderr).contains("legacy LegacyByteToken is forbidden"),
+        String::from_utf8_lossy(&forbidden.stderr).contains("legacy byte identity is forbidden"),
         "negative wire failed for the wrong reason: {}",
         String::from_utf8_lossy(&forbidden.stderr)
     );

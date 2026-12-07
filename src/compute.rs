@@ -809,7 +809,7 @@ fn lower_kernel(function: &Ir, expected_parameters: usize) -> Option<ComputeKern
     })
 }
 
-/// The LegacyByteToken identity of a callable surface, resolved through the same
+/// The DomainIdentity identity of a callable surface, resolved through the same
 /// semantic registry the lowering itself uses -- no invented SIDs. None
 /// means the surface is not an admitted callable, and the operation simply
 /// does not lower into the compute region. GPU-2 / #368 / #379.

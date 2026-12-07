@@ -10,7 +10,7 @@
 //!     -> CML-private mechanism IR
 //!
 //! This module never derives language meaning from DomainIdentity coordinates,
-//! surface names, LegacyByteToken/LegacyByteToken, or a second compiler-role table.
+//! surface names, legacy byte carriers, or a second compiler-role table.
 
 use crate::compiler_mechanism::RichCompilerMechanismRef;
 use crate::ir::{Ir, Params, PrimOp, Quoted};
@@ -175,7 +175,7 @@ impl fmt::Display for CurrentLowerError {
             Self::UnsupportedLegacyIdentity => {
                 write!(
                     f,
-                    "legacy LegacyByteToken/Call identity is forbidden in current SENS lowering"
+                    "legacy byte/Call identity is forbidden in current SENS lowering"
                 )
             }
             Self::UnsupportedDomainIdentity => {

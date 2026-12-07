@@ -18,14 +18,14 @@ fn assert_sid_call(source: &str, expected_sid: sens::DomainIdentity) {
         Ir::App { func, .. } => match *func {
             Ir::Sid(actual) => assert_eq!(
                 actual, expected_sid,
-                "function call must preserve exact LegacyByteToken after surface resolution"
+                "function call must preserve exact DomainIdentity after surface resolution"
             ),
             other => {
                 panic!("function call identity must be Ir::Sid({expected_sid}), got {other:?}")
             }
         },
         other => {
-            panic!("function call must lower to Ir::App keyed by LegacyByteToken, got {other:?}")
+            panic!("function call must lower to Ir::App keyed by DomainIdentity, got {other:?}")
         }
     }
 }
@@ -74,7 +74,7 @@ fn first_class_callable_surface_is_sid8_not_builtin_name_or_primop_identity() {
         Ir::Sid(sens::DomainIdentity::D3(sens::Bija3::from_word(
             sens::Bit3::new(0b100).unwrap()
         ))),
-        "first-class callable identity must remain exact LegacyByteToken"
+        "first-class callable identity must remain exact DomainIdentity"
     );
 }
 

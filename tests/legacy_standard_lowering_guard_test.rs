@@ -94,7 +94,7 @@ fn admitted_first_class_callable_values_are_exact_sid8() {
         let ir = lower_one(source);
         assert!(
             matches!(ir, Ir::Sid(_)),
-            "first-class callable {source:?} must lower to exact LegacyByteToken, got {ir:?}"
+            "first-class callable {source:?} must lower to exact DomainIdentity, got {ir:?}"
         );
     }
 }

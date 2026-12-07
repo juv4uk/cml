@@ -69,13 +69,13 @@ fn list_sid_is_generated_as_a_callable_and_lowers_through_sid_identity() {
     let lowered = lower_one("(list (quote A) (quote B) (quote C))");
     assert!(
         matches!(lowered, Ir::App { ref func, ref args } if matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap()))) && args.len() == 3),
-        "LIST call must lower to Ir::App with LegacyByteToken function key (SID8 contract #246); got {lowered:?}"
+        "LIST call must lower to Ir::App with DomainIdentity function key (SID8 contract #246); got {lowered:?}"
     );
 
     let empty = lower_one("(list)");
     assert!(
         matches!(empty, Ir::App { ref func, ref args } if matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap()))) && args.is_empty()),
-        "zero-arity LIST must lower to Ir::App with LegacyByteToken function key (SID8 contract #246); got {empty:?}"
+        "zero-arity LIST must lower to Ir::App with DomainIdentity function key (SID8 contract #246); got {empty:?}"
     );
 }
 
@@ -346,7 +346,7 @@ fn operations_table_file_matches_compiled_canon_table() {
     assert!(file_content.contains("(version . (1 0))"));
 
     // Ensure every compiled operation ID is present in the machine-readable file
-    // The file uses string format "00000001" not Rust Debug format "LegacyByteToken(00000001)"
+    // The file uses string format "00000001" not Rust Debug format "DomainIdentity(00000001)"
     for op in CANON_OPERATIONS_TABLE {
         let sid_spelling = op.semantic_id.to_string(); // exact 8-bit spelling
         assert!(

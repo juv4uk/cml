@@ -2,7 +2,7 @@
 //!
 //! This module intentionally accepts only `sens::CompilerExecutionRole`.
 //! It never receives `CoreDomainIdentity`, packed bits, surface names, or
-//! legacy LegacyByteToken/LegacyByteToken identity. SENS owns meaning; CML owns target mechanism.
+//! legacy byte identity. SENS owns meaning; CML owns target mechanism.
 
 use crate::slot_vm::{Slot, SlotInstr};
 use sens::{CompilerExecutionRole, CompilerLoweringRole};

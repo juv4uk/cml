@@ -87,7 +87,7 @@ fn top_level_definition_name(expr: &Expr) -> Option<String> {
     match name {
         Expr::Symbol(s) => Some(s.to_uppercase()),
         // A SID-keyed define (key_definition_by_sid after #239) uses the
-        // typed LegacyByteToken's own bit pattern as the def's internal key -- no
+        // typed DomainIdentity's own bit pattern as the def's internal key -- no
         // surface/registry lookup.
         Expr::Sid(sid) => Some(sid.to_string()),
         _ => None,
@@ -95,7 +95,7 @@ fn top_level_definition_name(expr: &Expr) -> Option<String> {
 }
 
 /// Returns the SID used as a definition key, if this top-level form is a
-/// define whose name is a typed LegacyByteToken. Name-keyed surface defines return `None`.
+/// define whose name is a typed DomainIdentity. Name-keyed surface defines return `None`.
 fn sid_keyed_definition_name(expr: &Expr) -> Option<sens::DomainIdentity> {
     use crate::canon::{CANON_DEFINE_EXACT, CANON_DEFINE_UPPER, is_canon_form};
 
@@ -334,7 +334,7 @@ fn lower_symbol(s: &str, env: &Env) -> Result<Ir, LowerError> {
 
     // Canon callable meaning comes from the semantic registry even when the
     // function appears as a first-class value rather than in call position.
-    // #246: the identity is the exact LegacyByteToken, never Builtin or surface text.
+    // #246: the identity is the exact DomainIdentity, never Builtin or surface text.
     if !env.is_bound(&upper) {
         if let Some(semantic_id) = crate::canon::callable_semantic_id(s) {
             return Ok(Ir::Sid(semantic_id));
@@ -469,7 +469,7 @@ fn lower_call(func: &str, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
         }
         // (#238) Typed user-def call identity. A word with a Lisp-owned
         // registered semantic ID that is not a backend primitive projection
-        // dispatches by its LegacyByteToken call key, but only when the current program
+        // dispatches by its DomainIdentity call key, but only when the current program
         // actually keys the definition under that SID. This keeps call
         // identity identical to def identity.
         if let Some(sid) = sens::semantic_registry_export::semantic_id_for_admitted_surface(func) {
@@ -792,7 +792,7 @@ fn lower_let_star(args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
 fn lower_def(args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
     let name = match &args[0] {
         Expr::Symbol(name) => name.to_uppercase(),
-        // A SID-keyed define uses the typed LegacyByteToken's own bit pattern as the
+        // A SID-keyed define uses the typed DomainIdentity's own bit pattern as the
         // def key (key_definition_by_sid, #239) -- no surface registry.
         Expr::Sid(sid) => sid.to_string(),
         _ => {
@@ -955,7 +955,7 @@ mod sid_head_tests {
     fn user_word_call_resolves_to_registry_sid_identity() {
         // A user-defined word with a Lisp-owned registered semantic ID that is
         // neither a backend primitive nor a canonical builtin (e.g. `reverse`)
-        // dispatches by its typed LegacyByteToken call key when the program keys the def
+        // dispatches by its typed DomainIdentity call key when the program keys the def
         // under that SID: `(reverse x)` -> App(Sid(...)).
         let mut env = Env::default();
         let sid = sens::semantic_registry_export::semantic_id_for_admitted_surface("reverse")

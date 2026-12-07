@@ -14,9 +14,9 @@
 //! self-recursive, via the same letrec-placeholder-plus-backpatch
 //! technique `compiler.rs`'s `compile_def` uses on fpga-lisp -- see that
 //! function's doc comment and `docs/abi.md`'s `def` section for the
-//! shared idea), and exact LegacyByteToken callable values: higher-order use, lexical
+//! shared idea), and exact DomainIdentity callable values: higher-order use, lexical
 //! shadowing, presentation-only builtin labels, and fail-closed arity/type
-//! boundaries. The C path consumes the same standard LegacyByteToken-preserving lowering
+//! boundaries. The C path consumes the same standard DomainIdentity-preserving lowering
 //! as every other backend; legacy `Ir::Prim` callable identity is rejected.
 //!
 //! The runtime is a small tagged-union `Value` with a mutable-cons alist
@@ -486,7 +486,7 @@ static int v_eq_same(Value *a, Value *b) {
          * Без цієї гілки обидві функції падали в `default: return a == b`,
          * тобто порівнювали ВКАЗІВНИКИ: два викличні об'єкти з однаковими
          * бітами вважалися різними. Це суперечило коментарю в коді
-         * («The callable identity is the LegacyByteToken payload») і робило рівність
+         * («The callable identity is the DomainIdentity payload») і робило рівність
          * залежною від алокації. */
         case TAG_SID_CALLABLE:
             return a->u.sid_callable.width == b->u.sid_callable.width
@@ -503,7 +503,7 @@ static Value *v_eq(Value *a, Value *b) {
 }
 
 /* Current exact-domain predicate mechanisms. They are deliberately separate
- * from the historical builtin/LegacyByteToken mechanisms below, whose observable result
+ * from the historical builtin/DomainIdentity mechanisms below, whose observable result
  * carrier remains the compatibility (1)/(0) list representation. */
 static Value *v_atom_predicate(Value *v) {
     return mk_predicate_bit(is_atom(v));
@@ -529,7 +529,7 @@ static int v_equal_p(Value *a, Value *b) {
          * Без цієї гілки обидві функції падали в `default: return a == b`,
          * тобто порівнювали ВКАЗІВНИКИ: два викличні об'єкти з однаковими
          * бітами вважалися різними. Це суперечило коментарю в коді
-         * («The callable identity is the LegacyByteToken payload») і робило рівність
+         * («The callable identity is the DomainIdentity payload») і робило рівність
          * залежною від алокації. */
         case TAG_SID_CALLABLE:
             return a->u.sid_callable.width == b->u.sid_callable.width
@@ -765,7 +765,7 @@ static Value *sw_decode_expr(const uint8_t *bytes, size_t len, size_t *pos, unsi
             return sw_decode_list(bytes, len, pos, (size_t)raw_count, depth);
         }
         case 0x51u:
-            runtime_error("Wire", "legacy LegacyByteToken is forbidden in current C1 program-data");
+            runtime_error("Wire", "legacy byte identity is forbidden in current C1 program-data");
             return &NIL_V;
         case 0x52u: {
             uint64_t zigzag = sw_get_varint(bytes, len, pos);
@@ -1457,7 +1457,7 @@ impl CBackend {
 
         // Runtime-backed semantic callables use one exact path for direct,
         // first-class and higher-order application. The callable identity is
-        // the LegacyByteToken payload; arity/type rules live in the existing runtime
+        // the DomainIdentity payload; arity/type rules live in the existing runtime
         // mechanism selected only after that SID dispatch.
         if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap()))
             || sid
