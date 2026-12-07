@@ -23,38 +23,102 @@
 /// `None` — це fail-closed: виклик мусить відмовити, а не вгадати координату.
 pub fn legacy_slot_identity(slot: u8) -> Option<sens::CoreDomainIdentity> {
     Some(match slot {
-        0b00000001 => sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b001).unwrap())),
-        0b00000010 => sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap())),
-        0b00000011 => sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap())),
-        0b00000100 => sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap())),
-        0b00000101 => sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap())),
-        0b00000110 => sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap())),
-        0b00000111 => sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b110).unwrap())),
-        0b00001000 => sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0010).unwrap())),
-        0b00001001 => sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())),
-        0b00001011 => sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())),
-        0b00001100 => sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())),
-        0b00001101 => sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap())),
-        0b00001110 => sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10110).unwrap())),
-        0b00001111 => sens::CoreDomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110110).unwrap())),
-        0b00010011 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b010100).unwrap())),
-        0b00010100 => sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap())),
-        0b00010101 => sens::CoreDomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b00001110).unwrap())),
-        0b00011010 => sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11010).unwrap())),
-        0b00011011 => sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11011).unwrap())),
-        0b00011101 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b110100).unwrap())),
-        0b00011110 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b110110).unwrap())),
-        0b00100010 => sens::CoreDomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap())),
-        0b00100111 => sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap())),
-        0b00110011 => sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1000).unwrap())),
-        0b00110100 => sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1001).unwrap())),
-        0b00110101 => sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0111).unwrap())),
-        0b00110110 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b100111).unwrap())),
-        0b00110111 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101000).unwrap())),
-        0b00111000 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101001).unwrap())),
-        0b00111001 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101110).unwrap())),
-        0b01011001 => sens::CoreDomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())),
-        0b10011101 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b001001).unwrap())),
+        0b00000001 => {
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b001).unwrap()))
+        }
+        0b00000010 => {
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap()))
+        }
+        0b00000011 => {
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap()))
+        }
+        0b00000100 => {
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap()))
+        }
+        0b00000101 => {
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap()))
+        }
+        0b00000110 => {
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap()))
+        }
+        0b00000111 => {
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b110).unwrap()))
+        }
+        0b00001000 => {
+            sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0010).unwrap()))
+        }
+        0b00001001 => {
+            sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap()))
+        }
+        0b00001011 => {
+            sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap()))
+        }
+        0b00001100 => {
+            sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap()))
+        }
+        0b00001101 => {
+            sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap()))
+        }
+        0b00001110 => {
+            sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10110).unwrap()))
+        }
+        0b00001111 => sens::CoreDomainIdentity::D8(sens::CoreD8::from_word(
+            sens::Bit8::new(0b11110110).unwrap(),
+        )),
+        0b00010011 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(
+            sens::Bit6::new(0b010100).unwrap(),
+        )),
+        0b00010100 => {
+            sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap()))
+        }
+        0b00010101 => sens::CoreDomainIdentity::D8(sens::CoreD8::from_word(
+            sens::Bit8::new(0b00001110).unwrap(),
+        )),
+        0b00011010 => {
+            sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11010).unwrap()))
+        }
+        0b00011011 => {
+            sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11011).unwrap()))
+        }
+        0b00011101 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(
+            sens::Bit6::new(0b110100).unwrap(),
+        )),
+        0b00011110 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(
+            sens::Bit6::new(0b110110).unwrap(),
+        )),
+        0b00100010 => sens::CoreDomainIdentity::D8(sens::CoreD8::from_word(
+            sens::Bit8::new(0b11110111).unwrap(),
+        )),
+        0b00100111 => {
+            sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap()))
+        }
+        0b00110011 => {
+            sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1000).unwrap()))
+        }
+        0b00110100 => {
+            sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1001).unwrap()))
+        }
+        0b00110101 => {
+            sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0111).unwrap()))
+        }
+        0b00110110 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(
+            sens::Bit6::new(0b100111).unwrap(),
+        )),
+        0b00110111 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(
+            sens::Bit6::new(0b101000).unwrap(),
+        )),
+        0b00111000 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(
+            sens::Bit6::new(0b101001).unwrap(),
+        )),
+        0b00111001 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(
+            sens::Bit6::new(0b101110).unwrap(),
+        )),
+        0b01011001 => sens::CoreDomainIdentity::D9(sens::CoreD9::from_word(
+            sens::Bit9::new(0b110011111).unwrap(),
+        )),
+        0b10011101 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(
+            sens::Bit6::new(0b001001).unwrap(),
+        )),
         // Тотожність не встановлена — навмисно без гілки.
         _ => return None,
     })
@@ -66,13 +130,27 @@ mod tests {
 
     #[test]
     fn resolved_slots_have_identities() {
-        assert_eq!(legacy_slot_identity(0b00001011).is_some(), true, "def = D4:0011");
-        assert_eq!(legacy_slot_identity(0b00001100).is_some(), true, "plus = D5:01010");
+        assert_eq!(
+            legacy_slot_identity(0b00001011).is_some(),
+            true,
+            "def = D4:0011"
+        );
+        assert_eq!(
+            legacy_slot_identity(0b00001100).is_some(),
+            true,
+            "plus = D5:01010"
+        );
     }
 
     #[test]
     fn unresolved_slots_fail_closed() {
-        assert!(legacy_slot_identity(0b00011100).is_none(), "equalp? не має координати");
-        assert!(legacy_slot_identity(0b00001010).is_none(), "defmacro не має координати");
+        assert!(
+            legacy_slot_identity(0b00011100).is_none(),
+            "equalp? не має координати"
+        );
+        assert!(
+            legacy_slot_identity(0b00001010).is_none(),
+            "defmacro не має координати"
+        );
     }
 }
