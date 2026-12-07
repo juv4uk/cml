@@ -186,12 +186,17 @@ jobs:
         env:
           SENS_SELFHOST_ARTIFACT_DIR: ${{ runner.temp }}/nano-sens-selfhost-artifacts
         run: |
+          set -euo pipefail
+          test_log="$SENS_SELFHOST_ARTIFACT_DIR/cml-lib-test.stdout-stderr.txt"
           cargo test -j 2 -p cml --lib \
-            -- --nocapture --test-threads=1
+            -- --nocapture --test-threads=1 2>&1 | tee "$test_log"
           python3 scripts/nano-sens-rustc-dep-info-census.py \
             "$SENS_SELFHOST_ARTIFACT_DIR/rustc-dep-info-input-census.json"
-          runner="$(find target/debug/deps -maxdepth 1 -type f -executable -name 'cml-*' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)"
+          # Cargo may place this harness under target/debug/build/*/out rather
+          # than target/debug/deps; resolve the path from Cargo's own output.
+          runner="$(sed -nE 's/^[[:space:]]*Running unittests src\/lib\.rs \((.*)\)$/\1/p' "$test_log" | tail -n1)"
           test -n "$runner"
+          test -x "$runner"
           root="$SENS_SELFHOST_ARTIFACT_DIR"
           cp "$runner" "$root/seed-v0-c0-runner-unstripped.bin"
           cp "$runner" "$root/seed-v0-c0-runner.bin"
