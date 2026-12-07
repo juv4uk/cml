@@ -65,12 +65,12 @@ jobs:
 
       # This exact upstream checkout is a forward-drift witness only; it
       # must never replace external/sens or the supported build denominator.
-      - name: Checkout exact observed-current SENS Contract 12.0
+      - name: Checkout candidate SENS Contract 12.0 snapshot (verification only)
         uses: actions/checkout@v4
         with:
           repository: juv4uk/sens
-          ref: 2986ad677b7f5f14378fce04630041c38be5ea48
-          path: sens-observed-current
+          ref: d64a9bbee6f6b92289ec4e6bfe62307177e1b1ef
+          path: sens-candidate
           token: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}
 
       - name: Produce observed-current SENS compiler-semantic-input v1

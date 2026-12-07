@@ -3,19 +3,19 @@ use cml::sens_domain_bridge::BridgeError;
 use cml::sens_rich_bridge::RichBridgeError;
 use std::fs;
 
-const OBSERVED_CURRENT_SENS_SHA: &str = "2986ad677b7f5f14378fce04630041c38be5ea48";
+const CANDIDATE_SENS_SHA: &str = "d64a9bbee6f6b92289ec4e6bfe62307177e1b1ef";
 
 #[test]
 #[ignore = "requires the exact observed-current SENS export supplied by its dedicated CI workflow"]
-fn observed_contract_12_export_parses_but_cannot_be_admitted_against_the_11_8_pin() {
+fn candidate_contract_12_export_parses_but_cannot_be_admitted_against_the_11_8_pin() {
     let export_path = std::env::var("CML_OBSERVED_CURRENT_COMPILER_EXPORT")
         .expect("workflow must provide the exact observed-current SENS compiler export");
     let text = fs::read_to_string(export_path)
         .expect("observed-current compiler export must be readable");
     let requests = parse_compiler_export(&text)
-        .expect("observed-current SENS compiler-semantic-input/1 must parse");
+        .expect("candidate SENS compiler-semantic-input/1 must parse");
 
-    assert_eq!(requests.len(), 9, "the observed-current producer corpus is nine rows");
+    assert_eq!(requests.len(), 9, "the candidate producer corpus is nine rows");
 
     let mut d3 = 0usize;
     let mut d4 = 0usize;
@@ -24,7 +24,7 @@ fn observed_contract_12_export_parses_but_cannot_be_admitted_against_the_11_8_pi
         assert_eq!(request.provenance.repository, "juv4uk/sens");
         assert_eq!(
             request.provenance.revision,
-            OBSERVED_CURRENT_SENS_SHA,
+            CANDIDATE_SENS_SHA,
             "the export must identify the exact observed-current commit"
         );
         assert_eq!(
