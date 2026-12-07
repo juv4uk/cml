@@ -14,8 +14,8 @@ fn candidate_contract_12_export_parses_but_cannot_be_admitted_against_the_11_8_p
         .expect("workflow must provide the exact observed-current SENS compiler export");
     let text =
         fs::read_to_string(export_path).expect("observed-current compiler export must be readable");
-    let requests = parse_compiler_export(&text)
-        .expect("candidate SENS compiler-semantic-input/1 must parse");
+    let requests =
+        parse_compiler_export(&text).expect("candidate SENS compiler-semantic-input/1 must parse");
 
     assert_eq!(
         requests.len(),
