@@ -34,7 +34,10 @@ LITERAL = re.compile(
 )
 LEGACY_ROW = re.compile(r"^\s*\(([01]{8})\s")
 DOMAIN_ROW = re.compile(r"^\s*\(([01]{1,11})\s")
-PROJECTION = re.compile(r"\((en|ук|укр|sa|san|LISP|sym)\s+([^()]*)\)")
+# `sym` навмисно ВИКЛЮЧЕНО: це шорткат, а не унікальне імʼя. `+` є `sym` і в
+# D6 (`max`), і в D7 (символ тексту), тож зіставлення за ним дає хибну
+# неоднозначність — `plus` (D5:01010) перетворювався на «три кандидати».
+PROJECTION = re.compile(r"\((en|ук|укр|sa|san|LISP)\s+([^()]*)\)")
 
 
 def find_sens() -> Path | None:

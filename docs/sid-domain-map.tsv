@@ -1,28 +1,28 @@
 # SENS 229ebbe06 — candidate map only; no admission or rewrite
 legacy_byte	legacy_surfaces	all_domain_candidates	status
-00000001	'; quote; svarūpa; як-є	D3:001; D7:0100111	decision required
-00000010	.?; atom?; aṇu; атом?	D3:010	one candidate
-00000011	=?; abheda; eq?; тотожне?	D3:101	one candidate
+00000001	quote; svarūpa; як-є	D3:001	one candidate
+00000010	atom?; aṇu; атом?	D3:010	one candidate
+00000011	abheda; eq?; тотожне?	D3:101	one candidate
 00000100	cons; saṃyuj; сполучити	D3:111	one candidate
-00000101	:п; car; ādi; перше	D3:100	one candidate
-00000110	:р; cdr; śeṣa; решта	D3:011	one candidate
-00000111	?:; anukrama; cond; за-умовою	D3:110	one candidate
+00000101	car; ādi; перше	D3:100	one candidate
+00000110	cdr; śeṣa; решта	D3:011	one candidate
+00000111	anukrama; cond; за-умовою	D3:110	one candidate
 00001000	lambda; функція	D4:0010	one candidate
 00001001	define; визначити	D4:0011	one candidate
 00001010	defmacro; визначити-макрос	—	no match
 00001011	def	—	no match
-00001100	+; plus; yoga; додати	D5:01010; D6:110111; D7:0101011	decision required
-00001101	-; difference; viyoga; відняти	D5:01011; D6:110101; D7:0101101	decision required
-00001110	*; guṇana; times; помножити	D5:10110; D7:0101010	decision required
-00001111	/; divide; haraṇa; поділити	D7:0101111; D8:11110110	decision required
+00001100	plus; yoga; додати	D5:01010	one candidate
+00001101	difference; viyoga; відняти	D5:01011	one candidate
+00001110	guṇana; times; помножити	D5:10110	one candidate
+00001111	divide; haraṇa; поділити	D8:11110110	one candidate
 00010011	avasiṣṭa; mod; остача	D6:010100; D8:00101100	decision required
 00010100	bhāga; quotient; частка	D5:10111	one candidate
 00010101	mūla; sqrt; корінь	D8:00001110	one candidate
-00011010	<; hīna?; lessp?; менше?	D5:11010; D7:0111100	decision required
-00011011	>; adhika?; greaterp?; більше?	D5:11011; D7:0111110	decision required
-00011100	=; equalp?; sama?; рівне?	D6:001000; D7:0111101	decision required
-00011101	<=; na-adhika?; not-greaterp?; не-більше?	D6:110100	one candidate
-00011110	>=; na-hīna?; not-lessp?; не-менше?	D6:110110	one candidate
+00011010	hīna?; lessp?; менше?	D5:11010	one candidate
+00011011	adhika?; greaterp?; більше?	D5:11011	one candidate
+00011100	equalp?; sama?; рівне?	—	no match
+00011101	na-adhika?; not-greaterp?; не-більше?	D6:110100	one candidate
+00011110	na-hīna?; not-lessp?; не-менше?	D6:110110	one candidate
 00100010	equal?; tulya?; однакові?	D8:11110111	one candidate
 00100111	list; śreṇī; список	D4:1110	one candidate
 00110011	caar; перше-від-першого	D4:1000	one candidate
