@@ -461,9 +461,19 @@ fn lower_call(func: &str, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
                 return lower_sid_call(sid, args, env);
             }
         }
-        // `caddr` has no canonical SID in the upstream registry (only
-        // caar/cadr/cddr/cadddr are registered). It lowers as the composite
-        // car(cdr(cdr x)) so no backend ever dispatches a name-keyed caddr.
+        // `caddr` відсутній у ПЛОСКОМУ реєстрі 11.8 (`semantic-registry.lisp`),
+        // де зареєстровані лише caar/cadr/cddr/cadddr. Але це властивість
+        // старого реєстру, а не мови: у доменній драбині Contract 12.0
+        // `caddr` має координату D5:10011.
+        //
+        // Попередня редакція цього коментаря казала «немає канонічного SID у
+        // upstream-реєстрі» й подавала це як властивість мови. Через це
+        // `compile_caddr_mechanism` вважали мертвою за побудовою, а не за
+        // рішенням. Композиція нижче — СВІДОМИЙ вибір, не вимушений.
+        //
+        // Лишаємо композицію, бо вона дає той самий результат без окремого
+        // механізму в кожному бекенді. Якщо колись знадобиться диспетчеризація
+        // за D5:10011 — це рішення, а не виправлення дефекту.
         if func == "caddr" || func == "CADDR" {
             if args.len() != 1 {
                 return Err(LowerError::arity("caddr expects exactly one argument"));
