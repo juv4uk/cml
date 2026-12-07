@@ -15,6 +15,10 @@
               (observed-upstream-contract . (12 0))
               (observed-revision-channel . observed-current)
               (status . upgrade-required)
+              ; Глобальна заявка лишається 2.0 не тому, що нічого не зроблено, а тому,
+              ; що 3.0 вимагає названих помилок на КОЖНОМУ бекенді. 4.0, 5.0 і 6.0
+              ; реалізовані й мають тести; підняти глобальне число можна лише після
+              ; per-backend паритету 3.0, інакше заявка стане завищеною.
               (contract-3.0-gap . ((status . partial)
                                    (required-error-kinds . (DivisionByZero NumericOverflow Parse))
                                    (kinds-with-evidence . (DivisionByZero NumericOverflow Parse))
@@ -33,9 +37,15 @@
                                                   (verified-by . "tests/decimal_separator_contract_test.rs")
                                                   (required-semantics . (decimal-comma-equals-dot exponent-notation))
                                                   (note . "Comma handling is PRESENT in src/parser.rs since ba43ada; the previous note here claimed it was entirely absent and was stale. A conformance test was added 2026-12-07. The claim upgrades from implemented-pending-ci to supported only once that test is green in CI — a code path is not evidence of behaviour.")))
-               (contract-6.0-canon-reservation . ((status . unsupported)
+               (contract-6.0-canon-reservation . ((status . implemented-pending-ci)
+                                                  (implemented-in . "src/semantic.rs (SemanticErrorKind::ReservedCanonName), src/canon.rs")
+                                                  (verified-by . "tests/canon_reservation_test.rs")
                                                   (required-semantics . (canon-0-7-surface-names-reserved canon-resolution-before-environment canon-name-binding-is-invalidform))
-                                                  (note . "Contract 6.0 (ratified 2026-09-08) reserves all Canon 0+7 surface spellings (EN/UK/SA/symbolic) against binding and resolves Canon before Environment lookup; breaking vs 5.0. OBSERVED upstream in my-lisp, NOT implemented or verified in CML.")))
+                                                  (evidence . ((surface-names-reserved . "rejects_def_of_latin/ukrainian/sanskrit_canon_names")
+                                                               (binder-positions . "rejects_lambda_parameter_canon_names, rejects_let_binding_canon_names")
+                                                               (not-overbroad . "still_allows_ordinary_bindings, non_canon_builtins_remain_shadowable")
+                                                               (data-vs-binder . "quoted_canon_shaped_data_is_not_treated_as_binding")))
+                                                  (note . "Contract 6.0 IS implemented and has 8 tests, including the negative cases that stop the reservation from becoming overbroad. The previous note here claimed it was NOT implemented — that was stale, the same way the 5.0 note was. Claim upgrades to supported once the test file is green in CI.")))
               ))
  (wasi-backend . ((status . experimental-e2e-verified-cml-ir-subset)
                   (target-triple . "wasm32-wasip1")
