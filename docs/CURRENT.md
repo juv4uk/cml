@@ -82,6 +82,9 @@ SENS `main` рухається незалежно від pinned `observed-curren
   3. **Злиття чисте.** `git merge-tree --write-tree origin/master origin/pr701` — 0 конфліктів.
   4. **Пін контракту чинний.** `contracts/language-contract-12.lisp` у SENS `main` має SHA `c0732b6403dfaf653415d3b13de94ad35a11202c` — саме той, що записаний у розділі 1 цього документа. Вендорена копія `contracts/my-lisp/language-contract.lisp` — блоб `1f4a1bb1…`, ідентичний кореневому `language-contract.lisp` SENS.
 
+  5. **Вимоги тесту виконані на артефакті.** `validate_slice1` вимагає contract (6,0), усі `SLICE_1_FORM_IDS = ["001","101","110","0010","0011","01011"]` і узгодженість роль/викликність. Перевірено на файлі: contract 6.0 ✓, усі шість ID присутні ✓, і **0 порушень** правила «syntax ⇒ не викликається, primitive/library ⇒ викликається» серед усіх 10 форм.
+  6. **Джерела контракту не розійшлися після злиття.** `scripts/check-contract-sources-agree.py`, прогнаний на **матеріалізованому результаті злиття** (`git merge-tree` → `git archive`), дає `CONTRACT-SOURCES-AGREE: PASS`, глобальний контракт (2, 0) в обох файлах.
+
   **Чого це не доводить:** Rust-тести (`tests/semantic_export_slice1_test.rs`) локально не запускалися — у середовищі перевірки немає `cargo`. Зелений C2 лишається умовою злиття.
 - PR #701 має синхронізований з observed SENS snapshot `sens-cml-export.contract` artifact digest `c016086d58cbd33b`; це окремий `cml-export-1` surface/role inventory (Contract 6.0), не SENS `compiler-semantic-input/1` authority input. Його C2 matrix checks на head `d6d9823` — **failure** (`47726114040`), а CodeFactor — **success**. PR можна розглядати як окрему зміну export-surface лише після зеленого C2/CI; він не є Contract 12 source/IR/backend cutover.
 
