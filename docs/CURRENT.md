@@ -1,7 +1,7 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
 **Перевірено:** 2026-12-07  
-**Перевірений знімок CML `master`:** `1127e4694b23919a22fd98475387fc747b451ea6` (містить authority metadata parser fix, compiler-export container validation і узгоджений Contract 12 replay workflow)
+**Перевірений знімок CML `master` для цього зрізу:** `91c637c812b43f84bfe0231d88876c39693ad70c`
 **Статус:** підготовка переходу до SENS Contract 12.0; повне production-злиття ще не доведене.
 
 Цей документ є маршрутизатором до чинних вимог і доказів. Історичні плани та архіви зберігають походження, але не можуть змінювати актуальну семантичну владу.
@@ -39,6 +39,8 @@ SENS `main` рухається незалежно від pinned `observed-curren
 
 ## 3. Поточна межа інтеграції
 
+- **Точна межа compiler-lowering:** observed SENS producer `compiler_semantic_input_from_sens_with_sources` приймає SENS-owned `CoreDomainIdentity`; чинні compiler projection/proof assets охоплюють D3/D4, а ролі виводить сам SENS. Тому CML v1 consumer приймає саме D3/D4 compiler requests. Це не універсальний декодер D1–D10 і не свідчення, що всі домени мають callable compiler mechanisms. Не додавати D1/D2/D5–D10 у CML `match` без відповідних SENS-owned role/law/proof/mechanism inputs.
+- **D10/D11:** observed SENS має окремий typed `DomainD10/DomainCoordinate` шлях; D11 — derived-selector composition, не ще один прямий raw source-word token. CML має приймати новий typed export/API після появи upstream producer і доказів, а не виводити координати з ширини чи будувати SID→Dn таблицю.
 - `src/sens_compiler_export.rs` споживає `compiler-semantic-input/1` — не вигаданий `/2`. Поточний SENS producer передає канонічні контейнери `(ідентичність ...)` і `(походження ...)`; pinned producer використовує історичні `(identity ...)` і `(provenance ...)`. З коміту `ddbf171` CML приймає рівно одну повну пару одного покоління й відхиляє змішану, відсутню або дубльовану пару. П’ять регресійних тестів для цих випадків пройшли в повному бібліотечному прогоні, попри дві інші помилки цього прогону.
 - `src/sens_domain_bridge.rs` перевіряє authority/provenance та передає механізм CML. Цей шар не повинен ставати другою картою значень.
 - `src/sens_current_lowering.rs` — чинний окремий current-SENS шлях; його точні D3 COND та domain-call правила мають лишатися відокремленими від compatibility IR.
@@ -68,6 +70,12 @@ SENS `main` рухається незалежно від pinned `observed-curren
 - Попередні кодові блокери зняті паралельними змінами: `runtime_abi::tests::trivial_emit_exports_runtime_abi_v0` виправлено в `c775d1b`; x86 operation metadata більше не використовує retired SID8 — зміна `7b8a195`. У [run 47725229527](https://github.com/juv4uk/cml/actions/runs/47725229527) бібліотечний прогін дав **197 passed / 0 failed**. Сам job усе ж завершився failure, бо workflow мав зашитий точний рядок `189 passed`; це хибний лічильник, а не тестова регресія. У `452d1dd` guard виправлено: тепер він вимагає щонайменше 189 passed і рівно 0 failed. Потрібен новий run на цьому workflow commit; його результат ще не отримано.
 
 - [Contract 12 D1 target v11 replay](https://github.com/juv4uk/cml/actions/runs/47725252248) на `5e47f0f` — **success**; [Issue 670 width-authority](https://github.com/juv4uk/cml/actions/runs/47725244399) — **success**. [Issue 655 C1→C2](https://github.com/juv4uk/cml/actions/runs/47725229527) після двох кодових виправлень показав 197/0 unit tests, але workflow завершився на застарілому точному лічильнику 189; новий динамічний guard закомічено в `452d1dd`, його повторний запуск ще не зафіксований.
+
+На останньому перевіреному зрізі `master` `91c637c`:
+- [Contract 12 D1 target v11 replay](https://github.com/juv4uk/cml/actions/runs/47725392778) — **success** на SHA `d1f07d2`; [Issue 670 width-authority](https://github.com/juv4uk/cml/actions/runs/47725244399) — **success** на SHA `f7b5b11`. Це positive focused witnesses, але не повний root CI exact-head.
+- [Issue 655 C1→C2 executable](https://github.com/juv4uk/cml/actions/runs/47725678231) на SHA `91c637c` завершився **failure**; GitHub повернув `total_count=0` jobs, тому першопричина цього workflow-level failure ще не встановлена. Попередній run `47725229527` мав 197 passed / 0 failed unit tests, але завершився на старому hard-coded порозі 189; нові спроби після guard update досі не дали підтвердженого green root run.
+- [GPU SENS compiler export consumer](https://github.com/juv4uk/cml/actions/runs/47725161813) стосується старішого SHA `b615838`, тому не є доказом для поточного HEAD.
+- PR #701 лишається відкритим і GitHub зараз позначає його `mergeable=false`. Це окремий `cml-export-1` surface/role projection (Contract 6.0), не SENS `compiler-semantic-input/1` authority input; його vendored digest `634e301e535641f9` уже відстає від observed producer digest `c016086d58cbd33b` на SENS SHA `2986ad6`. **Не зливати PR #701 у нинішньому вигляді.**
 
 Отже, compiler-export envelope, D1 replay та width-authority мають позитивні докази; два попередні code-test failures виправлено, але повний Issue 655 C1→C2 gate після оновлення shell guard ще не перезапущено. Production pin і глобальний supported-contract claim залишаються без підвищення.
 
