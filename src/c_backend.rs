@@ -466,6 +466,13 @@ static int v_eq_same(Value *a, Value *b) {
         case TAG_SYM: return strcmp(a->u.sym, b->u.sym) == 0;
         case TAG_STRING: return strcmp(a->u.str, b->u.str) == 0;
         case TAG_PREDICATE_BIT: return a->u.predicate_bit == b->u.predicate_bit;
+        /* Callable identity is the SID payload, not the allocation address.
+         * Без цієї гілки обидві функції падали в `default: return a == b`,
+         * тобто порівнювали ВКАЗІВНИКИ: два викличні об'єкти з однаковими
+         * бітами вважалися різними. Це суперечило коментарю в коді
+         * («The callable identity is the Sid8 payload») і робило рівність
+         * залежною від алокації. */
+        case TAG_SID_CALLABLE: return a->u.sid == b->u.sid;
         case TAG_DOMAIN_IDENTITY:
             return a->u.domain_identity.width == b->u.domain_identity.width
                 && a->u.domain_identity.packed_bits == b->u.domain_identity.packed_bits;
@@ -500,6 +507,13 @@ static int v_equal_p(Value *a, Value *b) {
             return a->u.domain_identity.width == b->u.domain_identity.width
                 && a->u.domain_identity.packed_bits == b->u.domain_identity.packed_bits;
         case TAG_PREDICATE_BIT: return a->u.predicate_bit == b->u.predicate_bit;
+        /* Callable identity is the SID payload, not the allocation address.
+         * Без цієї гілки обидві функції падали в `default: return a == b`,
+         * тобто порівнювали ВКАЗІВНИКИ: два викличні об'єкти з однаковими
+         * бітами вважалися різними. Це суперечило коментарю в коді
+         * («The callable identity is the Sid8 payload») і робило рівність
+         * залежною від алокації. */
+        case TAG_SID_CALLABLE: return a->u.sid == b->u.sid;
         case TAG_CONS: return v_equal_p(a->u.cons.car, b->u.cons.car) && v_equal_p(a->u.cons.cdr, b->u.cons.cdr);
         case TAG_I32_BUFFER:
             if (a->u.i32_buffer.len != b->u.i32_buffer.len) return 0;
