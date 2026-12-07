@@ -198,7 +198,9 @@ fn diagnostic_performance_benchmark_on_large_buffer() {
     let count = 50_000;
     let raw: Vec<i32> = (0..count).map(|x| (x % 1000) as i32).collect();
     let ir = Ir::App {
-        func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())))),
+        func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(
+            sens::Bit9::new(0b110011111).unwrap(),
+        )))),
         args: vec![
             lower_one("(lambda (x) (+ x 1))"),
             Ir::Buffer(BufferLiteral::I32(raw)),

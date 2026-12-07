@@ -6,14 +6,21 @@ fn exact_q_mul_is_admitted_by_upstream_semantic_identity_1002() {
     for surface in ["*", "помножити", "guṇana"] {
         assert_eq!(
             canon::callable_semantic_id(surface),
-            Some(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10110).unwrap()))),
+            Some(sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                sens::Bit5::new(0b10110).unwrap()
+            ))),
             "stable upstream multiplication surface {surface:?} must resolve through semantic identity 1002"
         );
     }
 
-    let operation = canon::find_operation_by_id(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10110).unwrap())))
-        .expect("admitted exact-Q multiplication identity must have compiler operation metadata");
-    assert_eq!(operation.semantic_id, sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10110).unwrap())));
+    let operation = canon::find_operation_by_id(sens::DomainIdentity::D5(sens::CoreD5::from_word(
+        sens::Bit5::new(0b10110).unwrap(),
+    )))
+    .expect("admitted exact-Q multiplication identity must have compiler operation metadata");
+    assert_eq!(
+        operation.semantic_id,
+        sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10110).unwrap()))
+    );
     assert_eq!(operation.canonical_name, "times");
     assert_eq!(operation.cml_ir_projection, "Ir::App(Sid(00001110))");
     assert_eq!(operation.status, "partial");

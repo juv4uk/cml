@@ -52,7 +52,12 @@ fn builtin_as_value_still_works() {
     let ir = lower_expr(&ast).unwrap();
     match ir {
         Ir::Let { bindings, body: _ } => {
-            assert_eq!(bindings[0].1, Ir::Sid(sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap()))));
+            assert_eq!(
+                bindings[0].1,
+                Ir::Sid(sens::DomainIdentity::D3(sens::Bija3::from_word(
+                    sens::Bit3::new(0b100).unwrap()
+                )))
+            );
         }
         _ => panic!("Expected Let"),
     }

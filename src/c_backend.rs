@@ -119,7 +119,6 @@ pub struct CBackend {
     preserve_quoted_symbol_spelling: bool,
 }
 
-
 /// Літерали `mk_sid_callable(width, bits)` для C-рантайму.
 ///
 /// Замінює колишній `0b{sid}`: `Display` у `CoreDomainIdentity` друкує рівно
@@ -1440,7 +1439,12 @@ impl CBackend {
         args: &[Ir],
         env: &str,
     ) -> Result<String, CompileError> {
-        if args.is_empty() && sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap())) {
+        if args.is_empty()
+            && sid
+                == sens::DomainIdentity::D4(sens::CoreD4::from_word(
+                    sens::Bit4::new(0b1110).unwrap(),
+                ))
+        {
             return Ok("&NIL_V".to_string());
         }
 
@@ -1457,33 +1461,63 @@ impl CBackend {
         // the LegacyByteToken payload; arity/type rules live in the existing runtime
         // mechanism selected only after that SID dispatch.
         if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap()))
-            || sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap()))
-            || sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap()))
-            || sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap()))
-            || sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap()))
-            || sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap()))
-            || sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap()))
-            || sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10110).unwrap()))
-            || sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110110).unwrap()))
-            || sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11010).unwrap()))
+            || sid
+                == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap()))
+            || sid
+                == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap()))
+            || sid
+                == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap()))
+            || sid
+                == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap()))
+            || sid
+                == sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                    sens::Bit5::new(0b01010).unwrap(),
+                ))
+            || sid
+                == sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                    sens::Bit5::new(0b01011).unwrap(),
+                ))
+            || sid
+                == sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                    sens::Bit5::new(0b10110).unwrap(),
+                ))
+            || sid
+                == sens::DomainIdentity::D8(sens::CoreD8::from_word(
+                    sens::Bit8::new(0b11110110).unwrap(),
+                ))
+            || sid
+                == sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                    sens::Bit5::new(0b11010).unwrap(),
+                ))
             || sid == crate::sid!(00011100)
-            || sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap()))
+            || sid
+                == sens::DomainIdentity::D8(sens::CoreD8::from_word(
+                    sens::Bit8::new(0b11110111).unwrap(),
+                ))
         {
             return self.compile_sid8_runtime_apply(sid, args, env);
         }
 
-        if sid == sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())) {
+        if sid
+            == sens::DomainIdentity::D9(sens::CoreD9::from_word(
+                sens::Bit9::new(0b110011111).unwrap(),
+            ))
+        {
             require_arity(2)?;
             let function = self.compile_expr(&args[0], env)?;
             let buffer = self.compile_expr(&args[1], env)?;
             return Ok(format!("v_map_i32_buffer({function}, {buffer})"));
         }
 
-        if sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap())) {
+        if sid
+            == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap()))
+        {
             return Err(CompileError::UnsupportedVariant("quotient in C backend"));
         }
 
-        if sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b110100).unwrap())) {
+        if sid
+            == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b110100).unwrap()))
+        {
             require_arity(2)?;
             let a = self.compile_expr(&args[0], env)?;
             let b = self.compile_expr(&args[1], env)?;
@@ -1492,7 +1526,9 @@ impl CBackend {
             ));
         }
 
-        if sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b110110).unwrap())) {
+        if sid
+            == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b110110).unwrap()))
+        {
             require_arity(2)?;
             let a = self.compile_expr(&args[0], env)?;
             let b = self.compile_expr(&args[1], env)?;
@@ -1501,7 +1537,9 @@ impl CBackend {
             ));
         }
 
-        if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap())) {
+        if sid
+            == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap()))
+        {
             // Variadic list: build a chain of mk_cons ending in &NIL_V.
             let mut list = "&NIL_V".to_string();
             for arg in args.iter().rev() {
@@ -1511,25 +1549,33 @@ impl CBackend {
             return Ok(list);
         }
 
-        if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1000).unwrap())) {
+        if sid
+            == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1000).unwrap()))
+        {
             require_arity(1)?;
             let x = self.compile_expr(&args[0], env)?;
             return Ok(format!("v_car(v_car({x}))"));
         }
 
-        if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1001).unwrap())) {
+        if sid
+            == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1001).unwrap()))
+        {
             require_arity(1)?;
             let x = self.compile_expr(&args[0], env)?;
             return Ok(format!("v_car(v_cdr({x}))"));
         }
 
-        if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0111).unwrap())) {
+        if sid
+            == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0111).unwrap()))
+        {
             require_arity(1)?;
             let x = self.compile_expr(&args[0], env)?;
             return Ok(format!("v_cdr(v_cdr({x}))"));
         }
 
-        if sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b100111).unwrap())) {
+        if sid
+            == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b100111).unwrap()))
+        {
             require_arity(1)?;
             let x = self.compile_expr(&args[0], env)?;
             return Ok(format!("v_car(v_cdr(v_cdr(v_cdr({x}))))"));

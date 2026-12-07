@@ -84,7 +84,9 @@ fn validate_callable_sid(sid: &sens::DomainIdentity) -> Result<(), CompileError>
         sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())),
         sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap())),
         crate::sid!(00011100),
-        sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap())),
+        sens::DomainIdentity::D8(sens::CoreD8::from_word(
+            sens::Bit8::new(0b11110111).unwrap(),
+        )),
         sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap())),
         sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1000).unwrap())),
         sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1001).unwrap())),
@@ -520,42 +522,64 @@ impl Compiler {
         }
     }
 
-    fn compile_sid_call(
-        &mut self,
-        sid: sens::DomainIdentity,
-        args: &[Ir],
-        target_reg: &str,
-    ) {
+    fn compile_sid_call(&mut self, sid: sens::DomainIdentity, args: &[Ir], target_reg: &str) {
         // Exact LegacyByteToken is the callable identity. Dispatch directly from that
         // identity to the private fpga-lisp mechanism; do not translate it
         // through PrimOp or any surface/backend name.
-        if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap())) {
+        if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap()))
+        {
             self.compile_atom_mechanism(args, target_reg);
-        } else if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap())) {
+        } else if sid
+            == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap()))
+        {
             self.compile_eq_mechanism(args, target_reg);
         } else if sid == crate::sid!(00011100) {
             self.compile_numeric_eq_mechanism(args, target_reg);
-        } else if sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap())) {
+        } else if sid
+            == sens::DomainIdentity::D8(sens::CoreD8::from_word(
+                sens::Bit8::new(0b11110111).unwrap(),
+            ))
+        {
             self.compile_equal_mechanism(args, target_reg);
-        } else if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap())) {
+        } else if sid
+            == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap()))
+        {
             self.compile_cons_mechanism(args, target_reg);
-        } else if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap())) {
+        } else if sid
+            == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap()))
+        {
             self.compile_car_mechanism(args, target_reg);
-        } else if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap())) {
+        } else if sid
+            == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap()))
+        {
             self.compile_cdr_mechanism(args, target_reg);
-        } else if sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())) {
+        } else if sid
+            == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap()))
+        {
             self.compile_add_mechanism(args, target_reg);
-        } else if sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap())) {
+        } else if sid
+            == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap()))
+        {
             self.compile_sub_mechanism(args, target_reg);
-        } else if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap())) {
+        } else if sid
+            == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap()))
+        {
             self.compile_list_mechanism(args, target_reg);
-        } else if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1000).unwrap())) {
+        } else if sid
+            == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1000).unwrap()))
+        {
             self.compile_caar_mechanism(args, target_reg);
-        } else if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1001).unwrap())) {
+        } else if sid
+            == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1001).unwrap()))
+        {
             self.compile_cadr_mechanism(args, target_reg);
-        } else if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0111).unwrap())) {
+        } else if sid
+            == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0111).unwrap()))
+        {
             self.compile_cddr_mechanism(args, target_reg);
-        } else if sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b100111).unwrap())) {
+        } else if sid
+            == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b100111).unwrap()))
+        {
             self.compile_cadddr_mechanism(args, target_reg);
         } else {
             panic!("unsupported SID8 call in fpga-lisp compiler: {sid:?}");

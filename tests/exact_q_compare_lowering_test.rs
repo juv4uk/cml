@@ -8,11 +8,27 @@ fn exact_q_compare_family_is_admitted_by_distinct_semantic_identity() {
     // Three GREEN slices promote 1014 (<), 1017 (<=), and 1018 (>=) to
     // explicit comparison IR; 1015/1016 remain admitted-but-partial generic Apps.
     let cases = [
-        ("<", "lessp?", sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11010).unwrap()))),
-        (">", "greaterp?", sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11011).unwrap()))),
+        (
+            "<",
+            "lessp?",
+            sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11010).unwrap())),
+        ),
+        (
+            ">",
+            "greaterp?",
+            sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11011).unwrap())),
+        ),
         ("=", "equalp?", cml::sid!(00011100)),
-        ("<=", "not-greaterp?", sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b110100).unwrap()))),
-        (">=", "not-lessp?", sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b110110).unwrap()))),
+        (
+            "<=",
+            "not-greaterp?",
+            sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b110100).unwrap())),
+        ),
+        (
+            ">=",
+            "not-lessp?",
+            sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b110110).unwrap())),
+        ),
     ];
 
     for (surface, canonical_name, semantic_id) in cases {

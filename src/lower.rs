@@ -74,7 +74,11 @@ fn top_level_definition_name(expr: &Expr) -> Option<String> {
     };
     let is_define_head = match head {
         Expr::Symbol(form) => is_canon_form(form, CANON_DEFINE_UPPER, CANON_DEFINE_EXACT),
-        Expr::Sid(sid) => *sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())),
+        Expr::Sid(sid) => {
+            *sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(
+                sens::Bit4::new(0b0011).unwrap(),
+            ))
+        }
         _ => false,
     };
     if !is_define_head {
@@ -103,7 +107,11 @@ fn sid_keyed_definition_name(expr: &Expr) -> Option<sens::DomainIdentity> {
     };
     let is_define_head = match head {
         Expr::Symbol(form) => is_canon_form(form, CANON_DEFINE_UPPER, CANON_DEFINE_EXACT),
-        Expr::Sid(sid) => *sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())),
+        Expr::Sid(sid) => {
+            *sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(
+                sens::Bit4::new(0b0011).unwrap(),
+            ))
+        }
         _ => false,
     };
     if !is_define_head {
@@ -369,11 +377,7 @@ fn lower_list(list: &[Expr], env: &Env) -> Result<Ir, LowerError> {
 /// here; every other SID remains a first-class call value and keeps
 /// `Ir::App { func: Ir::Sid(sid), .. }` for the direct-SENS code dispatch
 /// (#238), never a SID-to-name fallback.
-fn lower_sid_head(
-    sid: sens::DomainIdentity,
-    args: &[Expr],
-    env: &Env,
-) -> Result<Ir, LowerError> {
+fn lower_sid_head(sid: sens::DomainIdentity, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
     if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b001).unwrap())) {
         return match args {
             [single] => Ok(Ir::Quote(lower_quoted(single)?)),
@@ -383,16 +387,24 @@ fn lower_sid_head(
     if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b110).unwrap())) {
         return lower_cond(args, env);
     }
-    if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0010).unwrap())) && args.len() >= 2 {
+    if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0010).unwrap()))
+        && args.len() >= 2
+    {
         return lower_lambda(args, env);
     }
-    if (sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap()))) && args.len() == 2 {
+    if (sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())))
+        && args.len() == 2
+    {
         return lower_def(args, env);
     }
-    if sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b001001).unwrap())) && args.len() == 2 {
+    if sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b001001).unwrap()))
+        && args.len() == 2
+    {
         return lower_let_star(args, env);
     }
-    if sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap())) && args.len() == 2 {
+    if sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap()))
+        && args.len() == 2
+    {
         return lower_sid_call(sid, args, env);
     }
     if sid == crate::sens!(00001010) {
@@ -443,7 +455,12 @@ fn lower_call(func: &str, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
             // `numeric-buffer-map` is no longer re-materialised as a textual
             // `NUMERIC-BUFFER-MAP` symbol for a backend to dispatch on; the
             // eight bits travel unchanged from here to the backend.
-            if semantic_id == sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())) && args.len() != 2 {
+            if semantic_id
+                == sens::DomainIdentity::D9(sens::CoreD9::from_word(
+                    sens::Bit9::new(0b110011111).unwrap(),
+                ))
+                && args.len() != 2
+            {
                 return Err(LowerError::arity(
                     "numeric-buffer-map expects exactly two arguments",
                 ));
@@ -461,7 +478,12 @@ fn lower_call(func: &str, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
             }
             // `quotient` is an admitted primitive that is not in the Canon
             // callable table; it still lowers by its exact SENS code.
-            if sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap())) && args.len() == 2 {
+            if sid
+                == sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                    sens::Bit5::new(0b10111).unwrap(),
+                ))
+                && args.len() == 2
+            {
                 return lower_sid_call(sid, args, env);
             }
         }
@@ -484,11 +506,15 @@ fn lower_call(func: &str, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
             }
             let arg0 = lower_expr_admitted(&args[0], env)?;
             let cdr = |inner: Ir| Ir::App {
-                func: Box::new(Ir::Sid(sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap())))),
+                func: Box::new(Ir::Sid(sens::DomainIdentity::D3(sens::Bija3::from_word(
+                    sens::Bit3::new(0b011).unwrap(),
+                )))),
                 args: vec![inner],
             };
             let car = |inner: Ir| Ir::App {
-                func: Box::new(Ir::Sid(sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap())))),
+                func: Box::new(Ir::Sid(sens::DomainIdentity::D3(sens::Bija3::from_word(
+                    sens::Bit3::new(0b100).unwrap(),
+                )))),
                 args: vec![inner],
             };
             return Ok(car(cdr(cdr(arg0))));
@@ -555,11 +581,7 @@ pub(crate) fn target_abi_mechanism_arity(op: MachineOp) -> usize {
     }
 }
 
-fn lower_sid_call(
-    sid: sens::DomainIdentity,
-    args: &[Expr],
-    env: &Env,
-) -> Result<Ir, LowerError> {
+fn lower_sid_call(sid: sens::DomainIdentity, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
     Ok(Ir::App {
         func: Box::new(Ir::Sid(sid)),
         args: args
@@ -835,7 +857,9 @@ mod sid_head_tests {
     #[test]
     fn sid_headed_lambda_lowers_like_surface_lambda() {
         let expr = Expr::List(vec![
-            Expr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0010).unwrap()))),
+            Expr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(
+                sens::Bit4::new(0b0010).unwrap(),
+            ))),
             Expr::Symbol("args".into()),
             Expr::Symbol("args".into()),
         ]);
@@ -851,7 +875,12 @@ mod sid_head_tests {
 
     #[test]
     fn sid_headed_quote_lowers_to_quote() {
-        let expr = Expr::List(vec![Expr::Sid(sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b001).unwrap()))), Expr::List(vec![])]);
+        let expr = Expr::List(vec![
+            Expr::Sid(sens::DomainIdentity::D3(sens::Bija3::from_word(
+                sens::Bit3::new(0b001).unwrap(),
+            ))),
+            Expr::List(vec![]),
+        ]);
         let ir = lower_expr_admitted(&expr, &Env::default()).expect("SID quote lowers");
         assert!(matches!(ir, Ir::Quote(Quoted::Nil)));
     }
@@ -859,10 +888,16 @@ mod sid_head_tests {
     #[test]
     fn sid_headed_define_row_keys_def_by_typed_sid_bits() {
         let expr = Expr::List(vec![
-            Expr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap()))),
-            Expr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap()))),
+            Expr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(
+                sens::Bit4::new(0b0011).unwrap(),
+            ))),
+            Expr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(
+                sens::Bit4::new(0b1110).unwrap(),
+            ))),
             Expr::List(vec![
-                Expr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0010).unwrap()))),
+                Expr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(
+                    sens::Bit4::new(0b0010).unwrap(),
+                ))),
                 Expr::Symbol("args".into()),
                 Expr::Symbol("args".into()),
             ]),
@@ -886,8 +921,12 @@ mod sid_head_tests {
     #[test]
     fn top_level_sid_define_registers_env_binding() {
         let expr = Expr::List(vec![
-            Expr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap()))),
-            Expr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap()))),
+            Expr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(
+                sens::Bit4::new(0b0011).unwrap(),
+            ))),
+            Expr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(
+                sens::Bit4::new(0b1110).unwrap(),
+            ))),
             Expr::List(vec![]),
         ]);
         assert_eq!(
@@ -898,7 +937,12 @@ mod sid_head_tests {
 
     #[test]
     fn non_special_sid_head_stays_a_direct_call_value() {
-        let expr = Expr::List(vec![Expr::Sid(sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap()))), Expr::List(vec![])]);
+        let expr = Expr::List(vec![
+            Expr::Sid(sens::DomainIdentity::D3(sens::Bija3::from_word(
+                sens::Bit3::new(0b100).unwrap(),
+            ))),
+            Expr::List(vec![]),
+        ]);
         let ir = lower_expr_admitted(&expr, &Env::default()).expect("SID call lowers");
         assert!(matches!(
             ir,
@@ -1010,21 +1054,27 @@ mod sid_head_tests {
         let ir = lower_expr_admitted(&surface, &Env::default()).expect("quotient lowers");
         match ir {
             Ir::App { func, args } => {
-                assert!(matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap()))));
+                assert!(
+                    matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap())))
+                );
                 assert_eq!(args.len(), 2);
             }
             other => panic!("expected SENS code App, got {other:?}"),
         }
 
         let sid_call = Expr::List(vec![
-            Expr::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap()))),
+            Expr::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                sens::Bit5::new(0b10111).unwrap(),
+            ))),
             Expr::Integer(7),
             Expr::Integer(2),
         ]);
         let ir = lower_expr_admitted(&sid_call, &Env::default()).expect("SID quotient lowers");
         match ir {
             Ir::App { func, args } => {
-                assert!(matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap()))));
+                assert!(
+                    matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap())))
+                );
                 assert_eq!(args.len(), 2);
             }
             other => panic!("expected SENS code App, got {other:?}"),

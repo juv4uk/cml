@@ -241,14 +241,23 @@ fn extract_region(ir: &Ir) -> Option<ComputeRegion> {
         return None;
     };
     match (&**func, args.as_slice()) {
-        (Ir::Sid(sid), [function, input]) if *sid == sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())) => Some(ComputeRegion {
-            identity: sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())),
-            operation: BulkOperation::Map,
-            function: function.clone(),
-            input: input.clone(),
-            initial: None,
-            kernel: lower_kernel(function, 1),
-        }),
+        (Ir::Sid(sid), [function, input])
+            if *sid
+                == sens::DomainIdentity::D9(sens::CoreD9::from_word(
+                    sens::Bit9::new(0b110011111).unwrap(),
+                )) =>
+        {
+            Some(ComputeRegion {
+                identity: sens::DomainIdentity::D9(sens::CoreD9::from_word(
+                    sens::Bit9::new(0b110011111).unwrap(),
+                )),
+                operation: BulkOperation::Map,
+                function: function.clone(),
+                input: input.clone(),
+                initial: None,
+                kernel: lower_kernel(function, 1),
+            })
+        }
         // `00110111` is the list map (map / відобразити / āvartana), a
         // DIFFERENT function from `01011001` (numeric-buffer-map). It gets its
         // own admission, and only on explicit list-storage evidence, so that a
@@ -266,9 +275,16 @@ fn extract_region(ir: &Ir) -> Option<ComputeRegion> {
                 kernel: lower_kernel(function, 1),
             })
         }
-        (Ir::Sid(sid), [function, initial, input]) if *sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101110).unwrap())) => {
+        (Ir::Sid(sid), [function, initial, input])
+            if *sid
+                == sens::DomainIdentity::D6(sens::CoreD6::from_word(
+                    sens::Bit6::new(0b101110).unwrap(),
+                )) =>
+        {
             Some(ComputeRegion {
-                identity: sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101110).unwrap())),
+                identity: sens::DomainIdentity::D6(sens::CoreD6::from_word(
+                    sens::Bit6::new(0b101110).unwrap(),
+                )),
                 operation: BulkOperation::Reduce,
                 function: function.clone(),
                 input: input.clone(),
@@ -1450,7 +1466,9 @@ mod resident_range_tests {
         Ir::Lambda {
             params: Params::Fixed(vec!["x".into()]),
             body: Box::new(Ir::App {
-                func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))),
+                func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                    sens::Bit5::new(0b01010).unwrap(),
+                )))),
                 args: vec![Ir::Var("x".into()), Ir::Int(offset)],
             }),
         }
@@ -1604,7 +1622,9 @@ mod f32_map_kernel_tests {
 
     fn map_region(body: Ir, element_bits: u32) -> Ir {
         Ir::App {
-            func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())))),
+            func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(
+                sens::Bit9::new(0b110011111).unwrap(),
+            )))),
             args: vec![
                 Ir::Lambda {
                     params: Params::Fixed(vec!["x".into()]),
@@ -1703,7 +1723,9 @@ mod f32_map_kernel_tests {
         // e3_add_pos0_neg0: (+ x -0.0) на #f32(0.0) → +0.0 (RNE).
         let region = map_region(
             Ir::App {
-                func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))),
+                func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                    sens::Bit5::new(0b01010).unwrap(),
+                )))),
                 args: vec![Ir::Var("x".into()), Ir::Float(-0.0)],
             },
             0x00000000,
@@ -1726,7 +1748,9 @@ mod f32_map_kernel_tests {
             panic!("'*' must remain an admitted callable surface");
         };
         let body = Ir::App {
-            func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))),
+            func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                sens::Bit5::new(0b01010).unwrap(),
+            )))),
             args: vec![
                 Ir::App {
                     func: Box::new(Ir::Sid(mul)),
@@ -1736,7 +1760,9 @@ mod f32_map_kernel_tests {
             ],
         };
         let region = Ir::App {
-            func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())))),
+            func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(
+                sens::Bit9::new(0b110011111).unwrap(),
+            )))),
             args: vec![
                 Ir::Lambda {
                     params: Params::Fixed(vec!["x".into()]),

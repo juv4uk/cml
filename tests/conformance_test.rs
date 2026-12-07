@@ -204,17 +204,38 @@ fn static_error(expr: &Expr) -> Option<&'static str> {
         cml::canon::find_operation_by_surface(operator).map(|operation| operation.semantic_id);
     let arity = match semantic_id {
         Some(id)
-            if id == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b001).unwrap()))
-                || id == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap()))
-                || id == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap()))
-                || id == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap())) =>
+            if id
+                == sens::DomainIdentity::D3(sens::Bija3::from_word(
+                    sens::Bit3::new(0b001).unwrap(),
+                ))
+                || id
+                    == sens::DomainIdentity::D3(sens::Bija3::from_word(
+                        sens::Bit3::new(0b010).unwrap(),
+                    ))
+                || id
+                    == sens::DomainIdentity::D3(sens::Bija3::from_word(
+                        sens::Bit3::new(0b100).unwrap(),
+                    ))
+                || id
+                    == sens::DomainIdentity::D3(sens::Bija3::from_word(
+                        sens::Bit3::new(0b011).unwrap(),
+                    )) =>
         {
             Some(1)
         }
         Some(id)
-            if id == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap()))
-                || id == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap()))
-                || id == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap())) =>
+            if id
+                == sens::DomainIdentity::D3(sens::Bija3::from_word(
+                    sens::Bit3::new(0b101).unwrap(),
+                ))
+                || id
+                    == sens::DomainIdentity::D3(sens::Bija3::from_word(
+                        sens::Bit3::new(0b111).unwrap(),
+                    ))
+                || id
+                    == sens::DomainIdentity::D8(sens::CoreD8::from_word(
+                        sens::Bit8::new(0b11110111).unwrap(),
+                    )) =>
         {
             Some(2)
         }

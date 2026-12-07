@@ -100,7 +100,12 @@ fn list_map_and_numeric_buffer_map_stay_distinct_identities() {
         .region
         .as_ref()
         .expect("numeric-buffer-map is admitted for a numeric buffer");
-    assert_eq!(numeric_region.identity, sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())));
+    assert_eq!(
+        numeric_region.identity,
+        sens::DomainIdentity::D9(sens::CoreD9::from_word(
+            sens::Bit9::new(0b110011111).unwrap()
+        ))
+    );
     assert_eq!(numeric_region.operation, BulkOperation::Map);
 
     assert_ne!(

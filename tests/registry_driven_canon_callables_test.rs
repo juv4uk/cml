@@ -2,8 +2,8 @@ use cml::canon::{
     CANON_OPERATIONS_TABLE, callable_semantic_id, find_operation_by_id, find_operation_by_surface,
 };
 use cml::ir::{Ir, PrimOp};
-use sens::DomainIdentity;
 use cml::{lower, parser};
+use sens::DomainIdentity;
 
 fn lower_one(source: &str) -> Ir {
     let expressions = parser::parse(source).expect("source must parse");
@@ -17,15 +17,24 @@ fn callable_resolution_is_owned_by_my_lisp_registry_not_a_cml_allowlist() {
     // FILTER was never present in CML's historical CALLABLE_IDS allowlist.
     // Its identity must nevertheless be available because my-lisp owns the
     // admitted surface -> SID projection.
-    assert_eq!(callable_semantic_id("filter"), Some(sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101001).unwrap()))));
+    assert_eq!(
+        callable_semantic_id("filter"),
+        Some(sens::DomainIdentity::D6(sens::CoreD6::from_word(
+            sens::Bit6::new(0b101001).unwrap()
+        )))
+    );
     assert_eq!(
         callable_semantic_id("FILTER"),
-        Some(sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101001).unwrap()))),
+        Some(sens::DomainIdentity::D6(sens::CoreD6::from_word(
+            sens::Bit6::new(0b101001).unwrap()
+        ))),
         "ordinary Latin Lisp lookup remains case-insensitive"
     );
     assert_eq!(
         callable_semantic_id("відсіяти"),
-        Some(sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101001).unwrap()))),
+        Some(sens::DomainIdentity::D6(sens::CoreD6::from_word(
+            sens::Bit6::new(0b101001).unwrap()
+        ))),
         "Ukrainian surface comes from the same Lisp-owned registry row"
     );
 
@@ -44,12 +53,16 @@ fn callable_resolution_is_owned_by_my_lisp_registry_not_a_cml_allowlist() {
 fn list_sid_is_generated_as_a_callable_and_lowers_through_sid_identity() {
     assert_eq!(
         callable_semantic_id("list"),
-        Some(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap()))),
+        Some(sens::DomainIdentity::D4(sens::CoreD4::from_word(
+            sens::Bit4::new(0b1110).unwrap()
+        ))),
         "LIST must be admitted from the upstream registry, not a spelling special case"
     );
     assert_eq!(
         callable_semantic_id("LIST"),
-        Some(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap()))),
+        Some(sens::DomainIdentity::D4(sens::CoreD4::from_word(
+            sens::Bit4::new(0b1110).unwrap()
+        ))),
         "Latin callable lookup remains case-folded"
     );
 
@@ -72,7 +85,12 @@ fn every_admitted_canon_callable_surface_lowers_to_one_semantic_operation() {
     // These peer spellings are the stable surfaces of semantic IDs 0002..0006, 0104, 1001, 1022
     // in my-lisp/lib/surface/semantic-registry.wsm.
     let cases: &[(sens::DomainIdentity, &str, &str, &[&str])] = &[
-        (sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap())), "atom?", "1", &["атом?", "aṇu", ".?"]),
+        (
+            sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap())),
+            "atom?",
+            "1",
+            &["атом?", "aṇu", ".?"],
+        ),
         (
             sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap())),
             "eq?",
@@ -97,7 +115,12 @@ fn every_admitted_canon_callable_surface_lowers_to_one_semantic_operation() {
             "(quote (1 2))",
             &["решта", "śeṣa", ":р"],
         ),
-        (sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())), "plus", "1 2", &["додати", "yoga", "+"]),
+        (
+            sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())),
+            "plus",
+            "1 2",
+            &["додати", "yoga", "+"],
+        ),
         (
             sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap())),
             "difference",
@@ -105,7 +128,9 @@ fn every_admitted_canon_callable_surface_lowers_to_one_semantic_operation() {
             &["відняти", "viyoga", "-"],
         ),
         (
-            sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap())),
+            sens::DomainIdentity::D8(sens::CoreD8::from_word(
+                sens::Bit8::new(0b11110111).unwrap(),
+            )),
             "equal?",
             "(quote (1 2)) (quote (1 2))",
             &["однакові?", "tulya?"],
@@ -130,18 +155,48 @@ fn every_admitted_canon_callable_surface_is_the_same_first_class_value() {
     // A peer surface used as a value must therefore lower to the same builtin
     // identity as its English peer instead of becoming a spelling-named Var.
     let cases: &[(sens::DomainIdentity, &str, &[&str])] = &[
-        (sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap())), "atom?", &["атом?", "aṇu", ".?"]),
-        (sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap())), "eq?", &["тотожне?", "abheda", "=?"]),
-        (sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap())), "cons", &["сполучити", "saṃyuj"]),
-        (sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap())), "car", &["перше", "ādi", ":п"]),
-        (sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap())), "cdr", &["решта", "śeṣa", ":р"]),
-        (sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())), "plus", &["додати", "yoga", "+"]),
+        (
+            sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap())),
+            "atom?",
+            &["атом?", "aṇu", ".?"],
+        ),
+        (
+            sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap())),
+            "eq?",
+            &["тотожне?", "abheda", "=?"],
+        ),
+        (
+            sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap())),
+            "cons",
+            &["сполучити", "saṃyuj"],
+        ),
+        (
+            sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap())),
+            "car",
+            &["перше", "ādi", ":п"],
+        ),
+        (
+            sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap())),
+            "cdr",
+            &["решта", "śeṣa", ":р"],
+        ),
+        (
+            sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())),
+            "plus",
+            &["додати", "yoga", "+"],
+        ),
         (
             sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap())),
             "difference",
             &["відняти", "viyoga", "-"],
         ),
-        (sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap())), "equal?", &["однакові?", "tulya?"]),
+        (
+            sens::DomainIdentity::D8(sens::CoreD8::from_word(
+                sens::Bit8::new(0b11110111).unwrap(),
+            )),
+            "equal?",
+            &["однакові?", "tulya?"],
+        ),
     ];
 
     for (semantic_id, english, peers) in cases {
@@ -164,8 +219,10 @@ fn canon_operations_table_is_fully_populated_and_queryable() {
     );
 
     // Verify lookup by ID and by surface
-    let add_op =
-        find_operation_by_id(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap()))).expect("0104 (+) must exist in operations table");
+    let add_op = find_operation_by_id(sens::DomainIdentity::D5(sens::CoreD5::from_word(
+        sens::Bit5::new(0b01010).unwrap(),
+    )))
+    .expect("0104 (+) must exist in operations table");
     assert_eq!(add_op.canonical_name, "plus");
     assert_eq!(add_op.formal_action, "primitive:add");
     assert_eq!(
@@ -184,8 +241,10 @@ fn canon_operations_table_is_fully_populated_and_queryable() {
         "Symbol surface + must resolve to 0104"
     );
 
-    let equal_op = find_operation_by_id(sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap())))
-        .expect("1022 (equal?) must exist in operations table");
+    let equal_op = find_operation_by_id(sens::DomainIdentity::D8(sens::CoreD8::from_word(
+        sens::Bit8::new(0b11110111).unwrap(),
+    )))
+    .expect("1022 (equal?) must exist in operations table");
     assert_eq!(equal_op.canonical_name, "equal?");
     assert_eq!(
         find_operation_by_surface("однакові?"),

@@ -32,7 +32,9 @@ fn higher_order_numeric_buffer_map_keeps_nested_sid8_callable() {
     let Ir::App { func, args } = ir else {
         panic!("expected numeric-buffer-map application");
     };
-    assert!(matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap()))));
+    assert!(
+        matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())))
+    );
     assert!(
         matches!(args.first(), Some(Ir::Sid(sid)) if *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap()))),
         "higher-order + must remain exact LegacyByteToken, got {args:?}"

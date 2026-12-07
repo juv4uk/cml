@@ -625,7 +625,9 @@ mod tests {
     fn legacy_sid8_operation_metadata_is_rejected_before_projection() {
         let backend = X86FreestandingBackend::new();
         let legacy_program = [Ir::App {
-            func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))),
+            func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                sens::Bit5::new(0b01010).unwrap(),
+            )))),
             args: vec![Ir::Int(1), Ir::Int(2)],
         }];
 

@@ -596,7 +596,9 @@ mod tests {
         let function = Ir::Lambda {
             params: Params::Fixed(vec!["X".into()]),
             body: Box::new(Ir::App {
-                func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))),
+                func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                    sens::Bit5::new(0b01010).unwrap(),
+                )))),
                 args: vec![Ir::Var("X".into()), Ir::Int(1)],
             }),
         };
@@ -606,7 +608,9 @@ mod tests {
             storage: StorageClass::ContiguousBuffer,
             numeric_domain: NumericDomain::FixedWidthInteger,
             region: Some(ComputeRegion {
-                identity: sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())),
+                identity: sens::DomainIdentity::D9(sens::CoreD9::from_word(
+                    sens::Bit9::new(0b110011111).unwrap(),
+                )),
                 operation: BulkOperation::Map,
                 function,
                 input: input_buffer,
@@ -658,7 +662,9 @@ mod tests {
             storage: StorageClass::ContiguousBuffer,
             numeric_domain: NumericDomain::FixedWidthInteger,
             region: Some(ComputeRegion {
-                identity: sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101110).unwrap())),
+                identity: sens::DomainIdentity::D6(sens::CoreD6::from_word(
+                    sens::Bit6::new(0b101110).unwrap(),
+                )),
                 operation: BulkOperation::Reduce,
                 function,
                 input: input_buffer,

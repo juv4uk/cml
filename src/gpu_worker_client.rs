@@ -191,12 +191,16 @@ mod tests {
 
     fn add_map(values: Vec<i32>, offset: i64) -> Ir {
         Ir::App {
-            func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())))),
+            func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(
+                sens::Bit9::new(0b110011111).unwrap(),
+            )))),
             args: vec![
                 Ir::Lambda {
                     params: Params::Fixed(vec!["X".into()]),
                     body: Box::new(Ir::App {
-                        func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))),
+                        func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                            sens::Bit5::new(0b01010).unwrap(),
+                        )))),
                         args: vec![Ir::Var("X".into()), Ir::Int(offset)],
                     }),
                 },

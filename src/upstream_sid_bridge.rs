@@ -160,7 +160,9 @@ mod tests {
 
     #[test]
     fn define_fixture_keys_only_sens_admitted_callable_domains() {
-        let define_marker = CExpr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())));
+        let define_marker = CExpr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(
+            sens::Bit4::new(0b0011).unwrap(),
+        )));
         let form = CExpr::List(vec![
             define_marker,
             CExpr::Symbol("list".to_string()),
@@ -185,7 +187,9 @@ mod tests {
     #[test]
     fn non_registry_definition_keeps_local_spelling() {
         let form = CExpr::List(vec![
-            CExpr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap()))),
+            CExpr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(
+                sens::Bit4::new(0b0011).unwrap(),
+            ))),
             CExpr::Symbol("reverse-onto".to_string()),
             CExpr::List(vec![]),
         ]);
@@ -198,7 +202,9 @@ mod tests {
 
     #[test]
     fn legacy_byte_projection_is_explicit_and_lossless_only_for_its_wire_width() {
-        let byte = sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap()));
+        let byte = sens::DomainIdentity::D9(sens::CoreD9::from_word(
+            sens::Bit9::new(0b110011111).unwrap(),
+        ));
         assert_eq!(address_of(byte), "01011001");
         assert!(surface_of(byte).len() > 0);
         assert_eq!(byte.packed_byte(), 0b01011001);
