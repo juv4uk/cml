@@ -12,6 +12,7 @@ on:
       - ".cargo/**"
       - "src/**"
       - "tests/observed_current_sens_export_drift_test.rs"
+      - "tests/semantic_export_slice1_test.rs"
       - "scripts/nano-sens-rustc-dep-info-census.py"
       - "contracts/machine-lowering-boundary.lisp"
       - ".github/workflows/issue-630-c1-driver.yml"
@@ -251,6 +252,12 @@ jobs:
             echo "external_runtime_shared_libraries:"
             ldd "$root/seed-v0-c0-runner.bin" || true
           } >> "$root/bootstrap-input-manifest.txt"
+
+      - name: Focused SENS export-inventory consumer tests
+        run: |
+          set -euo pipefail
+          cargo test --locked -j 1 -p cml --lib semantic_export::tests -- --nocapture --test-threads=1
+          cargo test --locked -j 1 -p cml --test semantic_export_slice1_test -- --nocapture --test-threads=1
 
       - name: Trace runner runtime file and process inputs (audit only; not size metric)
         shell: bash
