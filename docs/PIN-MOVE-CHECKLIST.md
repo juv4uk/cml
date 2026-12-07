@@ -14,7 +14,8 @@
 | № | Що | Де | Стан |
 | :--- | :--- | :--- | :--- |
 | A1 | Приймати обидві кореневі форми профілю CPU: `(cpu-profile/1` і `(cpu-profile-1` | `src/cpu_profile.rs:78-92` | **зроблено** |
-| A2 | `x86-lower-add-u64-forms` → на 12.0 **0 входжень** (перейменовано українською) | `tests/upstream_machine_form_bridge_test.rs:39`, `tests/upstream_machine_form_drift_guard_test.rs:61` | треба |
+| A2 | `x86-lower-add-u64-forms` → на 12.0 **0 входжень** (перейменовано на `машина-знизити-додавання-беззнакових-64-до-форм`) | `tests/upstream_machine_form_bridge_test.rs:39` | **зроблено** (приймає обидві назви) |
+| A2b | Те саме імʼя в асерції вмісту файлу | `tests/upstream_machine_form_drift_guard_test.rs:61` | треба — належить C5, бо вимагає переогляду моста |
 | A3 | Поле `compiler_nucleus_sha256` зникло зі структури SENS | `src/sens_c1_artifact.rs:170` | треба |
 | A4 | `assert_eq!(…, "11.8")` — єдина жорстка версія в коді | `src/sens_domain_bridge.rs:442` | треба |
 | A5 | `semantic_id_for_admitted_surface` → `Option<CoreDomainIdentity>` | `src/canon.rs:43,47,61`, `src/lower.rs:454,899,912`, `src/upstream_sid_bridge.rs:80` | треба |

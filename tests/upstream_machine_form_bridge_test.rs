@@ -36,8 +36,18 @@ fn cml_add_machine_items_match_pinned_lisp_owned_structured_forms() {
     load_source("lib/machine/admission/x86-64.lisp", &mut session);
     load_source("lib/machine/lowering/semantic-x86-64.lisp", &mut session);
 
+    // Імʼя форми залежить від піна: на 11.8 це `x86-lower-add-u64-forms`, на
+    // 12.0 — `машина-знизити-додавання-беззнакових-64-до-форм`
+    // (`lib/machine/lowering/semantic-x86-64.lisp:56`). Приймаємо обидві, щоб
+    // тест перевіряв паритет форм, а не назву символу на конкретній ревізії.
     let upstream = eval_program("(x86-lower-add-u64-forms 10 32)", &mut session)
-        .expect("pinned upstream ADD lowering must execute")
+        .or_else(|_| {
+            eval_program(
+                "(машина-знизити-додавання-беззнакових-64-до-форм 10 32)",
+                &mut session,
+            )
+        })
+        .expect("pinned upstream ADD lowering must execute (either pinned symbol name)")
         .value
         .to_string();
 
