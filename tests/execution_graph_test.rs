@@ -193,7 +193,7 @@ impl NodeExecutor for ChainWitnessExecutor {
         let mut outputs = Vec::with_capacity(functions.len());
         for (step, function) in functions.iter().enumerate() {
             let ir = Ir::App {
-                func: Box::new(Ir::Sid(cml::sens!(01011001))),
+                func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())))),
                 args: vec![function.clone(), Ir::Buffer(current)],
             };
             current = CpuComputeBackend

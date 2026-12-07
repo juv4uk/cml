@@ -17,7 +17,7 @@ fn map_and_reduce_lower_to_exact_sid8_identity() {
         ("(map (lambda (x) (+ x 1)) data)", cml::sid!(00110111)),
         (
             "(reduce (lambda (acc x) (+ acc x)) 0 data)",
-            cml::sid!(00111001),
+            sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101110).unwrap())),
         ),
     ] {
         let ir = lower_one(source);
@@ -100,7 +100,7 @@ fn list_map_and_numeric_buffer_map_stay_distinct_identities() {
         .region
         .as_ref()
         .expect("numeric-buffer-map is admitted for a numeric buffer");
-    assert_eq!(numeric_region.identity, cml::sens!(01011001));
+    assert_eq!(numeric_region.identity, sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())));
     assert_eq!(numeric_region.operation, BulkOperation::Map);
 
     assert_ne!(

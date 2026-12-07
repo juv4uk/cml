@@ -11,7 +11,7 @@ fn compatibility_cond() -> Ir {
     Ir::Cond {
         branches: vec![(
             Ir::App {
-                func: Box::new(Ir::Sid(cml::sid!(00000011))),
+                func: Box::new(Ir::Sid(sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap())))),
                 args: vec![Ir::Int(1), Ir::Int(1)],
             },
             Ir::Int(7),

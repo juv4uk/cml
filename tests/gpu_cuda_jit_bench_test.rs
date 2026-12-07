@@ -14,12 +14,12 @@ fn lower_one(source: &str) -> Ir {
 fn i32_map_ir(count: usize) -> Ir {
     let raw: Vec<i32> = (0..count).map(|x| (x % 1000) as i32).collect();
     Ir::App {
-        func: Box::new(Ir::Sid(cml::sens!(01011001))),
+        func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())))),
         args: vec![
             Ir::Lambda {
                 params: Params::Fixed(vec!["X".to_string()]),
                 body: Box::new(Ir::App {
-                    func: Box::new(Ir::Sid(cml::sens!(00001100))),
+                    func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))),
                     args: vec![Ir::Var("X".to_string()), Ir::Int(1)],
                 }),
             },
@@ -31,12 +31,12 @@ fn i32_map_ir(count: usize) -> Ir {
 fn f32_map_ir(count: usize) -> Ir {
     let raw: Vec<f32> = (0..count).map(|x| (x % 1000) as f32).collect();
     Ir::App {
-        func: Box::new(Ir::Sid(cml::sens!(01011001))),
+        func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())))),
         args: vec![
             Ir::Lambda {
                 params: Params::Fixed(vec!["X".to_string()]),
                 body: Box::new(Ir::App {
-                    func: Box::new(Ir::Sid(cml::sens!(00001100))),
+                    func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))),
                     args: vec![Ir::Var("X".to_string()), Ir::Int(1)],
                 }),
             },

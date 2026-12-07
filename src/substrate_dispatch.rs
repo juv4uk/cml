@@ -251,12 +251,12 @@ mod tests {
     fn add_map(count: usize, offset: i64) -> Ir {
         let values = (0..count).map(|value| value as i32).collect();
         Ir::App {
-            func: Box::new(Ir::Sid(crate::sens!(01011001))),
+            func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())))),
             args: vec![
                 Ir::Lambda {
                     params: Params::Fixed(vec!["X".into()]),
                     body: Box::new(Ir::App {
-                        func: Box::new(Ir::Sid(crate::sens!(00001100))),
+                        func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))),
                         args: vec![Ir::Var("X".into()), Ir::Int(offset)],
                     }),
                 },

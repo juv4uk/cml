@@ -53,7 +53,6 @@ pub mod runtime_abi;
 pub mod semantic;
 pub mod semantic_export;
 pub mod sens_c1_artifact;
-pub mod sens_compat;
 pub mod sens_compiler_export;
 pub mod sens_current_lowering;
 pub mod sens_domain_bridge;

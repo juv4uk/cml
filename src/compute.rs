@@ -108,7 +108,7 @@ pub struct ComputeRegion {
     /// one shared bulk operation (cml#344). `00110111` (map over a list) and
     /// `01011001` (numeric-buffer-map) are DIFFERENT functions: a shared
     /// `BulkOperation::Map` below is a mechanism category, never an identity.
-    pub identity: crate::sens_compat::LegacyByteToken,
+    pub identity: sens::DomainIdentity,
     pub operation: BulkOperation,
     pub function: Ir,
     pub input: Ir,
@@ -241,8 +241,8 @@ fn extract_region(ir: &Ir) -> Option<ComputeRegion> {
         return None;
     };
     match (&**func, args.as_slice()) {
-        (Ir::Sid(sid), [function, input]) if *sid == crate::sid!(01011001) => Some(ComputeRegion {
-            identity: crate::sens!(01011001),
+        (Ir::Sid(sid), [function, input]) if *sid == sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())) => Some(ComputeRegion {
+            identity: sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())),
             operation: BulkOperation::Map,
             function: function.clone(),
             input: input.clone(),
@@ -266,9 +266,9 @@ fn extract_region(ir: &Ir) -> Option<ComputeRegion> {
                 kernel: lower_kernel(function, 1),
             })
         }
-        (Ir::Sid(sid), [function, initial, input]) if *sid == crate::sid!(00111001) => {
+        (Ir::Sid(sid), [function, initial, input]) if *sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101110).unwrap())) => {
             Some(ComputeRegion {
-                identity: crate::sens!(00111001),
+                identity: sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101110).unwrap())),
                 operation: BulkOperation::Reduce,
                 function: function.clone(),
                 input: input.clone(),
@@ -764,7 +764,7 @@ fn lower_kernel(function: &Ir, expected_parameters: usize) -> Option<ComputeKern
     if expected_parameters == 2 {
         let is_add = matches!(
             function,
-            Ir::Sid(sid) if *sid == crate::sid!(00001100)
+            Ir::Sid(sid) if *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap()))
         );
         if is_add {
             return Some(ComputeKernel {
@@ -797,7 +797,7 @@ fn lower_kernel(function: &Ir, expected_parameters: usize) -> Option<ComputeKern
 /// semantic registry the lowering itself uses -- no invented SIDs. None
 /// means the surface is not an admitted callable, and the operation simply
 /// does not lower into the compute region. GPU-2 / #368 / #379.
-fn surface_sid(surface: &str) -> Option<crate::sens_compat::LegacyByteToken> {
+fn surface_sid(surface: &str) -> Option<sens::DomainIdentity> {
     crate::canon::callable_semantic_id(surface)
 }
 
@@ -812,7 +812,7 @@ fn lower_scalar_expr(ir: &Ir, parameters: &[String]) -> Option<ScalarExpr> {
             .position(|parameter| parameter == name)
             .map(ScalarExpr::Parameter),
         Ir::App { func, args }
-            if matches!(&**func, Ir::Sid(sid) if *sid == crate::sid!(00001100))
+            if matches!(&**func, Ir::Sid(sid) if *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))
                 && args.len() == 2 =>
         {
             Some(ScalarExpr::CheckedAdd(
@@ -909,7 +909,7 @@ fn effect_of(ir: &Ir) -> EffectClass {
         Ir::App { func, args } => {
             if matches!(
                 &**func,
-                Ir::Sid(sid) if *sid == crate::sid!(00000100)
+                Ir::Sid(sid) if *sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap()))
             ) {
                 return EffectClass::Allocating;
             }
@@ -927,14 +927,14 @@ fn effect_of(ir: &Ir) -> EffectClass {
             let known_pure = matches!(
                 &**func,
                 Ir::Sid(sid)
-                    if *sid == crate::sid!(00001100)
-                        || *sid == crate::sid!(00001101)
-                        || *sid == crate::sid!(00001110)
-                        || *sid == crate::sid!(00001111)
-                        || *sid == crate::sid!(00010101)
+                    if *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap()))
+                        || *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap()))
+                        || *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10110).unwrap()))
+                        || *sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110110).unwrap()))
+                        || *sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b00001110).unwrap()))
                         || *sid == crate::sid!(00110111)
-                        || *sid == crate::sid!(01011001)
-                        || *sid == crate::sid!(00111001)
+                        || *sid == sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap()))
+                        || *sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101110).unwrap()))
             );
             if known_pure {
                 join_effects(args.iter().map(effect_of))
@@ -1450,7 +1450,7 @@ mod resident_range_tests {
         Ir::Lambda {
             params: Params::Fixed(vec!["x".into()]),
             body: Box::new(Ir::App {
-                func: Box::new(Ir::Sid(crate::sens!(00001100))),
+                func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))),
                 args: vec![Ir::Var("x".into()), Ir::Int(offset)],
             }),
         }
@@ -1598,13 +1598,13 @@ mod f32_map_kernel_tests {
         assert_eq!(fused.to_bits(), 0x3979611e);
     }
 
-    fn surface(name: &str) -> crate::sens_compat::LegacyByteToken {
+    fn surface(name: &str) -> sens::DomainIdentity {
         surface_sid(name).unwrap_or_else(|| panic!("'{name}' must be an admitted surface"))
     }
 
     fn map_region(body: Ir, element_bits: u32) -> Ir {
         Ir::App {
-            func: Box::new(Ir::Sid(crate::sens!(01011001))),
+            func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())))),
             args: vec![
                 Ir::Lambda {
                     params: Params::Fixed(vec!["x".into()]),
@@ -1703,7 +1703,7 @@ mod f32_map_kernel_tests {
         // e3_add_pos0_neg0: (+ x -0.0) на #f32(0.0) → +0.0 (RNE).
         let region = map_region(
             Ir::App {
-                func: Box::new(Ir::Sid(crate::sens!(00001100))),
+                func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))),
                 args: vec![Ir::Var("x".into()), Ir::Float(-0.0)],
             },
             0x00000000,
@@ -1726,7 +1726,7 @@ mod f32_map_kernel_tests {
             panic!("'*' must remain an admitted callable surface");
         };
         let body = Ir::App {
-            func: Box::new(Ir::Sid(crate::sens!(00001100))),
+            func: Box::new(Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())))),
             args: vec![
                 Ir::App {
                     func: Box::new(Ir::Sid(mul)),
@@ -1736,7 +1736,7 @@ mod f32_map_kernel_tests {
             ],
         };
         let region = Ir::App {
-            func: Box::new(Ir::Sid(crate::sens!(01011001))),
+            func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())))),
             args: vec![
                 Ir::Lambda {
                     params: Params::Fixed(vec!["x".into()]),

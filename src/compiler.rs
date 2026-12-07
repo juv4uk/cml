@@ -71,25 +71,25 @@ impl std::error::Error for CompileError {}
 /// доходив до panic! у compile_sid_call. Тобто все, що ця перевірка тепер
 /// відхиляє, раніше валило процес — а на паніці не тримається жоден прохідний
 /// тест.
-fn validate_callable_sid(sid: &crate::sens_compat::LegacyByteToken) -> Result<(), CompileError> {
+fn validate_callable_sid(sid: &sens::DomainIdentity) -> Result<(), CompileError> {
     // Порівняння тим самим способом, що й у compile_sid_call: через
     // crate::sid!(…), бо LegacyByteToken — тип із зовнішнього крейта, і його внутрішнє
     // подання тут не є частиною контракту.
     let callable = [
-        crate::sid!(00000010),
-        crate::sid!(00000011),
-        crate::sid!(00000100),
-        crate::sid!(00000101),
-        crate::sid!(00000110),
-        crate::sid!(00001100),
-        crate::sid!(00001101),
+        sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap())),
+        sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap())),
+        sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap())),
+        sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap())),
+        sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap())),
+        sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())),
+        sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap())),
         crate::sid!(00011100),
-        crate::sid!(00100010),
-        crate::sid!(00100111),
-        crate::sid!(00110011),
-        crate::sid!(00110100),
-        crate::sid!(00110101),
-        crate::sid!(00110110),
+        sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap())),
+        sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap())),
+        sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1000).unwrap())),
+        sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1001).unwrap())),
+        sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0111).unwrap())),
+        sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b100111).unwrap())),
     ];
     if callable.iter().any(|c| c == sid) {
         Ok(())
@@ -520,37 +520,37 @@ impl Compiler {
         }
     }
 
-    fn compile_sid_call(&mut self, sid: crate::sens_compat::LegacyByteToken, args: &[Ir], target_reg: &str) {
+    fn compile_sid_call(&mut self, sid: sens::DomainIdentity, args: &[Ir], target_reg: &str) {
         // Exact LegacyByteToken is the callable identity. Dispatch directly from that
         // identity to the private fpga-lisp mechanism; do not translate it
         // through PrimOp or any surface/backend name.
-        if sid == crate::sid!(00000010) {
+        if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap())) {
             self.compile_atom_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00000011) {
+        } else if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap())) {
             self.compile_eq_mechanism(args, target_reg);
         } else if sid == crate::sid!(00011100) {
             self.compile_numeric_eq_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00100010) {
+        } else if sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap())) {
             self.compile_equal_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00000100) {
+        } else if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap())) {
             self.compile_cons_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00000101) {
+        } else if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap())) {
             self.compile_car_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00000110) {
+        } else if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap())) {
             self.compile_cdr_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00001100) {
+        } else if sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())) {
             self.compile_add_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00001101) {
+        } else if sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap())) {
             self.compile_sub_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00100111) {
+        } else if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap())) {
             self.compile_list_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00110011) {
+        } else if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1000).unwrap())) {
             self.compile_caar_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00110100) {
+        } else if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1001).unwrap())) {
             self.compile_cadr_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00110101) {
+        } else if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0111).unwrap())) {
             self.compile_cddr_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00110110) {
+        } else if sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b100111).unwrap())) {
             self.compile_cadddr_mechanism(args, target_reg);
         } else {
             panic!("unsupported SID8 call in fpga-lisp compiler: {sid:?}");

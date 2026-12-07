@@ -74,9 +74,9 @@ pub fn select_arithmetic_slice(program: &[Ir]) -> Result<Vec<MachineItem>, Verti
         }
         Ir::App { func, args }
             if matches!(func.as_ref(), Ir::Sid(sid)
-                if *sid == crate::sid!(00001100) || *sid == crate::sid!(00001101)) =>
+                if *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())) || *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap()))) =>
         {
-            let alu_op = if *func.as_ref() == Ir::Sid(crate::sid!(00001100)) {
+            let alu_op = if *func.as_ref() == Ir::Sid(sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap()))) {
                 AluOp::Add
             } else {
                 AluOp::Sub

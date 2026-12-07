@@ -78,7 +78,7 @@ fn pinned_list_row_reaches_x86_with_sid_identity() {
     let CExpr::List(items) = &list_defs[0] else {
         panic!("expected a define list form");
     };
-    assert_eq!(items[1], CExpr::Sid(cml::sid!(00100111)));
+    assert_eq!(items[1], CExpr::Sid(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b1110).unwrap()))));
 
     let program = match lower_program(&list_defs) {
         Ok(program) => program,

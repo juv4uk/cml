@@ -111,7 +111,7 @@ impl NvrtcVersion {
 /// mint a new semantic meaning from it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CudaMapKernel {
-    pub identity: crate::sens_compat::LegacyByteToken,
+    pub identity: sens::DomainIdentity,
     pub numeric_domain: NumericDomain,
     pub element_type: CudaElementType,
     pub parameter_count: usize,

@@ -13,7 +13,7 @@ fn assert_exact_q_lt_surface(source: &str) {
     match node {
         Ir::App { func, args } => {
             assert!(
-                matches!(func.as_ref(), Ir::Sid(sid) if *sid == cml::sid!(00011010)),
+                matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11010).unwrap()))),
                 "source: {source}"
             );
             assert_eq!(args, &[Ir::Int(42), Ir::Int(512)], "source: {source}");

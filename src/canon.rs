@@ -74,13 +74,13 @@ pub fn canonical_builtin_name(semantic_id: LegacyByteToken) -> Option<&'static s
 pub fn find_operation_by_surface(name: &str) -> Option<&'static CanonOperation> {
     let id = callable_semantic_id(name).or_else(|| {
         if is_canon_form(name, CANON_QUOTE_UPPER, CANON_QUOTE_EXACT) {
-            Some(crate::sid!(00000001))
+            Some(sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b001).unwrap())))
         } else if is_canon_form(name, CANON_COND_UPPER, CANON_COND_EXACT) {
-            Some(crate::sid!(00000111))
+            Some(sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b110).unwrap())))
         } else if is_canon_form(name, CANON_LAMBDA_UPPER, CANON_LAMBDA_EXACT) {
-            Some(crate::sid!(00001000))
+            Some(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0010).unwrap())))
         } else if is_canon_form(name, CANON_DEFINE_UPPER, CANON_DEFINE_EXACT) {
-            Some(crate::sid!(00001001))
+            Some(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())))
         } else if is_canon_form(name, CANON_DEFMACRO_UPPER, CANON_DEFMACRO_EXACT) {
             Some(crate::sid!(00001010))
         } else {
@@ -114,21 +114,21 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
     fn walk(ir: &Ir, ids: &mut Vec<LegacyByteToken>, seen: &mut HashSet<LegacyByteToken>) {
         match ir {
             Ir::Quote(_) => {
-                record(crate::sid!(00000001), ids, seen);
+                record(sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b001).unwrap())), ids, seen);
             }
             Ir::Cond { branches } => {
-                record(crate::sid!(00000111), ids, seen);
+                record(sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b110).unwrap())), ids, seen);
                 for (test, body) in branches {
                     walk(test, ids, seen);
                     walk(body, ids, seen);
                 }
             }
             Ir::Lambda { body, .. } => {
-                record(crate::sid!(00001000), ids, seen);
+                record(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0010).unwrap())), ids, seen);
                 walk(body, ids, seen);
             }
             Ir::Def { value, .. } => {
-                record(crate::sid!(00001001), ids, seen);
+                record(sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())), ids, seen);
                 walk(value, ids, seen);
             }
             Ir::Let { bindings, body } => {

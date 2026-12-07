@@ -114,19 +114,19 @@ pub fn analyze_program(exprs: &[Expr]) -> Result<(), SemanticError> {
 /// add 00001100 · sub 00001101 · mul 00001110 · div 00001111 ·
 /// mod 00010011 · quotient 00010100 · lt 00011010 · gt 00011011 ·
 /// le 00011101 · ge 00011110 · eq_numeric 00011100.
-fn is_math_operation(sid: crate::sens_compat::LegacyByteToken) -> bool {
-    const MATH_SIDS: [crate::sens_compat::LegacyByteToken; 11] = [
-        crate::sid!(00001100),
-        crate::sid!(00001101),
-        crate::sid!(00001110),
-        crate::sid!(00001111),
+fn is_math_operation(sid: sens::DomainIdentity) -> bool {
+    const MATH_SIDS: [sens::DomainIdentity; 11] = [
+        sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())),
+        sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap())),
+        sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10110).unwrap())),
+        sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110110).unwrap())),
         crate::sid!(00010011),
-        crate::sid!(00010100),
-        crate::sid!(00011010),
-        crate::sid!(00011011),
+        sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap())),
+        sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11010).unwrap())),
+        sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11011).unwrap())),
         crate::sid!(00011100),
-        crate::sid!(00011101),
-        crate::sid!(00011110),
+        sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b110100).unwrap())),
+        sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b110110).unwrap())),
     ];
     MATH_SIDS.iter().any(|&s| s == sid)
 }

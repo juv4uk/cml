@@ -953,7 +953,7 @@ impl CudaSession {
         source: String,
     ) -> Result<CudaFunction, CudaRuntimeError> {
         let kernel = CudaMapKernel {
-            identity: crate::sens!(01011001),
+            identity: sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())),
             numeric_domain: crate::compute::NumericDomain::FixedWidthInteger,
             element_type: CudaElementType::I32,
             parameter_count: 1,
@@ -1351,7 +1351,7 @@ fn i32_range_probe_ir(function: &Ir, range: I32Range) -> Ir {
         vec![range.min, range.max]
     };
     Ir::App {
-        func: Box::new(Ir::Sid(crate::sens!(01011001))),
+        func: Box::new(Ir::Sid(sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap())))),
         args: vec![function.clone(), Ir::Buffer(BufferLiteral::I32(values))],
     }
 }
