@@ -1438,7 +1438,7 @@ impl CBackend {
         }
         Ok(format!(
             "v_apply(mk_sid_callable({}), ({args_list}))",
-            callable_sid_literal(sid)
+            callable_sid_literal(&sid)
         ))
     }
 
