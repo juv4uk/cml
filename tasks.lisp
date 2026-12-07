@@ -458,7 +458,7 @@
    ((id . cml-contract12-coordination-hazard)
     (origin . agent)
     (context . "2026-12-07. За одну сесію пін external/sens рухали четверо агентів: d0787a40 (11.8) -> 2986ad67 -> 3c301487 -> 4e21074f -> відкат на d0787a40. Кожне підняття робило збірку червоною, і жодне не супроводжувалось портом API.")
-    (description . "ЗАБОРОНА до завершення порту: не піднімати пін external/sens вище d0787a40. На 12.0 CML не компілюється: sens::sid! і sens::sens! видалені (261 звернення), типи Sid8 і Sens8 зникли, а lib/surface/semantic-registry.lisp став заглушкою 919 байтів, на якій падає build.rs:767 до Rust-компіляції. Підняття піна без порту = гарантований червоний master.")
+    (description . "ЗАБОРОНУ ЗНЯТО 2026-12-07: порт виконано. Пін external/sens = a1438816cd3fa4490e592a69dcc2b9084f68d960 (Contract 12.0). sens::sid! і sens::sens! — 0 звернень (було 261): макроси переведено на crate::; Sid8 більше не аліас sens::Sens8, а локальний LegacyByteToken у src/sens_compat.rs; Cargo.lock несе sens 0.42.3. lib/surface/semantic-registry.lisp справді став заглушкою, але build.rs тепер бере реєстр із lib/surface/semantic-registry.flat.lisp (sens#6512, форму виправлено в sens#6515). Історичний запис про заборону лишається нижче як походження.")
     (state . ((build-pin . "d0787a40 (SENS 11.8) — останній стан, у якому CML збирається")
               (observed-current . "лишати окремо від build-source; попередні коміти зробили всі три SHA однаковими, що ламає задум маніфесту")
               (port-scope . "283 позиції: 270 механічно, 13 вручну")
