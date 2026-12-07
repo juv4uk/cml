@@ -407,11 +407,10 @@ fn lower_sid_head(sid: sens::DomainIdentity, args: &[Expr], env: &Env) -> Result
     {
         return lower_sid_call(sid, args, env);
     }
-    if sid == crate::sens!(00001010) {
-        return Err(LowerError::invalid_form(
-            "defmacro must be expanded before IR lowering",
-        ));
-    }
+    // `defmacro` не має тотожності в Contract 12.0: `callable_semantic_id`
+    // повертає для нього `None` (`canon.rs`), тож цей `sid` недосяжний і
+    // попередня перевірка `sid == sid!(00001010)` була мертвою. Сама заборона
+    // лишається — але на рівні розбору поверхні, а не порівняння з вигаданим SID.
     lower_generic_call(&Expr::Sid(sid), args, env)
 }
 

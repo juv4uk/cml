@@ -90,7 +90,13 @@ pub fn find_operation_by_surface(name: &str) -> Option<&'static CanonOperation> 
                 sens::Bit4::new(0b0011).unwrap(),
             )))
         } else if is_canon_form(name, CANON_DEFMACRO_UPPER, CANON_DEFMACRO_EXACT) {
-            Some(crate::sid!(00001010))
+            // `defmacro` не має рядка в Contract 12.0 (SENS `K12.6` забороняє
+            // проєкцію на `define`). Раніше тут поверталася тотожність
+            // `00001010`, але `CANON_OPERATIONS_TABLE` ніколи не містила
+            // `defmacro` (0 входжень), тож `find_operation_by_id` нижче все одно
+            // давала `None`. Прибираємо мертву тотожність: результат той самий,
+            // а вигаданого SID більше немає.
+            None
         } else {
             None
         }
