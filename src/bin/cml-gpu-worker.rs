@@ -324,7 +324,7 @@ mod enabled {
         Ir::Lambda {
             params: Params::Fixed(vec!["X".to_string()]),
             body: Box::new(Ir::App {
-                func: Box::new(Ir::Sid(sens::sens!(00001100))),
+                func: Box::new(Ir::Sid(cml::sens!(00001100))),
                 args: vec![Ir::Var("X".to_string()), Ir::Int(offset)],
             }),
         }
@@ -332,7 +332,7 @@ mod enabled {
 
     fn add_i32_ir(values: Vec<i32>, offset: i64) -> Ir {
         Ir::App {
-            func: Box::new(Ir::Sid(sens::sens!(01011001))),
+            func: Box::new(Ir::Sid(cml::sens!(01011001))),
             args: vec![
                 add_i32_function(offset),
                 Ir::Buffer(BufferLiteral::I32(values)),
