@@ -28,6 +28,7 @@ macro_rules! sens {
 mod tests {
     #[test]
     fn legacy_sid_macro_preserves_the_exact_eight_bit_carrier() {
+        // #[macro_export] places this macro at the crate root, not in this module.
         let identity = crate::sid!(01011001);
         assert_eq!(identity.packed_byte(), 0b01011001);
         assert_eq!(identity, sens::sens!(01011001));
