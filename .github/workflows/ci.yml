@@ -90,6 +90,13 @@ jobs:
         working-directory: cml
         run: python3 scripts/check-contract-sources-agree.py
 
+      # Міграція на контракт 12 замінила спадкові 8-бітні слоти точними
+      # координатами. Без цієї перевірки кожна заміна — питання довіри;
+      # з нею кожна звіряється з рядком exact-domain export від SENS.
+      - name: Slot map matches SENS exact-domain export
+        working-directory: cml
+        run: python3 scripts/check-slot-map.py
+
       - name: Resolve sens revision channels
         id: upstream_revisions
         working-directory: cml
