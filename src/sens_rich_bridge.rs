@@ -16,12 +16,14 @@ const COMPILER_NUCLEUS: &str = include_str!("../external/sens/lib/compiler-nucle
 const D3_PROOF: &str = include_str!("../external/sens/contracts/bija3-l1-l5-ratification.lisp");
 const D4_PROOF: &str = include_str!("../external/sens/contracts/d4-bootstrap-ratification.lisp");
 
-// Contract 12.0 перейменував закон ролі: у ядрі тепер
-// `роль-пониження-компілятора-за-бітами-л1-л5` (lib/compiler-nucleus.lisp:197).
+// Contract 12.0 перейменував закон ролі. Точне значення мусить збігатися з тим,
+// що SENS емітує в `authority-ref`:
+// `crates/sens/src/compiler_language.rs:28-29` — COMPILER_ROLE_LAW_REF.
+// У ядрі ця форма є: `lib/compiler-nucleus.lisp:311`.
 // Старого імені `compiler-lowering-role-from-laws` у 12.0 немає — 0 входжень,
 // тому кожен запит падав з `UnknownLawReference`.
 const COMPILER_ROLE_LAW_REF: &str =
-    "lib/compiler-nucleus.lisp:роль-пониження-компілятора-за-бітами-л1-л5";
+    "lib/compiler-nucleus.lisp:роль-пониження-компілятора-за-законами";
 const D3_PROOF_REF: &str = "contracts/bija3-l1-l5-ratification.lisp";
 const D4_PROOF_REF: &str = "contracts/d4-bootstrap-ratification.lisp";
 
@@ -138,7 +140,7 @@ fn verify_role_evidence(
         return Err(BridgeError::MissingProofReference.into());
     }
     if law_ref != COMPILER_ROLE_LAW_REF
-        || !COMPILER_NUCLEUS.contains("роль-пониження-компілятора-за-бітами-л1-л5")
+        || !COMPILER_NUCLEUS.contains("роль-пониження-компілятора-за-законами")
     {
         return Err(BridgeError::UnknownLawReference.into());
     }
