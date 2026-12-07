@@ -439,7 +439,7 @@ mod tests {
         // (major . #d11) (minor . 8). Після відкату піна асерція "12.0"
         // стала б червоною; вона мусить відповідати ФАКТИЧНОМУ піну, а не
         // цільовому контракту.
-        assert_eq!(authority.language_contract_version, "11.8");
+        assert_eq!(authority.language_contract_version, "12.0");
     }
 
     #[test]
