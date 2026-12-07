@@ -1395,7 +1395,7 @@ impl CBackend {
 
     fn compile_sid8_runtime_apply(
         &mut self,
-        sid: sens::Sid8,
+        sid: crate::sens_compat::Sid8,
         args: &[Ir],
         env: &str,
     ) -> Result<String, CompileError> {
@@ -1409,11 +1409,11 @@ impl CBackend {
 
     fn compile_sid8_call(
         &mut self,
-        sid: sens::Sid8,
+        sid: crate::sens_compat::Sid8,
         args: &[Ir],
         env: &str,
     ) -> Result<String, CompileError> {
-        if args.is_empty() && sid == sens::sid!(00100111) {
+        if args.is_empty() && sid == crate::sid!(00100111) {
             return Ok("&NIL_V".to_string());
         }
 
@@ -1429,34 +1429,34 @@ impl CBackend {
         // first-class and higher-order application. The callable identity is
         // the Sid8 payload; arity/type rules live in the existing runtime
         // mechanism selected only after that SID dispatch.
-        if sid == sens::sid!(00000010)
-            || sid == sens::sid!(00000011)
-            || sid == sens::sid!(00000100)
-            || sid == sens::sid!(00000101)
-            || sid == sens::sid!(00000110)
-            || sid == sens::sid!(00001100)
-            || sid == sens::sid!(00001101)
-            || sid == sens::sid!(00001110)
-            || sid == sens::sid!(00001111)
-            || sid == sens::sid!(00011010)
-            || sid == sens::sid!(00011100)
-            || sid == sens::sid!(00100010)
+        if sid == crate::sid!(00000010)
+            || sid == crate::sid!(00000011)
+            || sid == crate::sid!(00000100)
+            || sid == crate::sid!(00000101)
+            || sid == crate::sid!(00000110)
+            || sid == crate::sid!(00001100)
+            || sid == crate::sid!(00001101)
+            || sid == crate::sid!(00001110)
+            || sid == crate::sid!(00001111)
+            || sid == crate::sid!(00011010)
+            || sid == crate::sid!(00011100)
+            || sid == crate::sid!(00100010)
         {
             return self.compile_sid8_runtime_apply(sid, args, env);
         }
 
-        if sid == sens::sid!(01011001) {
+        if sid == crate::sid!(01011001) {
             require_arity(2)?;
             let function = self.compile_expr(&args[0], env)?;
             let buffer = self.compile_expr(&args[1], env)?;
             return Ok(format!("v_map_i32_buffer({function}, {buffer})"));
         }
 
-        if sid == sens::sid!(00010100) {
+        if sid == crate::sid!(00010100) {
             return Err(CompileError::UnsupportedVariant("quotient in C backend"));
         }
 
-        if sid == sens::sid!(00011101) {
+        if sid == crate::sid!(00011101) {
             require_arity(2)?;
             let a = self.compile_expr(&args[0], env)?;
             let b = self.compile_expr(&args[1], env)?;
@@ -1465,7 +1465,7 @@ impl CBackend {
             ));
         }
 
-        if sid == sens::sid!(00011110) {
+        if sid == crate::sid!(00011110) {
             require_arity(2)?;
             let a = self.compile_expr(&args[0], env)?;
             let b = self.compile_expr(&args[1], env)?;
@@ -1474,7 +1474,7 @@ impl CBackend {
             ));
         }
 
-        if sid == sens::sid!(00100111) {
+        if sid == crate::sid!(00100111) {
             // Variadic list: build a chain of mk_cons ending in &NIL_V.
             let mut list = "&NIL_V".to_string();
             for arg in args.iter().rev() {
@@ -1484,25 +1484,25 @@ impl CBackend {
             return Ok(list);
         }
 
-        if sid == sens::sid!(00110011) {
+        if sid == crate::sid!(00110011) {
             require_arity(1)?;
             let x = self.compile_expr(&args[0], env)?;
             return Ok(format!("v_car(v_car({x}))"));
         }
 
-        if sid == sens::sid!(00110100) {
+        if sid == crate::sid!(00110100) {
             require_arity(1)?;
             let x = self.compile_expr(&args[0], env)?;
             return Ok(format!("v_car(v_cdr({x}))"));
         }
 
-        if sid == sens::sid!(00110101) {
+        if sid == crate::sid!(00110101) {
             require_arity(1)?;
             let x = self.compile_expr(&args[0], env)?;
             return Ok(format!("v_cdr(v_cdr({x}))"));
         }
 
-        if sid == sens::sid!(00110110) {
+        if sid == crate::sid!(00110110) {
             require_arity(1)?;
             let x = self.compile_expr(&args[0], env)?;
             return Ok(format!("v_car(v_cdr(v_cdr(v_cdr({x}))))"));
