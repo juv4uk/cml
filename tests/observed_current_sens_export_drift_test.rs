@@ -6,6 +6,18 @@ use std::fs;
 
 const OBSERVED_CURRENT_SENS_SHA: &str = "a1438816cd3fa4490e592a69dcc2b9084f68d960";
 
+// ЗАСТАРІЛО ПІСЛЯ ПІДНЯТТЯ ПІНА (2026-12-07).
+//
+// Цей тест перевіряв, що експорт Contract 12 НЕ допускається, поки production
+// пін стоїть на 11.8, — тобто ловив дрейф між observed-current і supported.
+//
+// Після порту (`f6ede47`) production пін став `a1438816`, і це ТОЙ САМИЙ SHA,
+// що в `OBSERVED_CURRENT_SENS_SHA`. Дрейфу більше немає: observed і supported
+// збігаються, тож `CompilerNucleusDigestMismatch` не виникне і тест упаде.
+//
+// Не переписано й не видалено, бо обидва варіанти — рішення про те, що тепер
+// має перевірятися: що експорт допускається, чи що збіг ревізій виявляється
+// окремо. Тест лишається `#[ignore]`, тож звичайний прогін він не ламає.
 #[test]
 #[ignore = "requires the exact observed-current SENS compiler export supplied by its dedicated CI workflow"]
 fn observed_current_contract_12_export_parses_but_is_not_admitted_by_the_11_8_supported_pin() {
