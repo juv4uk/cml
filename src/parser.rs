@@ -263,21 +263,13 @@ fn parse_expr(tokens: &mut Tokens) -> Result<Expr, ParseError> {
             } else if token.text.len() == 8
                 && token.text.bytes().all(|byte| matches!(byte, b'0' | b'1'))
             {
-                let upstream = sens::parse(&token.text)
-                    .map_err(|_| ParseError::unexpected_token("invalid SID8", token.location))?;
-                match upstream.as_slice() {
-                    [expr] => match expr.kind {
-                        sens::ExprKind::Sid(sid) => Ok(Expr::Sid(sid)),
-                        _ => Err(ParseError::unexpected_token(
-                            "exact eight-bit binary token must be SID8",
-                            token.location,
-                        )),
-                    },
-                    _ => Err(ParseError::unexpected_token(
-                        "exact eight-bit binary token must parse as one SID8",
-                        token.location,
-                    )),
-                }
+                // The legacy human reader is not an authority for D8 identity.
+                // Current exact-domain source must go through SENS's canonical
+                // reader so width, domain and law remain separate from byte value.
+                Err(ParseError::unexpected_token(
+                    "retired eight-bit SID token; use parse_canonical_binary for exact-domain input",
+                    token.location,
+                ))
             } else if let Ok(n) = token.text.parse::<i64>() {
                 Ok(Expr::Integer(n))
             } else if let Some(rat) = parse_rational_literal(&token.text) {
@@ -601,9 +593,13 @@ mod sid8_identity_tests {
     use super::*;
 
     #[test]
-    fn exact_bare_eight_bit_binary_token_parses_as_typed_sid8() {
-        let exprs = parse("00000101").expect("exact bare SID8 must parse");
-        assert_eq!(exprs, vec![Expr::Sid(crate::sid!(00000101))]);
+    fn bare_eight_bit_legacy_token_is_rejected_by_the_contract_12_human_reader() {
+        let error = parse("00000101").expect_err("legacy byte slots are not current domain identities");
+        assert!(matches!(
+            error,
+            ParseError::UnexpectedToken { token, .. }
+                if token.contains("retired eight-bit SID token")
+        ));
     }
 
     #[test]
