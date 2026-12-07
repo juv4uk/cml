@@ -125,7 +125,7 @@ pub enum Ir {
     /// Current SENS lowering must carry exact DomainIdentity plus separately
     /// verified authority/role and an admitted CML mechanism; Contract-12
     /// backends must reject this legacy node rather than route or reinterpret it.
-    Sid(crate::sens_compat::Sid8),
+    Sid(sens::Sid8),
     Int(i64),
     Float(f64),
     Rational(i64, u64),
