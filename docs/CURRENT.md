@@ -1,8 +1,23 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
 **Перевірено:** 2026-12-07  
-**Перевірений знімок CML `master` перед цим ledger update:** `2118461e77cb95553942c5a884984903cff7421c`
+**Перевірений знімок CML `master` для цього merge-prep зрізу:** `77f8c7091ea16b8e5507d5dc3b849a4fd9d8c03c`
 **Статус:** підготовка переходу до SENS Contract 12.0; повне production-злиття ще не доведене.
+## Поточний merge checkpoint · 2026-12-07
+
+Цей checkpoint має пріоритет над датованими CI/PR записами нижче, які збережені як історія.
+
+- **Семантична влада:** SENS Contract 12.0, normative blob c0732b6403dfaf653415d3b13de94ad35a11202c. CML не підвищує власний semantic authority.
+- **Pins не зливаються:** build-source і supported-pin лишаються на d0787a40fcea36501747732aa61b6de19fe29c70 (SENS 11.8); observed-current окремо на 2986ad677b7f5f14378fce04630041c38be5ea48 (Contract 12.0). Ніякого production pin bump.
+- **Typed compiler intake:** окремий SENS compiler-semantic-input/1 шлях не підмінюється поверхневим cml-export-1 inventory. Поточний SENS producer надає дев'ять compiler requests D3/D4 (7 D3, 2 D4), із law/proof/authority provenance; це межа нинішнього compiler-lowering nucleus, а не дозвіл CML вручну додавати D1/D2/D5–D10. D10 має typed DomainD10/DomainCoordinate шлях, D11 є похідною композицією селекторів.
+- **Inventory PR #701:** актуальний PR head на момент checkpoint da97c149537d89bb351e5410d5492b8d0eb56569; артефакт contracts/mylisp-cml-export.lisp byte-identical до SENS sens-cml-export.contract на observed snapshot, blob 85b733c304177fb040153fadeb24fc5854cd8793; FNV-1a 64 header/computed/independent pin = c016086d58cbd33b. Це Contract 6.0 surface/role inventory only: не DomainIdentity, не admission, не law/proof, не mechanism і не backend dispatch.
+- **D1 replay:** run 47728693846 — success на exact CML code/workflow SHA 77f8c70; усі кроки focused job пройшли, включно з Format, D1 width-authority, x86 SID8 rejection, current x86 mechanisms, C backend conformance та cross-repo witness bridge. D1 workflow тепер також реагує на зміни tests/observed_current_sens_export_drift_test.rs.
+- **C2 на master:** run 47728693800 на 77f8c70: matrix job c2-executable (2) — success, c2-executable (1) — in progress на момент запису; повний висновок поки pending.
+- **C2 на PR #701:** run 47728759297 на head da97c14 — обидві matrix jobs ще in progress. Попередній C2 success на старішому PR head не замінює exact-head evidence. GitHub позначає PR mergeable, але перевірки ще не завершені.
+- **PR #703** — дубльований, простіший inventory candidate; не зливати замість #701. **PR #665** має заголовок /2, але це не підтверджує наявність producer/consumer schema /2; не зливати як v2.
+- **SID8:** current-SENS C0/C1 artifacts мають негативні guards проти mk_sid_callable, x86 відхиляє Ir::Sid; загальний legacy CBackend/compiler.rs усе ще містить SID8 dispatch. Це не глобальний Contract 12 cutover.
+- **Поточне рішення:** merge preparation триває; production pin і глобальна compatibility claim не змінюються. Не зливати PR #701, доки exact-head C2 дві matrix jobs + clean-run comparison не завершаться успішно та не буде перевірено актуальний merge-base.
+
 
 Цей документ є маршрутизатором до чинних вимог і доказів. Історичні плани та архіви зберігають походження, але не можуть змінювати актуальну семантичну владу.
 
