@@ -14,7 +14,7 @@ fn lower_one(source: &str) -> cml::ir::Ir {
 #[test]
 fn map_and_reduce_lower_to_exact_sid8_identity() {
     for (source, expected) in [
-        ("(map (lambda (x) (+ x 1)) data)", cml::sid!(00110111)),
+        ("(map (lambda (x) (+ x 1)) data)", sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101000).unwrap()))),
         (
             "(reduce (lambda (acc x) (+ acc x)) 0 data)",
             sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101110).unwrap())),
@@ -90,7 +90,7 @@ fn list_map_and_numeric_buffer_map_stay_distinct_identities() {
         .region
         .as_ref()
         .expect("list map has explicit list evidence, so it keeps its own admitted path");
-    assert_eq!(list_region.identity, cml::sens!(00110111));
+    assert_eq!(list_region.identity, sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101000).unwrap())));
     assert_eq!(list_region.operation, BulkOperation::Map);
 
     let numeric = analyze(&lower_one(

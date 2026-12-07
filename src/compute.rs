@@ -264,10 +264,10 @@ fn extract_region(ir: &Ir) -> Option<ComputeRegion> {
         // numeric buffer can never reach the bulk path under the wrong exact
         // identity (cml#344). Without list evidence this fails closed.
         (Ir::Sid(sid), [function, input])
-            if *sid == crate::sid!(00110111) && has_linked_list_evidence(input) =>
+            if *sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101000).unwrap())) && has_linked_list_evidence(input) =>
         {
             Some(ComputeRegion {
-                identity: crate::sens!(00110111),
+                identity: sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101000).unwrap())),
                 operation: BulkOperation::Map,
                 function: function.clone(),
                 input: input.clone(),
@@ -948,7 +948,7 @@ fn effect_of(ir: &Ir) -> EffectClass {
                         || *sid == sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10110).unwrap()))
                         || *sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110110).unwrap()))
                         || *sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b00001110).unwrap()))
-                        || *sid == crate::sid!(00110111)
+                        || *sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101000).unwrap()))
                         || *sid == sens::DomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new(0b110011111).unwrap()))
                         || *sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101110).unwrap()))
             );

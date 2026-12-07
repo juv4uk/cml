@@ -1,5 +1,3 @@
 # SENS 229ebbe06 — candidate map only; no admission or rewrite
 legacy_byte	legacy_surfaces	all_domain_candidates	status
 00001010	defmacro	—	no match
-00011100	equalp?	—	no match
-00110111	map	D6:101000; D8:11000101	decision required

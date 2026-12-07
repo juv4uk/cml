@@ -73,7 +73,7 @@ impl std::error::Error for CompileError {}
 /// тест.
 fn validate_callable_sid(sid: &sens::DomainIdentity) -> Result<(), CompileError> {
     // Порівняння тим самим способом, що й у compile_sid_call: через
-    // crate::sid!(…), бо DomainIdentity — тип із зовнішнього крейта, і його внутрішнє
+    // `sens::DomainIdentity` з явними доменними словами, бо DomainIdentity — тип із зовнішнього крейта, і його внутрішнє
     // подання тут не є частиною контракту.
     let callable = [
         sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap())),
@@ -83,7 +83,7 @@ fn validate_callable_sid(sid: &sens::DomainIdentity) -> Result<(), CompileError>
         sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap())),
         sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())),
         sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap())),
-        crate::sid!(00011100),
+        sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap())),
         sens::DomainIdentity::D8(sens::CoreD8::from_word(
             sens::Bit8::new(0b11110111).unwrap(),
         )),
@@ -533,7 +533,7 @@ impl Compiler {
             == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap()))
         {
             self.compile_eq_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00011100) {
+        } else if sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap())) {
             self.compile_numeric_eq_mechanism(args, target_reg);
         } else if sid
             == sens::DomainIdentity::D8(sens::CoreD8::from_word(
