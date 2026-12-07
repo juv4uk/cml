@@ -84,6 +84,12 @@ jobs:
         working-directory: cml
         run: python3 scripts/test-cml-cuda-l3-conformance.py
 
+      # Два джерела правди не мають розходитися: compatibility.lisp відставав
+      # від capability-matrix.lisp на три місяці, і ніщо цього не ловило.
+      - name: Contract sources agree
+        working-directory: cml
+        run: python3 scripts/check-contract-sources-agree.py
+
       - name: Resolve sens revision channels
         id: upstream_revisions
         working-directory: cml

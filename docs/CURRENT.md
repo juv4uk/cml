@@ -1,7 +1,7 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
 **Перевірено:** 2026-12-07  
-**Перевірений знімок CML `master` для цього зрізу:** `3c72f558d94599ad785137d5d078e2c18ba8c69b`
+**Перевірений знімок CML `master` для цього зрізу:** `470ab650f61881d169cc83fe0af461f7f5f16665`
 **Статус:** підготовка переходу до SENS Contract 12.0; повне production-злиття ще не доведене.
 
 Цей документ є маршрутизатором до чинних вимог і доказів. Історичні плани та архіви зберігають походження, але не можуть змінювати актуальну семантичну владу.
@@ -45,6 +45,7 @@ SENS `main` рухається незалежно від pinned `observed-curren
 - `src/sens_domain_bridge.rs` перевіряє authority/provenance та передає механізм CML. Цей шар не повинен ставати другою картою значень.
 - `src/sens_current_lowering.rs` — чинний окремий current-SENS шлях; його точні D3 COND та domain-call правила мають лишатися відокремленими від compatibility IR.
 - `integration/current-sens-transport/` містить кандидатний фізичний T5/F3 intake та typed AST/IR. README цього модуля прямо позначає його як кандидат, не як завершену міграцію кореневого compiler/backend. Старі результати модуля на pin `390f313242b538cb954dc00afa32ef0003f7d94b` не є доказом сумісності з нинішнім SENS main.
+- **Фактична межа legacy C backend:** загальний `CBackend`/legacy `compiler.rs` ще має виконуваний шлях `Ir::Sid(Sid8) → mk_sid_callable`; CLI `cml build` залишається legacy/general source route. Це не можна називати глобальним retirement SID8. Водночас окремий current-SENS шлях через `sens_current_lowering` + `sens_c1_artifact` та current C0 tests явно перевіряє, що згенерований current artifact **не містить** `mk_sid_callable`. Отже Contract 12.0 чистий лише на цій окремій admitted pipeline subset; загальний C backend мусить залишатися явно legacy/compatibility і не може бути заявлений як Contract 12 execution backend, доки його dispatch не буде видалений/ізольований та CLI semantics не будуть чітко розділені.
 - Історичні `Sid8/Sens8/Function8` API можуть лишатися лише в явно обмежених compatibility/provenance островах. Їхня наявність у старому AST/IR не дозволяє використовувати їх як активну семантичну владу або будувати нову таблицю SID→Dn.
 
 ## 4. Важливі межі Contract 12.0
@@ -73,7 +74,7 @@ SENS `main` рухається незалежно від pinned `observed-curren
 
 На останньому перевіреному зрізі `master` `91c637c`:
 - [Contract 12 D1 target v11 replay](https://github.com/juv4uk/cml/actions/runs/47725392778) — **success** на SHA `d1f07d2`; [Issue 670 width-authority](https://github.com/juv4uk/cml/actions/runs/47725244399) — **success** на SHA `f7b5b11`. Це positive focused witnesses, але не повний root CI exact-head.
-- [Issue 655 C1→C2 executable](https://github.com/juv4uk/cml/actions/runs/47725678231) на SHA `91c637c` завершився **failure**; GitHub повернув `total_count=0` jobs, тому першопричина цього workflow-level failure ще не встановлена. Попередній run `47725229527` мав 197 passed / 0 failed unit tests, але завершився на старому hard-coded порозі 189; нові спроби після guard update досі не дали підтвердженого green root run.
+- [Issue 655 C1→C2 executable](https://github.com/juv4uk/cml/actions/runs/47726009125) на SHA `470ab65` завершився **failure**; GitHub знову повернув `total_count=0` jobs, тому першопричина workflow-level failure через доступний API не встановлена. Точний root gate не зелений. Попередній run `47725229527` мав 197 passed / 0 failed unit tests, але завершився на старому hard-coded порозі 189; нові спроби після guard update досі не дали підтвердженого green root run.
 - [GPU SENS compiler export consumer](https://github.com/juv4uk/cml/actions/runs/47725161813) стосується старішого SHA `b615838`, тому не є доказом для поточного HEAD.
 - PR #701 лишається відкритим і GitHub зараз позначає його `mergeable=false`. Це окремий `cml-export-1` surface/role projection (Contract 6.0), не SENS `compiler-semantic-input/1` authority input; його vendored digest `634e301e535641f9` уже відстає від observed producer digest `c016086d58cbd33b` на SENS SHA `2986ad6`. **Не зливати PR #701 у нинішньому вигляді.**
 
