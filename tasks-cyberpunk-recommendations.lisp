@@ -20,8 +20,9 @@
      (description . "TAG_STRING on C path (CI applicator). Align with TAG_BOXED when contract ratifies.")))
    ("CP-EXPORT-HARD-PIN" .
     ((priority . 8.5)
-     (done . nil)
-     (description . "Hard-pin mylisp-cml-export.wsm FNV digest once my-lisp checks in producer output.")))
+     (done . t)
+     (evidence . (src/semantic_export.rs tests/semantic_export_slice1_test.rs contracts/mylisp-cml-export.lisp))
+     (description . "Hard-pin the vendored SENS export digest. Done: contracts/mylisp-cml-export.lisp is the producer's sens-cml-export.contract byte-for-byte (digest c016086d58cbd33b), tests/semantic_export_slice1_test.rs pins that digest as a separate constant, and src/semantic_export.rs recomputes FNV-1a 64 over the (forms ...) block so an edited body under a stale header fails closed. The older note named mylisp-cml-export.wsm, a file that never existed in either repository.")))
    ("CP-NO-WSM-EVAL-STRING" .
     ((priority . 9.5)
      (done . nil)
