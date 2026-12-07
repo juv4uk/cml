@@ -68,7 +68,7 @@ fn upstream_bounded_mod_reaches_native_x86_through_semantics_neutral_divreg() {
             "#111 semantic 1007 witness must lower as one generic builtin application, got {ir:?}"
         );
     };
-    assert!(matches!(func.as_ref(), Ir::Sid(sid) if *sid == cml::sid!(00010011)));
+    assert!(matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b00101100).unwrap()))));
     assert_eq!(args.len(), 2);
 
     let machine_items = select_arithmetic_slice(&ir).unwrap_or_else(|error| {

@@ -86,7 +86,7 @@ pub fn select_arithmetic_slice(program: &[Ir]) -> Result<Vec<MachineItem>, Verti
             };
             emit_literal_arithmetic(&mut items, alu_op, args, &prov)?;
         }
-        Ir::App { func, args } if matches!(func.as_ref(), Ir::Sid(sid) if *sid == crate::sid!(00010011)) =>
+        Ir::App { func, args } if matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b00101100).unwrap()))) =>
         {
             if args.len() != 2 {
                 return Err(VerticalSliceError::InvalidArity {
