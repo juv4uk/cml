@@ -138,8 +138,8 @@ fn ci_resolves_active_my_lisp_revisions_from_the_channel_manifest() {
     .expect("focused SENS compiler-export workflow should be readable");
     assert!(
         focused_export_workflow.contains("pin=\"$(git -C external/sens rev-parse HEAD)\"")
-            && focused_export_workflow.contains("(build-source-sha . \"$pin\")")
-            && focused_export_workflow.contains("(supported-pin-sha . \"$pin\")"),
+            && focused_export_workflow.contains("(build-source-sha . \\\"$pin\\\")")
+            && focused_export_workflow.contains("(supported-pin-sha . \\\"$pin\\\")"),
         "focused compiler-export gate must validate the exact build-source/supported gitlink",
     );
     assert!(
