@@ -77,7 +77,7 @@
                   (semantic-scope . ((cml-supported-contract . (2 0))
                                      (sens-build-source-sha . "d0787a40fcea36501747732aa61b6de19fe29c70")
                                      (observed-sens-contract . (12 0))
-                                     (observed-sens-sha . "463209a45d6a6f786063d77b714b0ae6cd34a165")
+                                     (observed-sens-sha . "2986ad677b7f5f14378fce04630041c38be5ea48")
                                      (contract-12-source-lowering . not-claimed)))))
  (x86-freestanding-backend . ((status . bounded-boxed-rational-literal-representation)
                                  (target-abi . ((revision . "a4b6c44f59385dce3b3fdef6e40847fb42798ed1")
