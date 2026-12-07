@@ -74,7 +74,7 @@ jobs:
           token: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}
 
       - name: Produce observed-current SENS compiler-semantic-input v1
-        working-directory: sens-observed-current
+        working-directory: sens-candidate
         run: |
           cargo fetch --locked
           cargo run --quiet --locked -p xtask -- compiler-export > "$RUNNER_TEMP/observed-current-compiler-export.lisp"
