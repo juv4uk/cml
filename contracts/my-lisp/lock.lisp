@@ -6,5 +6,5 @@
     (repository juv4uk/sens)
     (branch main)
     (path language-contract.lisp))
-  (revision "4e21074fc18eeeb768191a50c4a3a41b6f5e7c9f")
+  (revision "a1438816cd3fa4490e592a69dcc2b9084f68d960")
   (sha256 "2a837439a4bcd48fd8e68a356d080757fcc3f2d359f810ed0f2d66d033f12bf6"))
