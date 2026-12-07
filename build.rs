@@ -833,21 +833,26 @@ fn main() {
     generate_exact_domain_candidates(std::path::Path::new(&manifest_dir), &current_out_dir);
     // #84 build-source channel: semantic build inputs come from the
     // external/sens gitlink, never from the observed-current sibling checkout.
-    let mut registry_path = PathBuf::from(&manifest_dir)
+    // Contract 12 publishes a generated flat projection because the canonical
+    // semantic-registry.lisp is now a SENS API call, not a statically parseable
+    // row table. Prefer that projection when present; keep the two historical
+    // formats as fallbacks for older exact gitlink pins.
+    let registry_root = PathBuf::from(&manifest_dir)
         .join("external")
         .join("sens")
         .join("lib")
-        .join("surface")
-        .join("semantic-registry.lisp");
-    if !registry_path.exists() {
-        registry_path = PathBuf::from(&manifest_dir)
-            .join("external")
-            .join("sens")
-            .join("lib")
-            .join("surface")
-            .join("semantic-registry.wsm");
-    }
-    println!("cargo:rerun-if-changed={}", registry_path.display());
+        .join("surface");
+    println!("cargo:rerun-if-changed={}", registry_root.display());
+    let registry_candidates = [
+        registry_root.join("semantic-registry.flat.lisp"),
+        registry_root.join("semantic-registry.lisp"),
+        registry_root.join("semantic-registry.wsm"),
+    ];
+    let registry_path = registry_candidates
+        .iter()
+        .find(|candidate| candidate.exists())
+        .cloned()
+        .unwrap_or_else(|| registry_root.join("semantic-registry.lisp"));
 
     let source = fs::read_to_string(&registry_path).unwrap_or_else(|e| {
         panic!(
