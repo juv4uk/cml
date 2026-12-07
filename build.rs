@@ -239,7 +239,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::App(Sid(00001110))",
         backend_projections: &[
             ("fpga-lisp", "unsupported"),
-            ("c", "unsupported"),
+            ("c", "builtin_mul"),
             ("x86_freestanding", "unsupported"),
         ],
         status: "partial",
@@ -265,7 +265,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::App(Sid(00001111))",
         backend_projections: &[
             ("fpga-lisp", "unsupported"),
-            ("c", "unsupported"),
+            ("c", "builtin_div"),
             ("x86_freestanding", "unsupported"),
         ],
         status: "partial",
@@ -330,7 +330,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::App(Sid(00011101))",
         backend_projections: &[
             ("fpga-lisp", "unsupported"),
-            ("c", "unsupported"),
+            ("c", "v_exact_q_lt/v_equal_p"),
             ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "partial",
@@ -343,7 +343,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::App(Sid(00011110))",
         backend_projections: &[
             ("fpga-lisp", "unsupported"),
-            ("c", "unsupported"),
+            ("c", "v_exact_q_lt/v_equal_p"),
             ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "partial",
