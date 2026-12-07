@@ -486,7 +486,7 @@ PY
           report["vendor_observation"]=vendor_report
           (root/"runtime-file-process-trace-index.json").write_text(json.dumps(report,indent=2)+"\n")
           print(json.dumps({k:v for k,v in report.items() if k not in ("runner_test_summary","scope_note")},indent=2))
-          matches=re.findall(r"test result: ok\\. (\\d+) passed; (\\d+) failed", "\\n".join(summary))
+          matches=re.findall(r"test result: ok\. (\d+) passed; (\d+) failed", "\n".join(summary))
           if not matches:
             raise SystemExit("BLOCK: trace index has no successful test summary")
           passed,failed=map(int,matches[-1])
