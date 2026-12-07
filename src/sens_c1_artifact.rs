@@ -137,10 +137,10 @@ fn c_value_expr(value: &sens::Value) -> Result<String, C1ArtifactError> {
             let escaped = symbol.replace('\\', "\\\\").replace('"', "\\\"");
             Ok(format!("mk_sym(\"{escaped}\")"))
         }
-        sens::Value::Pair(head, tail) => Ok(format!(
+        sens::Value::Pair(pair) => Ok(format!(
             "mk_cons({}, {})",
-            c_value_expr(head)?,
-            c_value_expr(tail)?
+            c_value_expr(&pair.head)?,
+            c_value_expr(&pair.tail)?
         )),
         other => Err(C1ArtifactError::Bootstrap(format!(
             "unsupported verified SENS bootstrap value for C initializer: {other}"
