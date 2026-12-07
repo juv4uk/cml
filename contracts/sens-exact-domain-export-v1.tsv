@@ -1,0 +1,1023 @@
+domain	bits	width	surface_uk	surface_ukr	surface_san	surface_en	lisp	sym	authority_status	authority_file	ratification_issue	ratified_date	provenance
+D1	0	1	ні	ні	na	no	NIL		owner-ratified-active	contracts/language-contract-12.lisp	"Пряме рішення власника у розмові 2026-10-25: затвердити"	2026-10-25	lib/domains/d1.lisp:9
+D1	1	1	так	так	ām	yes	T		owner-ratified-active	contracts/language-contract-12.lisp	"Пряме рішення власника у розмові 2026-10-25: затвердити"	2026-10-25	lib/domains/d1.lisp:10
+D2	00	2	пропуск	пропуск	antarāla	separator			owner-ratified	contracts/bija3-l1-l5-ratification.lisp	#3202	2026-10-04	lib/domains/d2.lisp:9
+D2	01	2	закрити	закрити	samāpana	close			owner-ratified	contracts/bija3-l1-l5-ratification.lisp	#3202	2026-10-04	lib/domains/d2.lisp:10
+D2	10	2	відкрити	відкрити	udghāṭana	open			owner-ratified	contracts/bija3-l1-l5-ratification.lisp	#3202	2026-10-04	lib/domains/d2.lisp:11
+D2	11	2	крапка	крапка	bindu	dot			owner-ratified	contracts/bija3-l1-l5-ratification.lisp	#3202	2026-10-04	lib/domains/d2.lisp:12
+D3	000	3							owner-ratified	contracts/bija3-l1-l5-ratification.lisp	#3202	2026-10-04	lib/domains/d3.lisp:9
+D3	001	3	як-є	як-є	svarūpa	quote	QUOTE	'	owner-ratified	contracts/bija3-l1-l5-ratification.lisp	#3202	2026-10-04	lib/domains/d3.lisp:10
+D3	010	3	атом?	атом?	aṇu	atom?	ATOM	.?	owner-ratified	contracts/bija3-l1-l5-ratification.lisp	#3202	2026-10-04	lib/domains/d3.lisp:11
+D3	011	3	решта	решта	śeṣa	cdr	CDR	:р	owner-ratified	contracts/bija3-l1-l5-ratification.lisp	#3202	2026-10-04	lib/domains/d3.lisp:12
+D3	100	3	перше	перше	ādi	car	CAR	:п	owner-ratified	contracts/bija3-l1-l5-ratification.lisp	#3202	2026-10-04	lib/domains/d3.lisp:13
+D3	101	3	тотожне?	тотожне?	abheda	eq?	EQ	=?	owner-ratified	contracts/bija3-l1-l5-ratification.lisp	#3202	2026-10-04	lib/domains/d3.lisp:14
+D3	110	3	за-умовою	за-умовою	krama	cond	COND	?:	owner-ratified	contracts/bija3-l1-l5-ratification.lisp	#3202	2026-10-04	lib/domains/d3.lisp:15
+D3	111	3	сполучити	сполучити	saṃyuj	cons	CONS	+:	owner-ratified	contracts/bija3-l1-l5-ratification.lisp	#3202	2026-10-04	lib/domains/d3.lisp:16
+D4	0000	4	застосувати	застосувати	prayoga	apply	APPLY	№	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:9
+D4	0001	4	обчислити	обчислити	vicāraṇa	eval	EVAL	!	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:10
+D4	0010	4	функція	функція	phalana	lambda	LAMBDA		owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:11
+D4	0011	4	визначити	визначити	nirvacana	define	DEFINE	:=	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:12
+D4	0100	4	хибне?	хибне?	niṣedha	not?	NOT	:?	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:13
+D4	0101	4	порожнє?	порожній?	śūnya-parīkṣā	null?	NULL	0?	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:14
+D4	0110	4	решта-першого	решта-першого	śeṣa-ādi	cdar	CDAR	:рп	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:15
+D4	0111	4	решта-решти	решта-решти	śeṣa-śeṣa	cddr	CDDR	:рр	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:16
+D4	1000	4	перше-першого	перше-першого	ādi-ādi	caar	CAAR	:пп	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:17
+D4	1001	4	друге	друге	ādi-śeṣa	cadr	CADR	:пр	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:18
+D4	1010	4	знайти	знайти	anveṣaṇa	lookup	LOOKUP	:;	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:19
+D4	1011	4	зв'язати	зв'язати	bandha	bind	BIND	::	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:20
+D4	1100	4	обчислити-умови	обчислити-умови	krama-vicāraṇa	evcon	EVCON	??	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:21
+D4	1101	4	обчислити-список	обчислити-список	śreṇī-vicāraṇa	evlis	EVLIS	!!	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:22
+D4	1110	4	список	список	śreṇī	list	LIST	,	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:23
+D4	1111	4	приєднати	приєднати	saṅkalana	append	APPEND	++	owner-ratified	contracts/d4-bootstrap-ratification.lisp	#3272	2026-10-04	lib/domains/d4.lisp:24
+D5	00000	5	обчислити-як-є	обчислити-як-є	svarūpa-vicāraṇa	evalquote	EVALQUOTE		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:9
+D5	00001	5	функція-значення	функція-значення	phalana-rūpa	function	FUNCTION		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:10
+D5	00010	5	необчислений-вираз	необчислений-вираз	avicārita-rūpa	fexpr	FEXPR		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:11
+D5	00011	5	макрос	макрос	vistāra-rūpa	macro	MACRO		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:12
+D5	00100	5	мітка	мітка	cihna	label	LABEL		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:13
+D5	00101	5	програма	програма	kāryakrama	prog	PROG		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:14
+D5	00110	5	встановити	встановити	sthāpana	set	SET		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:15
+D5	00111	5	встановити-ім'я	встановити-ім'я	nāma-sthāpana	setq	SETQ		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:16
+D5	01000	5	нуль?	нуль?	saṅkhyā-śūnya	zerop?	ZEROP		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:17
+D5	01001	5	число?	число?	saṅkhyā	numberp?	NUMBERP		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:18
+D5	01010	5	додати	додати	yoga	plus	PLUS	+	owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:19
+D5	01011	5	відняти	відняти	viyoga	difference	DIFFERENCE	-	owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:20
+D5	01100	5	решта-п-п	решта-двох-перших	śeṣa-ādi-ādi	cdaar	CDAAR		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:21
+D5	01101	5	решта-п-р	решта-після-першого	śeṣa-ādi-śeṣa	cdadr	CDADR		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:22
+D5	01110	5	решта-р-п	решта-решти-першого	śeṣa-śeṣa-ādi	cddar	CDDAR		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:23
+D5	01111	5	решта-р-р	решта-трьох	śeṣa-śeṣa-śeṣa	cdddr	CDDDR		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:24
+D5	10000	5	перше-п-п	перше-двох-перших	ādi-ādi-ādi	caaar	CAAAR		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:25
+D5	10001	5	перше-п-р	перше-після-першого	ādi-ādi-śeṣa	caadr	CAADR		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:26
+D5	10010	5	перше-р-п	перше-решти-першого	ādi-śeṣa-ādi	cadar	CADAR		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:27
+D5	10011	5	третє	третє	ādi-śeṣa-śeṣa	caddr	CADDR		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:28
+D5	10100	5	зворот	зворот	viloma	reverse	REVERSE		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:29
+D5	10101	5	зворот-до	зворот-до	viloma-saṅkalana	reverse-onto	REVERSE-ONTO		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:30
+D5	10110	5	помножити	помножити	guṇana	times	TIMES	*	owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:31
+D5	10111	5	частка	частка	bhāga	quotient	QUOTIENT		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:32
+D5	11000	5	перейти	перейти	gamana	go	GO		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:33
+D5	11001	5	повернути	повернути	nivartana	return	RETURN		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:34
+D5	11010	5	менше?	менше?	hīna	lessp?	LESSP	менше?	owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:35
+D5	11011	5	більше?	більше?	adhika	greaterp?	GREATERP	більше?	owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:36
+D5	11100	5	знайти-за-ключем	знайти-за-ключем	saṃbandha	assoc	ASSOC		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:37
+D5	11101	5	значення-у-списку?	значення-у-списку?	sambaddha	member?	MEMBER		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:38
+D5	11110	5	спарувати	спарувати	yugma-bandha	pairlis	PAIRLIS		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:39
+D5	11111	5	замінити	замінити	ādeśa	subst	SUBST		owner-ratified	contracts/d5-ratification.lisp	#3305	2026-10-04	lib/domains/d5.lisp:40
+D6	000000	6	довжина	довжина	pramāṇa	length	LENGTH	№д	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:9
+D6	000001	6	довжина-до	довжина-до	pramāṇa-saṅkalana	length-onto	LENGTH-ONTO	№д+	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:10
+D6	000010	6	найменше-у-списку	найменше-у-списку	śreṇī-alpatara	min-list	MIN-LIST	-м	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:11
+D6	000011	6	найбільше-у-списку	найбільше-у-списку	śreṇī-brhattara	max-list	MAX-LIST	+м	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:12
+D6	000100	6	елемент-списку	елемент-списку-за-індексом	kramāṅka	nth	NTH	№	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:13
+D6	000101	6	відобразити-залишки	відобразити-залишки	śeṣa-āvartana	maplist	MAPLIST	№р	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:14
+D6	000110	6	розгорнути-макрос-1	розгорнути-макрос-1	vistāra-rūpa-prasāra-eka	macroexpand-1	MACROEXPAND-1	?1	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:15
+D6	000111	6	розгорнути-макрос	розгорнути-макрос	vistāra-rūpa-prasāra	macroexpand	MACROEXPAND	?	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:16
+D6	001000	6	нехай	нехай	sthānika-bandha	let	LET	=	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:17
+D6	001001	6	нехай*	нехай-послідовно	krama-sthānika-bandha	let*	LET*	==	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:18
+D6	001010	6	підставити-пари	підставити-пари	yugma-ādeśa	sublis	SUBLIS	/п	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:19
+D6	001011	6	скласти-функції	скласти-функції	phalana-saṃyojana	compose	COMPOSE	оо	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:20
+D6	001100	6	знайти-за-значенням	знайти-за-значенням	mūlya-saṃbandha-anveṣaṇa	rassoc	RASSOC	№з	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:21
+D6	001101	6	додати-асоціацію	додати-асоціацію	saṃbandha-niveśana	acons	ACONS	+:	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:22
+D6	001110	6	додати-1	додати-1	eka-yoga	add1	ADD1	+1	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:23
+D6	001111	6	відняти-1	відняти-1	eka-viyoga	sub1	SUB1	-1	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:24
+D6	010000	6	парне?	парне?	sama-saṅkhyā	evenp?	EVENP	2?	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:25
+D6	010001	6	непарне?	непарне?	viṣama-saṅkhyā	oddp?	ODDP	1?	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:26
+D6	010010	6	змінити-знак	змінити-знак	cihna-viparyaya	neg	NEG	-н	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:27
+D6	010011	6	модуль	модуль	rūpa	abs	ABS	?а	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:28
+D6	010100	6	остача	остача	avasiṣṭa	remainder	REMAINDER	%	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:29
+D6	010101	6	нсд	найбільший-спільний-дільник	mahattama-samāpavartaka	gcd	GCD	%н	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:30
+D6	010110	6	обернене	обернене	vyutkrama	recip	RECIP	/1	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:31
+D6	010111	6	піднести-до-степеня	піднести-до-степеня	ghāta	expt	EXPT	**	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:32
+D6	011000	6	рппп	решта-перше-перше-перше	śeṣa-ādi-ādi-ādi	cdaaar	CDAAAR	:рппп	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:33
+D6	011001	6	рппр	решта-перше-перше-решта	śeṣa-ādi-ādi-śeṣa	cdaadr	CDAADR	:рппр	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:34
+D6	011010	6	рпрп	решта-перше-решта-перше	śeṣa-ādi-śeṣa-ādi	cdadar	CDADAR	:рпрп	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:35
+D6	011011	6	рпрр	решта-перше-решта-решта	śeṣa-ādi-śeṣa-śeṣa	cdaddr	CDADDR	:рпрр	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:36
+D6	011100	6	ррпп	решта-решта-перше-перше	śeṣa-śeṣa-ādi-ādi	cddaar	CDDAAR	:ррпп	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:37
+D6	011101	6	ррпр	решта-решта-перше-решта	śeṣa-śeṣa-ādi-śeṣa	cddadr	CDDADR	:ррпр	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:38
+D6	011110	6	рррп	решта-решта-решта-перше	śeṣa-śeṣa-śeṣa-ādi	cdddar	CDDDAR	:рррп	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:39
+D6	011111	6	рррр	решта-чотирьох	śeṣa-śeṣa-śeṣa-śeṣa	cddddr	CDDDDR	:рррр	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:40
+D6	100000	6	пппп	перше-перше-перше-перше	ādi-ādi-ādi-ādi	caaaar	CAAAAR	:пппп	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:41
+D6	100001	6	пппр	перше-перше-перше-решта	ādi-ādi-ādi-śeṣa	caaadr	CAAADR	:пппр	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:42
+D6	100010	6	ппрп	перше-перше-решта-перше	ādi-ādi-śeṣa-ādi	caadar	CAADAR	:ппрп	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:43
+D6	100011	6	ппрр	перше-перше-решта-решта	ādi-ādi-śeṣa-śeṣa	caaddr	CAADDR	:ппрр	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:44
+D6	100100	6	прпп	перше-решта-перше-перше	ādi-śeṣa-ādi-ādi	cadaar	CADAAR	:прпп	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:45
+D6	100101	6	прпр	перше-решта-перше-решта	ādi-śeṣa-ādi-śeṣa	cadadr	CADADR	:прпр	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:46
+D6	100110	6	пррп	перше-решта-решта-перше	ādi-śeṣa-śeṣa-ādi	caddar	CADDAR	:пррп	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:47
+D6	100111	6	пррр	четверте	ādi-śeṣa-śeṣa-śeṣa	cadddr	CADDDR	:пррр	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:48
+D6	101000	6	відобразити	відобразити	āvartana	map	MAP	№м	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:49
+D6	101001	6	відсіяти	відсіяти	kalpana	filter	FILTER	№ф	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:50
+D6	101010	6	відобразити-до	відобразити-до	āvartana-saṅkalana	map-onto	MAP-ONTO	№м+	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:51
+D6	101011	6	відсіяти-до	відсіяти-до	kalpana-saṅkalana	filter-onto	FILTER-ONTO	№ф+	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:52
+D6	101100	6	частково-застосувати	частково-застосувати	pūrva-bandha	curry	CURRY	кк	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:53
+D6	101101	6	поміняти-аргументи	поміняти-аргументи	krama-viparyaya	flip	FLIP	фл	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:54
+D6	101110	6	згорнути	згорнути	saṅgraha	reduce	REDUCE	№зг	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:55
+D6	101111	6	накопичувати	накопичувати	krama-saṅgraha	scan	SCAN	№н	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:56
+D6	110000	6	взяти	взяти	grahaṇa	take	TAKE	вз	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:57
+D6	110001	6	відкинути	відкинути	tyāga	drop	DROP	вд	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:58
+D6	110010	6	робити	робити	kriyā-punarāvṛtti	do	DO	дл	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:59
+D6	110011	6	поки	поки	yāvat-punarāvṛtti	while	WHILE	пк	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:60
+D6	110100	6	не-більше?	не-більше?	na-adhika	leq?	LEQ	не-більше?	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:61
+D6	110101	6	найменше	найменше	alpatara	min	MIN	-	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:62
+D6	110110	6	не-менше?	не-менше?	na-hīna	geq?	GEQ	не-менше?	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:63
+D6	110111	6	найбільше	найбільше	brhattara	max	MAX	+	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:64
+D6	111000	6	спарувати-послідовності	спарувати-послідовності	yugma-saṃyojana	zip	ZIP	зп	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:65
+D6	111001	6	розпарувати-пари	розпарувати-пари	yugma-vibhajana	unzip	UNZIP	рз	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:66
+D6	111010	6	перетин	перетин	mithaścheda	intersection	INTERSECTION	пт	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:67
+D6	111011	6	об'єднання	об'єднання	samūha-saṃyoga	union	UNION	++	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:68
+D6	111100	6	будь-яке?	будь-яке?	kaścit	any?	ANY	??	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:69
+D6	111101	6	усі?	усі?	sarva	all?	ALL	!!	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:70
+D6	111110	6	ціле?	ціле?	pūrṇāṅka	integerp?	INTEGERP	ц?	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:71
+D6	111111	6	раціональне?	раціональне?	parimeya-saṅkhyā	rationalp?	RATIONALP	д?	owner-ratified	contracts/d6-ratification.lisp	#3393	2026-10-05	lib/domains/d6.lisp:72
+D7	0000000	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:23
+D7	0000001	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:24
+D7	0000010	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:25
+D7	0000011	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:26
+D7	0000100	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:27
+D7	0000101	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:28
+D7	0000110	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:29
+D7	0000111	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:30
+D7	0001000	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:31
+D7	0001001	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:32
+D7	0001010	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:33
+D7	0001011	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:34
+D7	0001100	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:35
+D7	0001101	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:36
+D7	0001110	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:37
+D7	0001111	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:38
+D7	0010000	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:39
+D7	0010001	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:40
+D7	0010010	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:41
+D7	0010011	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:42
+D7	0010100	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:43
+D7	0010101	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:44
+D7	0010110	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:45
+D7	0010111	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:46
+D7	0011000	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:47
+D7	0011001	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:48
+D7	0011010	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:49
+D7	0011011	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:50
+D7	0011100	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:51
+D7	0011101	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:52
+D7	0011110	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:53
+D7	0011111	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:54
+D7	0100000	7	 	 	 	 		 	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:55
+D7	0100001	7	!	!	!	!		!	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:56
+D7	0100010	7	\	\	ṭh	\		\	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:57
+D7	0100011	7	№	№	#	#		№	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:58
+D7	0100100	7	;	;	$	$		;	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:59
+D7	0100101	7	%	%	%	%		%	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:60
+D7	0100110	7	?	?	&	&		?	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:61
+D7	0100111	7	'	'	ṭ	'		'	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:62
+D7	0101000	7	(") (укр "(") (san "(") (en "(") (LISP ()) (sym "(")						owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:63
+D7	0101001	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:64
+D7	0101010	7	*	*	*	*		*	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:65
+D7	0101011	7	+	+	ṛ	+		+	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:66
+D7	0101100	7	б	б	,	,		б	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:67
+D7	0101101	7	-	-	◌ḥ	-		-	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:68
+D7	0101110	7	ю	ю	.	.		ю	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:69
+D7	0101111	7	.	.	y	/		.	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:70
+D7	0110000	7	0	0	0	0		0	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:71
+D7	0110001	7	1	1	1	1		1	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:72
+D7	0110010	7	2	2	2	2		2	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:73
+D7	0110011	7	3	3	3	3		3	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:74
+D7	0110100	7	4	4	4	4		4	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:75
+D7	0110101	7	5	5	5	5		5	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:76
+D7	0110110	7	6	6	6	6		6	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:77
+D7	0110111	7	7	7	7	7		7	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:78
+D7	0111000	7	8	8	8	8		8	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:79
+D7	0111001	7	9	9	9	9		9	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:80
+D7	0111010	7	Ж	Ж	ch	:		Ж	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:81
+D7	0111011	7	ж	ж	c	;		ж	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:82
+D7	0111100	7	Б	Б	ṣ	<		Б	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:83
+D7	0111101	7	=	=	◌ṛ	=		=	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:84
+D7	0111110	7	Ю	Ю	·	>		Ю	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:85
+D7	0111111	7	,	,	ẏ	?		,	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:86
+D7	1000000	7	₴	₴	@	@		₴	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:87
+D7	1000001	7	Ф	Ф	o	A		Ф	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:88
+D7	1000010	7	И	И	ḻ	B		И	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:89
+D7	1000011	7	С	С	ṇ	C		С	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:90
+D7	1000100	7	В	В	a	D		В	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:91
+D7	1000101	7	У	У	ā	E		У	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:92
+D7	1000110	7	А	А	i	F		А	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:93
+D7	1000111	7	П	П	u	G		П	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:94
+D7	1001000	7	Р	Р	ph	H		Р	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:95
+D7	1001001	7	Ш	Ш	gh	I		Ш	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:96
+D7	1001010	7	О	О	ṟ	J		О	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:97
+D7	1001011	7	Л	Л	kh	K		Л	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:98
+D7	1001100	7	Д	Д	th	L		Д	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:99
+D7	1001101	7	Ь	Ь	ś	M		Ь	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:100
+D7	1001110	7	Т	Т	ḷ	N		Т	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:101
+D7	1001111	7	Щ	Щ	dh	O		Щ	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:102
+D7	1010000	7	З	З	jh	P		З	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:103
+D7	1010001	7	Й	Й	au	Q		Й	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:104
+D7	1010010	7	К	К	ī	R		К	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:105
+D7	1010011	7	І	І	e	S		І	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:106
+D7	1010100	7	Е	Е	ū	T		Е	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:107
+D7	1010101	7	Г	Г	ṅ	U		Г	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:108
+D7	1010110	7	М	М	ṉ	V		М	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:109
+D7	1010111	7	Ц	Ц	ai	W		Ц	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:110
+D7	1011000	7	Ч	Ч	◌m̐	X		Ч	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:111
+D7	1011001	7	Н	Н	bh	Y		Н	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:112
+D7	1011010	7	Я	Я	ŏ	Z		Я	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:113
+D7	1011011	7	х	х	ḍ	[		х	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:114
+D7	1011100	7	ґ	ґ	\\	\\		ґ	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:115
+D7	1011101	7	ї	ї	◌̣	]		ї	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:116
+D7	1011110	7	:	:	^	^		:	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:117
+D7	1011111	7	_	_	ṝ	_		_	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:118
+D7	1100000	7	є	є	`	`		є	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:119
+D7	1100001	7	ф	ф	◌o	a		ф	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:120
+D7	1100010	7	и	и	v	b		и	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:121
+D7	1100011	7	с	с	m	c		с	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:122
+D7	1100100	7	в	в	◌∅	d		в	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:123
+D7	1100101	7	у	у	◌ā	e		у	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:124
+D7	1100110	7	а	а	◌i	f		а	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:125
+D7	1100111	7	п	п	◌u	g		п	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:126
+D7	1101000	7	р	р	p	h		р	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:127
+D7	1101001	7	ш	ш	g	i		ш	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:128
+D7	1101010	7	о	о	r	j		о	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:129
+D7	1101011	7	л	л	k	k		л	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:130
+D7	1101100	7	д	д	t	l		д	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:131
+D7	1101101	7	ь	ь	s	m		ь	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:132
+D7	1101110	7	т	т	l	n		т	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:133
+D7	1101111	7	щ	щ	d	o		щ	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:134
+D7	1110000	7	з	з	j	p		з	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:135
+D7	1110001	7	й	й	◌au	q		й	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:136
+D7	1110010	7	к	к	◌ī	r		к	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:137
+D7	1110011	7	і	і	◌e	s		і	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:138
+D7	1110100	7	е	е	◌ū	t		е	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:139
+D7	1110101	7	г	г	h	u		г	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:140
+D7	1110110	7	м	м	n	v		м	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:141
+D7	1110111	7	ц	ц	◌ai	w		ц	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:142
+D7	1111000	7	ч	ч	◌ṃ	x		ч	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:143
+D7	1111001	7	н	н	b	y		н	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:144
+D7	1111010	7	я	я	◌ŏ	z		я	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:145
+D7	1111011	7	Х	Х	ḍh	{		Х	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:146
+D7	1111100	7	Ґ	Ґ	|	|		Ґ	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:147
+D7	1111101	7	Ї	Ї	ñ	}		Ї	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:148
+D7	1111110	7	Є	Є	~	~		Є	owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:149
+D7	1111111	7							owner-ratified	contracts/d7-ratification.lisp		2026-10-13	lib/domains/d7.lisp:150
+D8	00000000	8	символ-за-кодом	символ-за-кодом	koda-varṇa	code-char	CODE-CHAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:12
+D8	00000001	8	для-кожного-елемента	для-кожного-елемента	pratyeka-anukrama	doseq	DOSEQ		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:13
+D8	00000010	8	завершити-рядок	завершити-рядок	paṅkti-samāpana	terpri	TERPRI		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:14
+D8	00000011	8	перевідобразити	перевідобразити	punar-āvartana	remap	REMAP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:15
+D8	00000100	8	повернути-перше	послідовність-повернути-перше	krama-prathama-phala	prog1	PROG1		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:16
+D8	00000101	8	елемент-за-індексом	елемент-за-індексом	kramāṅka-aṅga	elt	ELT		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:17
+D8	00000110	8	позиція-першого-збігу	позиція-першого-збігу	prathama-sthāna	position	POSITION		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:18
+D8	00000111	8	видалити!	видалити-на-місці!	vināśana	delete!	DELETE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:19
+D8	00001000	8	тотожне-значення?	тотожне-значення?	mūlya-abheda	eql?	EQL		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:20
+D8	00001001	8	підмножина?	підмножина?	upasamūha	subsetp?	SUBSETP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:21
+D8	00001010	8	повторити	повторити	punarāvṛtti	repeat	REPEAT		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:22
+D8	00001011	8	залишки+порожнє	відобразити-залишки-з-порожнім	śeṣa-āvartana-śūnya	maplist*	MAPLIST*		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:23
+D8	00001100	8	зменшити-на-1	зменшити-на-1	eka-hrāsa	1-	1-		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:24
+D8	00001101	8	копіювати-масив	копіювати-масив	āvalī-pratilipi	copy-array	COPY-ARRAY		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:25
+D8	00001110	8	корінь	корінь	mūla	sqrt	SQRT		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:26
+D8	00001111	8	обертати!	обертати-на-місці!	parivartana	rotate!	ROTATE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:27
+D8	00010000	8	різниця-списків	різниця-списків	śreṇī-bheda	ldiff	LDIFF		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:28
+D8	00010001	8	елемент-справа	елемент-справа	dakṣiṇa-kramāṅka	nth-right	NTH-right		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:29
+D8	00010010	8	іменована-функція	іменована-функція	nāma-phalana	named-lambda	NAMED-LAMBDA		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:30
+D8	00010011	8	залишки-справа	відобразити-залишки-справа	dakṣiṇa-śeṣa-āvartana	maplist-right	MAPLIST-right		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:31
+D8	00010100	8	канонізувати	канонізувати	mānakīkaraṇa	canonicalize	CANONICALIZE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:32
+D8	00010101	8	локально	локально	sthānīya	locally	LOCALLY		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:33
+D8	00010110	8	розвернути-й-приєднати	розвернути-й-приєднати	viparyaya-saṅkalana	revappend	REVAPPEND		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:34
+D8	00010111	8	додатне?	додатне?	dhana	plusp?	PLUSP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:35
+D8	00011000	8	арктангенс	арктангенс	sparśajyā-pratiloma	atan	ATAN		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:36
+D8	00011001	8	отримати-значення	отримати-значення	mūlya-grahaṇa	get	GET		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:37
+D8	00011010	8	застосувати-префікс	частково-застосувати-префікс	pūrva-yukti-prayoga	partial	PARTIAL		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:38
+D8	00011011	8	знаменник	знаменник	hara	denominator	DENOMINATOR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:39
+D8	00011100	8	зв'язати-структуру	зв'язати-структуру	racanā-bandha	destructure-bind	DESTRUCTURE-BIND		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:40
+D8	00011101	8	неправильний-список	неправильний-список	viṣama-śreṇī	list*	LIST*		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:41
+D8	00011110	8	зсунути-вправо	зсунути-вправо	dakṣiṇa-saraṇa	rsh	RSH		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:42
+D8	00011111	8	округлити-вгору	округлити-вгору	ūrdhva-parimāṇa	ceiling	CEILING		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:43
+D8	00100000	8	створити-умову	створити-умову	avasthā-nirmāṇa	make-condition	MAKE-CONDITION		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:44
+D8	00100001	8	підпослідовність	підпослідовність	upa-anukrama	subseq	SUBSEQ		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:45
+D8	00100010	8	знак-числа	знак-числа	cihna-mūlya	signum	SIGNUM		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:46
+D8	00100011	8	текст-більший?	текст-більший?	śabda-adhika	string>?	STRING>		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:47
+D8	00100100	8	значення-списком	значення-списком	mūlya-śreṇī	values-list	VALUES-LIST		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:48
+D8	00100101	8	зв'язати-кілька-значень	зв'язати-кілька-значень	bahu-mūlya-bandha	multiple-value-bind	MULTIPLE-VALUE-BIND		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:49
+D8	00100110	8	нск	найменше-спільне-кратне	laghutama-samāpavartya	lcm	LCM		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:50
+D8	00100111	8	символ-більший?	символ-більший?	varṇa-adhika	char>?	CHAR>		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:51
+D8	00101000	8	символ-рівний?	символ-рівний?	varṇa-samāna	char=?	CHAR=		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:52
+D8	00101001	8	створити-замикання	створити-замикання	āvaraṇa-nirmāṇa	make-closure	MAKE-CLOSURE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:53
+D8	00101010	8	знайти-асоціацію-якщо	знайти-асоціацію-якщо	saṃbandha-anveṣaṇa-yadi	assoc-if	ASSOC-IF		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:54
+D8	00101011	8	визначити-константу	визначити-константу	dhruva-nirvacana	defconstant	DEFCONSTANT		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:55
+D8	00101100	8	модульна-остача	модульна-остача	bhājya-śeṣa	mod	MOD		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:56
+D8	00101101	8	додати-якщо-нема	додати-якщо-нема	anupasthita-niveśana	pushnew	PUSHNEW		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:57
+D8	00101110	8	зв'язане?	зв'язане?	bandhita	boundp?	BOUNDP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:58
+D8	00101111	8	вектор-сполучити	вектор-сполучити	samūha-saṃyuj	vcons	VCONS		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:59
+D8	00110000	8	застосувати-до-залишків	застосувати-до-залишків	śeṣa-prayoga	mapl	MAPL		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:60
+D8	00110001	8	повторити-разів	повторити-разів	gaṇita-punarāvṛtti	dotimes	DOTIMES		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:61
+D8	00110010	8	динамічні-зв'язки	динамічно-зв'язати-змінні	cala-bandha	progv	PROGV		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:62
+D8	00110011	8	додати-асоціацію-навпаки	додати-асоціацію-навпаки	viparīta-saṃbandha-niveśana	acons-swapped	ACONS-SWAPPED		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:63
+D8	00110100	8	значення	значення	mūlyāni	values	VALUES		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:64
+D8	00110101	8	раціональне-число	раціональне-число	parimeya	rational	RATIONAL		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:65
+D8	00110110	8	приєднати-якщо-нема	приєднати-якщо-нема	anupasthita-saṃyoga	adjoin	ADJOIN		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:66
+D8	00110111	8	текст-рівний?	текст-рівний?	śabda-samāna	string=?	STRING=		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:67
+D8	00111000	8	встановити-властивість	встановити-властивість	guṇa-niveśana	putprop	PUTPROP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:68
+D8	00111001	8	асоціація-тотожна	знайти-асоціацію-за-тотожністю	abheda-saṃbandha-anveṣaṇa	assq	ASSQ		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:69
+D8	00111010	8	різниця-множин	різниця-множин	samūha-bheda	set-difference	SET-DIFFERENCE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:70
+D8	00111011	8	арккосинус	арккосинус	koṭijyā-pratiloma	acos	ACOS		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:71
+D8	00111100	8	скомпілювати	скомпілювати	yantra-anuvāda	compile	COMPILE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:72
+D8	00111101	8	локальне-динамічне	локальне-динамічне	sthānīya-cala	local	LOCAL		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:73
+D8	00111110	8	довжина-списку	довжина-списку	śreṇī-pramāṇa	length-list	LENGTH-LIST		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:74
+D8	00111111	8	замикання?	замикання?	āvaraṇa	closurep?	CLOSUREP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:75
+D8	01000000	8	остача-зі-знаком	остача-зі-знаком	śeṣa-cihna	rem	REM		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:76
+D8	01000001	8	раціоналізувати	раціоналізувати	parimeya-karaṇa	rationalize	RATIONALIZE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:77
+D8	01000010	8	копіювати-послідовність	копіювати-послідовність	anukrama-pratilipi	copy-seq	COPY-SEQ		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:78
+D8	01000011	8	зменшити!	зменшити-на-місці!	hrāsa	decf!	DECF		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:79
+D8	01000100	8	число-з-плавною-комою	число-з-плавною-комою	calabindu-saṅkhyā	float	FLOAT		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:80
+D8	01000101	8	арифметичний-зсув	арифметичний-зсув	gaṇita-saraṇa	ash	ASH		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:81
+D8	01000110	8	додати-на-початок	додати-на-початок	ādi-niveśana	push	PUSH		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:82
+D8	01000111	8	відобразити-доки-істина	відобразити-доки-істина	kaścit-āvartana	map-any	MAP-ANY		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:83
+D8	01001000	8	розгорнути-всі-макроси	розгорнути-всі-макроси	sarva-vistāra-rūpa-prasāra	macroexpand-all	MACROEXPAND-ALL		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:84
+D8	01001001	8	мінус-обернене	змінити-знак-після-обернення	cihna-viparyaya-vyutkrama	neg∘recip	NEG∘RECIP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:85
+D8	01001010	8	голови-залишків	відобразити-голови-залишків	śeṣa-ādi-āvartana	mapqn	MAPQN		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:86
+D8	01001011	8	модуль-після-обернення	модуль-після-обернення	nirapekṣa-vyutkrama	abs∘recip	ABS∘RECIP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:87
+D8	01001100	8	округлити-до-нуля	округлити-до-нуля	śūnya-diś-parimāṇa	truncate	TRUNCATE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:88
+D8	01001101	8	знайти-елемент-якщо	знайти-елемент-якщо	sadasya-anveṣaṇa-yadi	member-if	MEMBER-IF		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:89
+D8	01001110	8	біт-встановлений?	біт-встановлений?	bit-sthita	logbitp?	LOGBITP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:90
+D8	01001111	8	список-довжина	довжина-правильного-списку	samyak-śreṇī-pramāṇa	list-length	LIST-LENGTH		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:91
+D8	01010000	8	зв'язати-перезапуски	зв'язати-перезапуски	punarārambha-bandha	restart-bind	RESTART-BIND		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:92
+D8	01010001	8	уявна-частина	уявна-частина	kalpita-aṃśa	imagpart	IMAGPART		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:93
+D8	01010010	8	вилучити!	вилучити-на-місці!	apanayana	remove!	REMOVE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:94
+D8	01010011	8	вийти-до-перехоплення	вийти-до-перехоплення	graha-sthāna-gamana	throw	THROW		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:95
+D8	01010100	8	натуральний-логарифм	натуральний-логарифм	laghugaṇaka	log	LOG		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:96
+D8	01010101	8	збільшити!	збільшити-на-місці!	vṛddhi	incf!	INCF		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:97
+D8	01010110	8	спільний-хвіст?	спільний-хвіст?	sama-śeṣa	tailp?	TAILP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:98
+D8	01010111	8	жодне-не-задовольняє?	жодне-не-задовольняє?	na-kaścit-parīkṣā	notany?	NOTANY		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:99
+D8	01011000	8	експонента	експонента	ghātīya	exp	EXP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:100
+D8	01011001	8	збільшити-на-1	збільшити-на-1	eka-vṛddhi	1+	1+		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:101
+D8	01011010	8	без-останнього	без-останнього	antya-tyāga	butlast	BUTLAST		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:102
+D8	01011011	8	символ	символ	varṇa	char	CHAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:103
+D8	01011100	8	побітове-або	побітове-або	bit-vikalpa	logior	LOGIOR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:104
+D8	01011101	8	цикл	цикл	punarāvṛtti-krama	loop	LOOP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:105
+D8	01011110	8	локальні-функції	локальні-функції	sthānīya-phalana	flet	FLET		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:106
+D8	01011111	8	останній-хвіст	останній-хвіст	antya-śeṣa	last	LAST		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:107
+D8	01100000	8	р-п-п-п-п-п	решта-від-перше-від-перше-від-перше-від-перше-від-перше	śeṣa-ādi-ādi-ādi-ādi-ādi	cdaaaaar	CDAAAAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:108
+D8	01100001	8	р-п-п-п-п-р	решта-від-перше-від-перше-від-перше-від-перше-від-решта	śeṣa-ādi-ādi-ādi-ādi-śeṣa	cdaaaadr	CDAAAADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:109
+D8	01100010	8	р-п-п-п-р-п	решта-від-перше-від-перше-від-перше-від-решта-від-перше	śeṣa-ādi-ādi-ādi-śeṣa-ādi	cdaaadar	CDAAADAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:110
+D8	01100011	8	р-п-п-п-р-р	решта-від-перше-від-перше-від-перше-від-решта-від-решта	śeṣa-ādi-ādi-ādi-śeṣa-śeṣa	cdaaaddr	CDAAADDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:111
+D8	01100100	8	р-п-п-р-п-п	решта-від-перше-від-перше-від-решта-від-перше-від-перше	śeṣa-ādi-ādi-śeṣa-ādi-ādi	cdaadaar	CDAADAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:112
+D8	01100101	8	р-п-п-р-п-р	решта-від-перше-від-перше-від-решта-від-перше-від-решта	śeṣa-ādi-ādi-śeṣa-ādi-śeṣa	cdaadadr	CDAADADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:113
+D8	01100110	8	р-п-п-р-р-п	решта-від-перше-від-перше-від-решта-від-решта-від-перше	śeṣa-ādi-ādi-śeṣa-śeṣa-ādi	cdaaddar	CDAADDAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:114
+D8	01100111	8	р-п-п-р-р-р	решта-від-перше-від-перше-від-решта-від-решта-від-решта	śeṣa-ādi-ādi-śeṣa-śeṣa-śeṣa	cdaadddr	CDAADDDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:115
+D8	01101000	8	р-п-р-п-п-п	решта-від-перше-від-решта-від-перше-від-перше-від-перше	śeṣa-ādi-śeṣa-ādi-ādi-ādi	cdadaaar	CDADAAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:116
+D8	01101001	8	р-п-р-п-п-р	решта-від-перше-від-решта-від-перше-від-перше-від-решта	śeṣa-ādi-śeṣa-ādi-ādi-śeṣa	cdadaadr	CDADAADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:117
+D8	01101010	8	р-п-р-п-р-п	решта-від-перше-від-решта-від-перше-від-решта-від-перше	śeṣa-ādi-śeṣa-ādi-śeṣa-ādi	cdadadar	CDADADAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:118
+D8	01101011	8	р-п-р-п-р-р	решта-від-перше-від-решта-від-перше-від-решта-від-решта	śeṣa-ādi-śeṣa-ādi-śeṣa-śeṣa	cdadaddr	CDADADDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:119
+D8	01101100	8	р-п-р-р-п-п	решта-від-перше-від-решта-від-решта-від-перше-від-перше	śeṣa-ādi-śeṣa-śeṣa-ādi-ādi	cdaddaar	CDADDAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:120
+D8	01101101	8	р-п-р-р-п-р	решта-від-перше-від-решта-від-решта-від-перше-від-решта	śeṣa-ādi-śeṣa-śeṣa-ādi-śeṣa	cdaddadr	CDADDADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:121
+D8	01101110	8	р-п-р-р-р-п	решта-від-перше-від-решта-від-решта-від-решта-від-перше	śeṣa-ādi-śeṣa-śeṣa-śeṣa-ādi	cdadddar	CDADDDAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:122
+D8	01101111	8	р-п-р-р-р-р	решта-від-перше-від-решта-від-решта-від-решта-від-решта	śeṣa-ādi-śeṣa-śeṣa-śeṣa-śeṣa	cdaddddr	CDADDDDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:123
+D8	01110000	8	р-р-п-п-п-п	решта-від-решта-від-перше-від-перше-від-перше-від-перше	śeṣa-śeṣa-ādi-ādi-ādi-ādi	cddaaaar	CDDAAAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:124
+D8	01110001	8	р-р-п-п-п-р	решта-від-решта-від-перше-від-перше-від-перше-від-решта	śeṣa-śeṣa-ādi-ādi-ādi-śeṣa	cddaaadr	CDDAAADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:125
+D8	01110010	8	р-р-п-п-р-п	решта-від-решта-від-перше-від-перше-від-решта-від-перше	śeṣa-śeṣa-ādi-ādi-śeṣa-ādi	cddaadar	CDDAADAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:126
+D8	01110011	8	р-р-п-п-р-р	решта-від-решта-від-перше-від-перше-від-решта-від-решта	śeṣa-śeṣa-ādi-ādi-śeṣa-śeṣa	cddaaddr	CDDAADDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:127
+D8	01110100	8	р-р-п-р-п-п	решта-від-решта-від-перше-від-решта-від-перше-від-перше	śeṣa-śeṣa-ādi-śeṣa-ādi-ādi	cddadaar	CDDADAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:128
+D8	01110101	8	р-р-п-р-п-р	решта-від-решта-від-перше-від-решта-від-перше-від-решта	śeṣa-śeṣa-ādi-śeṣa-ādi-śeṣa	cddadadr	CDDADADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:129
+D8	01110110	8	р-р-п-р-р-п	решта-від-решта-від-перше-від-решта-від-решта-від-перше	śeṣa-śeṣa-ādi-śeṣa-śeṣa-ādi	cddaddar	CDDADDAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:130
+D8	01110111	8	р-р-п-р-р-р	решта-від-решта-від-перше-від-решта-від-решта-від-решта	śeṣa-śeṣa-ādi-śeṣa-śeṣa-śeṣa	cddadddr	CDDADDDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:131
+D8	01111000	8	р-р-р-п-п-п	решта-від-решта-від-решта-від-перше-від-перше-від-перше	śeṣa-śeṣa-śeṣa-ādi-ādi-ādi	cdddaaar	CDDDAAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:132
+D8	01111001	8	р-р-р-п-п-р	решта-від-решта-від-решта-від-перше-від-перше-від-решта	śeṣa-śeṣa-śeṣa-ādi-ādi-śeṣa	cdddaadr	CDDDAADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:133
+D8	01111010	8	р-р-р-п-р-п	решта-від-решта-від-решта-від-перше-від-решта-від-перше	śeṣa-śeṣa-śeṣa-ādi-śeṣa-ādi	cdddadar	CDDDADAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:134
+D8	01111011	8	р-р-р-п-р-р	решта-від-решта-від-решта-від-перше-від-решта-від-решта	śeṣa-śeṣa-śeṣa-ādi-śeṣa-śeṣa	cdddaddr	CDDDADDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:135
+D8	01111100	8	р-р-р-р-п-п	решта-від-решта-від-решта-від-решта-від-перше-від-перше	śeṣa-śeṣa-śeṣa-śeṣa-ādi-ādi	cddddaar	CDDDDAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:136
+D8	01111101	8	р-р-р-р-п-р	решта-від-решта-від-решта-від-решта-від-перше-від-решта	śeṣa-śeṣa-śeṣa-śeṣa-ādi-śeṣa	cddddadr	CDDDDADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:137
+D8	01111110	8	р-р-р-р-р-п	решта-від-решта-від-решта-від-решта-від-решта-від-перше	śeṣa-śeṣa-śeṣa-śeṣa-śeṣa-ādi	cdddddar	CDDDDDAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:138
+D8	01111111	8	р-р-р-р-р-р	решта-від-решта-від-решта-від-решта-від-решта-від-решта	śeṣa-śeṣa-śeṣa-śeṣa-śeṣa-śeṣa	cddddddr	CDDDDDDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:139
+D8	10000000	8	п-п-п-п-п-п	перше-від-перше-від-перше-від-перше-від-перше-від-перше	ādi-ādi-ādi-ādi-ādi-ādi	caaaaaar	CAAAAAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:140
+D8	10000001	8	п-п-п-п-п-р	перше-від-перше-від-перше-від-перше-від-перше-від-решта	ādi-ādi-ādi-ādi-ādi-śeṣa	caaaaadr	CAAAAADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:141
+D8	10000010	8	п-п-п-п-р-п	перше-від-перше-від-перше-від-перше-від-решта-від-перше	ādi-ādi-ādi-ādi-śeṣa-ādi	caaaadar	CAAAADAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:142
+D8	10000011	8	п-п-п-п-р-р	перше-від-перше-від-перше-від-перше-від-решта-від-решта	ādi-ādi-ādi-ādi-śeṣa-śeṣa	caaaaddr	CAAAADDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:143
+D8	10000100	8	п-п-п-р-п-п	перше-від-перше-від-перше-від-решта-від-перше-від-перше	ādi-ādi-ādi-śeṣa-ādi-ādi	caaadaar	CAAADAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:144
+D8	10000101	8	п-п-п-р-п-р	перше-від-перше-від-перше-від-решта-від-перше-від-решта	ādi-ādi-ādi-śeṣa-ādi-śeṣa	caaadadr	CAAADADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:145
+D8	10000110	8	п-п-п-р-р-п	перше-від-перше-від-перше-від-решта-від-решта-від-перше	ādi-ādi-ādi-śeṣa-śeṣa-ādi	caaaddar	CAAADDAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:146
+D8	10000111	8	п-п-п-р-р-р	перше-від-перше-від-перше-від-решта-від-решта-від-решта	ādi-ādi-ādi-śeṣa-śeṣa-śeṣa	caaadddr	CAAADDDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:147
+D8	10001000	8	п-п-р-п-п-п	перше-від-перше-від-решта-від-перше-від-перше-від-перше	ādi-ādi-śeṣa-ādi-ādi-ādi	caadaaar	CAADAAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:148
+D8	10001001	8	п-п-р-п-п-р	перше-від-перше-від-решта-від-перше-від-перше-від-решта	ādi-ādi-śeṣa-ādi-ādi-śeṣa	caadaadr	CAADAADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:149
+D8	10001010	8	п-п-р-п-р-п	перше-від-перше-від-решта-від-перше-від-решта-від-перше	ādi-ādi-śeṣa-ādi-śeṣa-ādi	caadadar	CAADADAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:150
+D8	10001011	8	п-п-р-п-р-р	перше-від-перше-від-решта-від-перше-від-решта-від-решта	ādi-ādi-śeṣa-ādi-śeṣa-śeṣa	caadaddr	CAADADDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:151
+D8	10001100	8	п-п-р-р-п-п	перше-від-перше-від-решта-від-решта-від-перше-від-перше	ādi-ādi-śeṣa-śeṣa-ādi-ādi	caaddaar	CAADDAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:152
+D8	10001101	8	п-п-р-р-п-р	перше-від-перше-від-решта-від-решта-від-перше-від-решта	ādi-ādi-śeṣa-śeṣa-ādi-śeṣa	caaddadr	CAADDADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:153
+D8	10001110	8	п-п-р-р-р-п	перше-від-перше-від-решта-від-решта-від-решта-від-перше	ādi-ādi-śeṣa-śeṣa-śeṣa-ādi	caadddar	CAADDDAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:154
+D8	10001111	8	п-п-р-р-р-р	перше-від-перше-від-решта-від-решта-від-решта-від-решта	ādi-ādi-śeṣa-śeṣa-śeṣa-śeṣa	caaddddr	CAADDDDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:155
+D8	10010000	8	п-р-п-п-п-п	перше-від-решта-від-перше-від-перше-від-перше-від-перше	ādi-śeṣa-ādi-ādi-ādi-ādi	cadaaaar	CADAAAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:156
+D8	10010001	8	п-р-п-п-п-р	перше-від-решта-від-перше-від-перше-від-перше-від-решта	ādi-śeṣa-ādi-ādi-ādi-śeṣa	cadaaadr	CADAAADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:157
+D8	10010010	8	п-р-п-п-р-п	перше-від-решта-від-перше-від-перше-від-решта-від-перше	ādi-śeṣa-ādi-ādi-śeṣa-ādi	cadaadar	CADAADAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:158
+D8	10010011	8	п-р-п-п-р-р	перше-від-решта-від-перше-від-перше-від-решта-від-решта	ādi-śeṣa-ādi-ādi-śeṣa-śeṣa	cadaaddr	CADAADDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:159
+D8	10010100	8	п-р-п-р-п-п	перше-від-решта-від-перше-від-решта-від-перше-від-перше	ādi-śeṣa-ādi-śeṣa-ādi-ādi	cadadaar	CADADAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:160
+D8	10010101	8	п-р-п-р-п-р	перше-від-решта-від-перше-від-решта-від-перше-від-решта	ādi-śeṣa-ādi-śeṣa-ādi-śeṣa	cadadadr	CADADADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:161
+D8	10010110	8	п-р-п-р-р-п	перше-від-решта-від-перше-від-решта-від-решта-від-перше	ādi-śeṣa-ādi-śeṣa-śeṣa-ādi	cadaddar	CADADDAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:162
+D8	10010111	8	п-р-п-р-р-р	перше-від-решта-від-перше-від-решта-від-решта-від-решта	ādi-śeṣa-ādi-śeṣa-śeṣa-śeṣa	cadadddr	CADADDDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:163
+D8	10011000	8	п-р-р-п-п-п	перше-від-решта-від-решта-від-перше-від-перше-від-перше	ādi-śeṣa-śeṣa-ādi-ādi-ādi	caddaaar	CADDAAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:164
+D8	10011001	8	п-р-р-п-п-р	перше-від-решта-від-решта-від-перше-від-перше-від-решта	ādi-śeṣa-śeṣa-ādi-ādi-śeṣa	caddaadr	CADDAADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:165
+D8	10011010	8	п-р-р-п-р-п	перше-від-решта-від-решта-від-перше-від-решта-від-перше	ādi-śeṣa-śeṣa-ādi-śeṣa-ādi	caddadar	CADDADAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:166
+D8	10011011	8	п-р-р-п-р-р	перше-від-решта-від-решта-від-перше-від-решта-від-решта	ādi-śeṣa-śeṣa-ādi-śeṣa-śeṣa	caddaddr	CADDADDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:167
+D8	10011100	8	п-р-р-р-п-п	перше-від-решта-від-решта-від-решта-від-перше-від-перше	ādi-śeṣa-śeṣa-śeṣa-ādi-ādi	cadddaar	CADDDAAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:168
+D8	10011101	8	п-р-р-р-п-р	перше-від-решта-від-решта-від-решта-від-перше-від-решта	ādi-śeṣa-śeṣa-śeṣa-ādi-śeṣa	cadddadr	CADDDADR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:169
+D8	10011110	8	п-р-р-р-р-п	перше-від-решта-від-решта-від-решта-від-решта-від-перше	ādi-śeṣa-śeṣa-śeṣa-śeṣa-ādi	caddddar	CADDDDAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:170
+D8	10011111	8	п-р-р-р-р-р	перше-від-решта-від-решта-від-решта-від-решта-від-решта	ādi-śeṣa-śeṣa-śeṣa-śeṣa-śeṣa	cadddddr	CADDDDDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:171
+D8	10100000	8	копіювати-список	копіювати-список	śreṇī-pratilipi	copy-list	COPY-LIST		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:172
+D8	10100001	8	символ-менший?	символ-менший?	varṇa-hīna	char<?	CHAR<		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:173
+D8	10100010	8	прибрати-дублікати	прибрати-дублікати	punarukti-apanayana	remove-duplicates	REMOVE-DUPLICATES		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:174
+D8	10100011	8	сортувати!	сортувати-на-місці!	krama-vinyāsa	sort!	SORT		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:175
+D8	10100100	8	елемент-масиву	елемент-масиву	āvalī-aṅga	aref	AREF		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:176
+D8	10100101	8	існує-збіг?	існує-збіг?	kaścit-siddhi	some?	SOME		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:177
+D8	10100110	8	обернене-число	обернене-число	saṅkhyā-vyutkrama	1/	1/		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:178
+D8	10100111	8	необов'язкові-аргументи	необов'язкові-аргументи	vikalpika-yukti	&optional	&OPTIONAL		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:179
+D8	10101000	8	округлити	округлити-до-найближчого	samīpa-parimāṇa	round	ROUND		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:180
+D8	10101001	8	відобразити-й-склеїти	відобразити-й-склеїти	aṅga-āvartana-saṅkalana	mapcan	MAPCAN		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:181
+D8	10101010	8	встановити-решту	встановити-решту-пари	śeṣa-niveśana	set-cdr	SET-CDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:182
+D8	10101011	8	масштабувати	масштабувати	māna-parivartana	scale	SCALE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:183
+D8	10101100	8	дійсна-частина	дійсна-частина	vāstava-aṃśa	realpart	REALPART		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:184
+D8	10101101	8	друкувати-читабельно	друкувати-читабельно	paṭhanīya-mudraṇa	prin1	PRIN1		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:185
+D8	10101110	8	усі-істинні?	усі-істинні?	sarva-satya	always?	ALWAYS		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:186
+D8	10101111	8	копіювати-структуру	копіювати-структуру	racanā-pratilipi	copy-structure	COPY-STRUCTURE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:187
+D8	10110000	8	локальні-рекурсивні	рекурсивні-локальні-функції	paraspara-sthānīya-phalana	labels	LABELS		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:188
+D8	10110001	8	текст-передує?	текст-передує?	śabda-hīna	string<?	STRING<		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:189
+D8	10110010	8	побітове-не	побітове-не	bit-niṣedha	lognot	LOGNOT		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:190
+D8	10110011	8	рекурсивні-зв'язки	рекурсивні-локальні-зв'язки	punar-bandha	letrec	LETREC		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:191
+D8	10110100	8	застосувати-до-всіх	застосувати-до-всіх	sarva-prayoga	mapc	MAPC		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:192
+D8	10110101	8	арифметично-зсунути	арифметично-зсунути	cihnita-saraṇa	arithmetic-shift	ARITHMETIC-SHIFT		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:193
+D8	10110110	8	захистити-очищення	захистити-очищення	vimocana-rakṣaṇa	unwind-protect	UNWIND-PROTECT		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:194
+D8	10110111	8	округлити-вниз	округлити-вниз	adhaḥ-parimāṇa	floor	FLOOR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:195
+D8	10111000	8	залишки+склеїти	відобразити-залишки-й-склеїти	śeṣa-āvartana-saṅkalana	mapcon	MAPCON		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:196
+D8	10111001	8	згорнути-справа	згорнути-справа	dakṣiṇa-saṅgraha	reduce-right	REDUCE-right		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:197
+D8	10111010	8	побітове-і	побітове-і	bit-saṃyoga	logand	LOGAND		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:198
+D8	10111011	8	накопичувати-справа	накопичувати-справа	dakṣiṇa-krama-saṅgraha	scan-right	SCAN-right		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:199
+D8	10111100	8	зняти-з-початку	зняти-з-початку	ādi-apaharaṇa	pop	POP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:200
+D8	10111101	8	отримати-властивість	отримати-властивість	guṇa-grahaṇa	getprop	GETPROP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:201
+D8	10111110	8	обчислюваний-вираз	обчислюваний-вираз	mūlya-abhivyakti	expr	EXPR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:202
+D8	10111111	8	бітова-довжина-цілого	бітова-довжина-цілого	pūrṇāṅka-bit-pramāṇa	integer-length	INTEGER-LENGTH		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:203
+D8	11000000	8	спеціальна-змінна	спеціальна-змінна	viśeṣa-cala	special	SPECIAL		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:204
+D8	11000001	8	взяти-справа	взяти-справа	dakṣiṇa-grahaṇa	take-right	TAKE-right		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:205
+D8	11000010	8	сигналізувати-умову	сигналізувати-умову	avasthā-saṅketa	signal	SIGNAL		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:206
+D8	11000011	8	відкинути-справа	відкинути-справа	dakṣiṇa-tyāga	drop-right	DROP-right		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:207
+D8	11000100	8	дерева-рівні?	дерева-рівні?	vṛkṣa-samāna	tree-equ?	TREE-EQU		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:208
+D8	11000101	8	відобразити-елементи	відобразити-елементи	aṅga-āvartana	map	MAP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:209
+D8	11000110	8	копіювати-вектор	копіювати-вектор	samūha-pratilipi	vector-copy	VECTOR-COPY		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:210
+D8	11000111	8	робити-поки-істина	робити-поки-істина	satya-yāvat-kriyā	doh	DOH		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:211
+D8	11001000	8	комплексно-спряжене	комплексно-спряжене	saṃyugma	conjugate	CONJUGATE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:212
+D8	11001001	8	повернути-друге	послідовність-повернути-друге	krama-dvitīya-phala	prog2	PROG2		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:213
+D8	11001010	8	жодне-істинне?	жодне-істинне?	na-kaścit-satya	never?	NEVER		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:214
+D8	11001011	8	функціональна-лямбда	функціональна-лямбда	phalana-lambda	flambda	FLAMBDA		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:215
+D8	11001100	8	частка+остача	поділити-з-часткою-й-остачею	bhāga-śeṣa	div	DIV	:	owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:216
+D8	11001101	8	доки-істина+застосувати	продовжувати-поки-істина-й-застосувати-результат	satya-yāvat-pravṛtti-phala-prayoga	continue-while-true+apply-result	continue-while-true+apply-result		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:217
+D8	11001110	8	вибір-перезапуску	вибір-перезапуску	punarārambha-vikalpa	restart-case	RESTART-CASE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:218
+D8	11001111	8	зупинити-на-істині+стан	зупинити-коли-істина-й-повернути-стан	satya-sati-virāma-avasthā-pratyāvartana	stop-when-true+return-state	stop-when-true+return-state		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:219
+D8	11010000	8	хеш-таблиця?	хеш-таблиця?	kośa	tablerp?	TABLERP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:220
+D8	11010001	8	робити-послідовно	робити-послідовно	krama-kriyā	do*	DO*		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:221
+D8	11010010	8	чисельник	чисельник	aṃśa	numerator	NUMERATOR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:222
+D8	11010011	8	арксинус	арксинус	jyā-pratiloma	asin	ASIN		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:223
+D8	11010100	8	синус	синус	jyā	sin	SIN		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:224
+D8	11010101	8	решта-аргументів	решта-аргументів	śeṣa-yukti	&rest	&REST		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:225
+D8	11010110	8	показати	показати	darśana	princ	PRINC		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:226
+D8	11010111	8	зв'язати-обробники-умов	зв'язати-обробники-умов	avasthā-pratikriyā-bandha	handler-bind	HANDLER-BIND		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:227
+D8	11011000	8	ігнорувати-помилку	ігнорувати-помилку	doṣa-upekṣā	ignore-error	IGNORE-ERROR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:228
+D8	11011001	8	побітове-виключне-або	побітове-виключне-або	bit-viśeṣa-vikalpa	logxor	LOGXOR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:229
+D8	11011010	8	решта-від-позиції	решта-від-позиції	kramāṅka-śeṣa	nthcdr	NTHCDR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:230
+D8	11011011	8	друкувати	друкувати	mudraṇa	print	PRINT		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:231
+D8	11011100	8	асоціація-решта	знайти-асоціацію-за-рештою	śeṣa-saṃbandha-anveṣaṇa	rassq	RASSQ		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:232
+D8	11011101	8	поки-не	поки-не	yāvat-na	until	UNTIL		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:233
+D8	11011110	8	комплексне-число	комплексне-число	saṃmiśra-saṅkhyā	complex	COMPLEX		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:234
+D8	11011111	8	знайти-перший-збіг	знайти-перший-збіг	prathama-anveṣaṇa	find	FIND		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:235
+D8	11100000	8	код-символу	код-символу	varṇa-koda	char-code	CHAR-CODE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:236
+D8	11100001	8	спарувати-навпаки	спарувати-послідовності-навпаки	viparīta-yugma-saṃyojana	zip-swapped	ZIP-swapped		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:237
+D8	11100010	8	встановити-перше	встановити-перше-пари	ādi-sthāpana	set-car	SET-CAR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:238
+D8	11100011	8	розпарувати-навпаки	розпарувати-пари-навпаки	viparīta-yugma-vibhajana	unzip-swapped	UNZIP-swapped		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:239
+D8	11100100	8	усі-задовольняють?	усі-задовольняють?	sarva-parīkṣā	every?	EVERY		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:240
+D8	11100101	8	обробити-умову	обробити-умову	avasthā-pratikriyā	handler-case	HANDLER-CASE		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:241
+D8	11100110	8	зсунути-вліво	зсунути-вліво	vāma-saraṇa	lsh	LSH		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:242
+D8	11100111	8	відобразити-середовище	відобразити-середовище	āśraya-pratibimba	env-reflection	ENV-REFLECTION		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:243
+D8	11101000	8	сигналізувати-помилку	сигналізувати-помилку	doṣa-saṅketa	error	ERROR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:244
+D8	11101001	8	перехопити-помилку	перехопити-помилку	doṣa-paridhi	errorset	ERRORSET		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:245
+D8	11101010	8	прочитати	прочитати	pāṭhana	read	READ		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:246
+D8	11101011	8	замінити-перше!	замінити-перше-пари-на-місці!	ādi-parivartana	rplaca!	RPLACA		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:247
+D8	11101100	8	замінити-решту!	замінити-решту-пари-на-місці!	śeṣa-parivartana	rplacd!	RPLACD		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:248
+D8	11101101	8	текст-у-символ	текст-у-символ	śabda-nāman	string->symbol	STRING->SYMBOL		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:249
+D8	11101110	8	символ-у-текст	символ-у-текст	nāman-śabda	symbol->string	SYMBOL->STRING		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:250
+D8	11101111	8	вектор	вектор	samūha	vector	VECTOR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:251
+D8	11110000	8	елемент-вектора	елемент-вектора	samūha-āvartana	vector-ref	VECTOR-REF		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:252
+D8	11110001	8	є-що-не-задовольняє?	є-що-не-задовольняє?	kaścit-niṣedha-parīkṣā	any(not p)?	ANY(NOT p)		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:253
+D8	11110010	8	вектор-задати!	встановити-елемент-вектора!	samūha-aṅga-niveśana	vector-set!	VECTOR-SET!		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:254
+D8	11110011	8	усі-не-задовольняють?	усі-не-задовольняють?	sarva-niṣedha-parīkṣā	all(not p)?	ALL(NOT p)		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:255
+D8	11110100	8	значення-у-текст	значення-у-текст	likhana	write-to-string	WRITE-TO-STRING		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:256
+D8	11110101	8	та	та	ca	and	AND		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:257
+D8	11110110	8	поділити	поділити	haraṇa	divide	DIVIDE	/	owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:258
+D8	11110111	8	однакові?	однакові?	tulya	equal?	EQUAL		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:259
+D8	11111000	8	спеціальна-підпрограма	спеціальна-підпрограма	viśeṣa-upakriyā	fsubr	FSUBR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:260
+D8	11111001	8	створити-вектор	створити-вектор	samūha-nirmāṇa	make-vector	MAKE-VECTOR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:261
+D8	11111010	8	від'ємне?	від'ємне?	ṛṇa	minusp?	MINUSP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:262
+D8	11111011	8	одиниця?	одиниця?	eka	onep?	ONEP		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:263
+D8	11111100	8	або	або	vā	or	OR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:264
+D8	11111101	8	пара	пара	dvandva	pair	PAIR		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:265
+D8	11111110	8	перетворювач-макросу	перетворювач-макросу	parivartaka-vistāra-rūpa	transformer/hart-macro	TRANSFORMER/HART-MACRO		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:266
+D8	11111111	8	довжина-вектора	довжина-вектора	samūha-pramāṇa	vector-length	VECTOR-LENGTH		owner-ratified	contracts/d8-ratification.lisp	#3960	2026-10-06	lib/domains/d8.lisp:267
+D9	000000000	9	захист-доказ-стан?	захист-доказ-стан?	rakṣā-pramāṇa-avasthā	guard-evidence-status?	GUARD-EVIDENCE-STATUS?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:11
+D9	000000001	9	пояснити-відповідь	пояснити-відповідь	varṇana-uttara	narrate-answer	NARRATE-ANSWER		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:12
+D9	000000010	9	переклад-допуск-вміст	переклад-допуск-вміст	anuvāda-praveśa-viṣaya	translation-admission-payload	TRANSLATION-ADMISSION-PAYLOAD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:13
+D9	000000011	9	переклад-доказ-запис	переклад-доказ-запис	anuvāda-pramāṇa-praveśa	translation-evidence-entry	TRANSLATION-EVIDENCE-ENTRY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:14
+D9	000000100	9	результат-позначений?	результат-позначений?	phala-cihnita	result-tagged?	RESULT-TAGGED?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:15
+D9	000000101	9	переклад-стан	переклад-стан	anuvāda-avasthā	translation-status	TRANSLATION-STATUS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:16
+D9	000000110	9	захист-невідоме	захист-невідоме	rakṣā-ajñāta	guard-unknown	GUARD-UNKNOWN		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:17
+D9	000000111	9	створити-спірний	створити-спірний	nirmāṇa-vivādita	make-disputed	MAKE-DISPUTED		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:18
+D9	000001000	9	захист-невідоме-маршрути	захист-невідоме-маршрути	rakṣā-ajñāta-mārga	guard-unknown-routes	GUARD-UNKNOWN-ROUTES		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:19
+D9	000001001	9	кодування-юнікод-8-декодувати	кодування-юнікод-8-декодувати	utf8-vikodana	utf8-decode	UTF8-DECODE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:20
+D9	000001010	9	кодування-юнікод-8-декодувати-рядок	кодування-юнікод-8-декодувати-рядок	utf8-vikodana-śabda	utf8-decode-string	UTF8-DECODE-STRING		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:21
+D9	000001011	9	розібрати-є	розібрати-є	avabodha-asti	understand-is	UNDERSTAND-IS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:22
+D9	000001100	9	розібрати-відношення	розібрати-відношення	avabodha-saṃbandha	understand-relation	UNDERSTAND-RELATION		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:23
+D9	000001101	9	створити-некоректний	створити-некоректний	nirmāṇa-ayukta	make-invalid	MAKE-INVALID		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:24
+D9	000001110	9	переклад-доказ-наступний	переклад-доказ-наступний	anuvāda-pramāṇa-uttara	translation-evidence-next	TRANSLATION-EVIDENCE-NEXT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:25
+D9	000001111	9	походження-правило	походження-правило	udbhava-niyama	provenance-rule	PROVENANCE-RULE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:26
+D9	000010000	9	міркувати-спостерігати	міркувати-спостерігати	tarka-nirīkṣaṇa	reason-observe	REASON-OBSERVE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:27
+D9	000010001	9	захист-рішення?	захист-рішення?	rakṣā-nirṇaya	guard-decision?	GUARD-DECISION?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:28
+D9	000010010	9	переклад-перевірка-з-доказ	переклад-перевірка-з-доказ	anuvāda-parīkṣā-saha-pramāṇa	translation-review-with-evidence	TRANSLATION-REVIEW-WITH-EVIDENCE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:29
+D9	000010011	9	захист-еталон-поле	захист-еталон-поле	rakṣā-pramāṇa-kṣetra	guard-reference-field	GUARD-REFERENCE-FIELD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:30
+D9	000010100	9	переклад-джерело	переклад-джерело	anuvāda-srotas	translation-source	TRANSLATION-SOURCE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:31
+D9	000010101	9	кодування-юнікод-8-кодувати-рядок	кодування-юнікод-8-кодувати-рядок	utf8-saṅkodana-śabda	utf8-encode-string	UTF8-ENCODE-STRING		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:32
+D9	000010110	9	походження-ціль	походження-ціль	udbhava-lakṣya	provenance-goal	PROVENANCE-GOAL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:33
+D9	000010111	9	вміст-сховище-розмір	вміст-сховище-розмір	viṣaya-kośa-pramāṇa	content-store-size	CONTENT-STORE-SIZE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:34
+D9	000011000	9	пояснити-факт	пояснити-факт	varṇana-tathya	narrate-fact	NARRATE-FACT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:35
+D9	000011001	9	результат-стан	результат-стан	phala-avasthā	result-status	RESULT-STATUS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:36
+D9	000011010	9	створити-переклад-перевірка	створити-переклад-перевірка	nirmāṇa-anuvāda-parīkṣā	make-translation-review	MAKE-TRANSLATION-REVIEW		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:37
+D9	000011011	9	пояснити-походження	пояснити-походження	varṇana-udbhava	narrate-provenance	NARRATE-PROVENANCE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:38
+D9	000011100	9	походження-похідний-з	походження-похідний-з	udbhava-vyutpanna-tasmāt	provenance-derived-from	PROVENANCE-DERIVED-FROM		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:39
+D9	000011101	9	результат-ціль?	результат-ціль?	phala-lakṣya	result-goal?	RESULT-GOAL?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:40
+D9	000011110	9	вміст-сховище-містить?	вміст-сховище-містить?	viṣaya-kośa-antarbhāva	content-store-contains?	CONTENT-STORE-CONTAINS?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:41
+D9	000011111	9	розібрати-загальний	розібрати-загальний	avabodha-sārvatrika	understand-universal	UNDERSTAND-UNIVERSAL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:42
+D9	000100000	9	вміст-сховище-отримати	вміст-сховище-отримати	viṣaya-kośa-grahaṇa	content-store-get	CONTENT-STORE-GET		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:43
+D9	000100001	9	порожній-вміст-сховище	порожній-вміст-сховище	śūnya-viṣaya-kośa	empty-content-store	EMPTY-CONTENT-STORE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:44
+D9	000100010	9	юнікод-скаляри-рядок	юнікод-скаляри-рядок	unicode-skālār-śabda	unicode-scalars->string	UNICODE-SCALARS->STRING		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:45
+D9	000100011	9	переклад-перевірка-код	переклад-перевірка-код	anuvāda-parīkṣā-koda	translation-review-code	TRANSLATION-REVIEW-CODE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:46
+D9	000100100	9	створити-захист-висновок	створити-захист-висновок	nirmāṇa-rakṣā-niṣkarṣa	make-guard-finding	MAKE-GUARD-FINDING		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:47
+D9	000100101	9	переклад-перевірка-пропозиція	переклад-перевірка-пропозиція	anuvāda-parīkṣā-prastāva	translation-review-proposal	TRANSLATION-REVIEW-PROPOSAL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:48
+D9	000100110	9	пояснити-підсумок	пояснити-підсумок	varṇana-pariṇāma	narrate-outcome	NARRATE-OUTCOME		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:49
+D9	000100111	9	створити-заблокований	створити-заблокований	nirmāṇa-ruddha	make-blocked	MAKE-BLOCKED		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:50
+D9	000101000	9	переклад-перевірка	переклад-перевірка	anuvāda-parīkṣā	translation-review	TRANSLATION-REVIEW		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:51
+D9	000101001	9	походження-джерело	походження-джерело	udbhava-srotas	provenance-source	PROVENANCE-SOURCE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:52
+D9	000101010	9	розібрати-запит	розібрати-запит	avabodha-praśna	understand-query	UNDERSTAND-QUERY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:53
+D9	000101011	9	кодування-юнікод-8-чинний?	кодування-юнікод-8-чинний?	utf8-yukta	utf8-valid?	UTF8-VALID?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:54
+D9	000101100	9	переклад-вид	переклад-вид	anuvāda-jāti	translation-kind	TRANSLATION-KIND		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:55
+D9	000101101	9	вміст-сховище-покласти	вміст-сховище-покласти	viṣaya-kośa-niveśana	content-store-put	CONTENT-STORE-PUT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:56
+D9	000101110	9	переклад-вміст	переклад-вміст	anuvāda-viṣaya	translation-payload	TRANSLATION-PAYLOAD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:57
+D9	000101111	9	переклад-перевірка-деталь	переклад-перевірка-деталь	anuvāda-parīkṣā-vivaraṇa	translation-review-detail	TRANSLATION-REVIEW-DETAIL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:58
+D9	000110000	9	розібрати-запит-відношення	розібрати-запит-відношення	avabodha-praśna-saṃbandha	understand-query-relation	UNDERSTAND-QUERY-RELATION		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:59
+D9	000110001	9	розібрати	розібрати	avabodha	understand	UNDERSTAND		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:60
+D9	000110010	9	результат-вміст	результат-вміст	phala-viṣaya	result-payload	RESULT-PAYLOAD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:61
+D9	000110011	9	захист-синхронізувати-вікно	захист-синхронізувати-вікно	rakṣā-samanvaya-gavākṣa	guard-sync-window	GUARD-SYNC-WINDOW		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:62
+D9	000110100	9	міркувати-у-спостерігати	міркувати-у-спостерігати	tarka-madhye-nirīkṣaṇa	reason-in-observe	REASON-IN-OBSERVE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:63
+D9	000110101	9	створити-невідоме	створити-невідоме	nirmāṇa-ajñāta	make-unknown	MAKE-UNKNOWN		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:64
+D9	000110110	9	захист-порівняти	захист-порівняти	rakṣā-tulanā	guard-compare	GUARD-COMPARE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:65
+D9	000110111	9	переклад-допустимий?	переклад-допустимий?	anuvāda-grāhya	translation-admittable?	TRANSLATION-ADMITTABLE?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:66
+D9	000111000	9	пояснити-виведення	пояснити-виведення	varṇana-vyutpatti	narrate-derivation	NARRATE-DERIVATION		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:67
+D9	000111001	9	розібрати-запит-є	розібрати-запит-є	avabodha-praśna-asti	understand-query-is	UNDERSTAND-QUERY-IS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:68
+D9	000111010	9	результат-заперечений-ціль?	результат-заперечений-ціль?	phala-niṣiddha-lakṣya	result-negated-goal?	RESULT-NEGATED-GOAL?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:69
+D9	000111011	9	переклад-доказ-вартий?	переклад-доказ-вартий?	anuvāda-pramāṇa-yogya	translation-evidence-worthy?	TRANSLATION-EVIDENCE-WORTHY?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:70
+D9	000111100	9	переклад-перевірка-стан	переклад-перевірка-стан	anuvāda-parīkṣā-avasthā	translation-review-status	TRANSLATION-REVIEW-STATUS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:71
+D9	000111101	9	створити-доведений	створити-доведений	nirmāṇa-siddha	make-proved	MAKE-PROVED		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:72
+D9	000111110	9	результат-протилежний-ціль	результат-протилежний-ціль	phala-viparīta-lakṣya	result-opposite-goal	RESULT-OPPOSITE-GOAL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:73
+D9	000111111	9	вміст-сховище-покласти-світ	вміст-сховище-покласти-світ	viṣaya-kośa-niveśana-jagat	content-store-put-world	CONTENT-STORE-PUT-WORLD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:74
+D9	001000000	9	створити-частковий	створити-частковий	nirmāṇa-aṃśika	make-partial	MAKE-PARTIAL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:75
+D9	001000001	9	кліпс-імпорт-форми	кліпс-імпорт-форми	clips-āyāta-rūpa	clips-import-forms	CLIPS-IMPORT-FORMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:76
+D9	001000010	9	канон-закон-стан	канон-закон-стан	māna-niyama-avasthā	canon-law-status	CANON-LAW-STATUS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:77
+D9	001000011	9	аналіз-глобальні	аналіз-глобальні	parīkṣā-viśva	lint-globals	LINT-GLOBALS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:78
+D9	001000100	9	кліпс-імпорт-файл	кліпс-імпорт-файл	clips-āyāta-sañcikā	clips-import-file	CLIPS-IMPORT-FILE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:79
+D9	001000101	9	додати-нові	додати-нові	saṅkalana-nava	append-new	APPEND-NEW		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:80
+D9	001000110	9	канон-закон-решта-пара	канон-закон-решта-пара	māna-niyama-śeṣa-saṃyoga	canon-law-cdr-cons	CANON-LAW-CDR-CONS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:81
+D9	001000111	9	аналіз-форма-голова	аналіз-форма-голова	parīkṣā-rūpa-ādi	lint-form-head	LINT-FORM-HEAD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:82
+D9	001001000	9	відкликати-факт	відкликати-факт	pratyāharaṇa-tathya	retract-fact	RETRACT-FACT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:83
+D9	001001001	9	процес-запустити-текст	процес-запустити-текст	prakriyā-pravartana-lekha	process-run-text	PROCESS-RUN-TEXT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:84
+D9	001001010	9	фс-журнал-розв'язати-подія	фс-журнал-розв'язати-подія	fs-dinacaryā-bandha-mocana-ghaṭanā	fs-journal-unbind-event	FS-JOURNAL-UNBIND-EVENT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:85
+D9	001001011	9	відкликати-факт-система-істини!	відкликати-факт-система-істини!	tathya-tms-pratyāharaṇa-parivartana	retract-fact-tms!	RETRACT-FACT-TMS!		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:86
+D9	001001100	9	запустити-правила-на-робоча-пам'ять	запустити-правила-на-робоча-пам'ять	pravartana-niyamāḥ-upari-kārya-smṛti	fire-rules-on-working-memory	FIRE-RULES-ON-WORKING-MEMORY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:87
+D9	001001101	9	запустити-система-обґрунтувань!	запустити-система-обґрунтувань!	jtms-parivartana-pravartana	run-jtms!	RUN-JTMS!		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:88
+D9	001001110	9	запустити-правила-на-факти-система-обґрунтувань	запустити-правила-на-факти-система-обґрунтувань	pravartana-niyamāḥ-upari-tathyāni-jtms	fire-rules-on-facts-jtms	FIRE-RULES-ON-FACTS-JTMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:89
+D9	001001111	9	запустити-правила-система-обґрунтувань-мульти	запустити-правила-система-обґрунтувань-мульти	pravartana-niyamāḥ-jtms-bahu	fire-rules-jtms-multi	FIRE-RULES-JTMS-MULTI		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:90
+D9	001010000	9	фс-об'єкти	фс-об'єкти	fs-vastūni	fs-objects	FS-OBJECTS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:91
+D9	001010001	9	процес-публічний-вихід-код	процес-публічний-вихід-код	prakriyā-sārvajanika-niṣkramaṇa-koda	process-public-exit-code	PROCESS-PUBLIC-EXIT-CODE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:92
+D9	001010010	9	ствердити-факт-система-обґрунтувань!	ствердити-факт-система-обґрунтувань!	pratijñā-tathya-jtms	assert-fact-jtms!	ASSERT-FACT-JTMS!		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:93
+D9	001010011	9	кліпс-шаблони-з-форми	кліпс-шаблони-з-форми	clips-rūpāṇi-tasmāt-rūpa	clips-templates-from-forms	CLIPS-TEMPLATES-FROM-FORMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:94
+D9	001010100	9	фс-об'єкт-адреси	фс-об'єкт-адреси	fs-vastu-pattāḥ	fs-object-addresses	FS-OBJECT-ADDRESSES		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:95
+D9	001010101	9	кліпс-шаблон-слот-порядок	кліпс-шаблон-слот-порядок	clips-rūpa-sthāna-krama	clips-template-slot-order	CLIPS-TEMPLATE-SLOT-ORDER		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:96
+D9	001010110	9	фс-зв'язки-з-список	фс-зв'язки-з-список	fs-bandhāḥ-tasmāt-śreṇī	fs-bindings-from-list	FS-BINDINGS-FROM-LIST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:97
+D9	001010111	9	канон-закон-порушений	канон-закон-порушений	māna-niyama-laṅghita	canon-law-violated	CANON-LAW-VIOLATED		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:98
+D9	001011000	9	кліпс-імпорт	кліпс-імпорт	clips-āyāta	clips-import	CLIPS-IMPORT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:99
+D9	001011001	9	фс-журнал-додати	фс-журнал-додати	fs-dinacaryā-saṅkalana	fs-journal-append	FS-JOURNAL-APPEND		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:100
+D9	001011010	9	відкликати-факти-система-обґрунтувань	відкликати-факти-система-обґрунтувань	pratyāharaṇa-tathyāni-jtms	retract-facts-jtms	RETRACT-FACTS-JTMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:101
+D9	001011011	9	фс-порожній	фс-порожній	fs-śūnya	fs-empty	FS-EMPTY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:102
+D9	001011100	9	залежні-від	залежні-від	āśritāḥ-asya	dependents-of	DEPENDENTS-OF		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:103
+D9	001011101	9	запустити-правило-на-робоча-пам'ять	запустити-правило-на-робоча-пам'ять	pravartana-niyama-upari-kārya-smṛti	fire-rule-on-working-memory	FIRE-RULE-ON-WORKING-MEMORY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:104
+D9	001011110	9	кліпс-змінна-терм	кліпс-змінна-терм	clips-cala-pada	clips-var-term	CLIPS-VAR-TERM		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:105
+D9	001011111	9	фс-корінь-пакет	фс-корінь-пакет	fs-mūla-puṭa	fs-root-package	FS-ROOT-PACKAGE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:106
+D9	001100000	9	фс-розв'язати	фс-розв'язати	fs-bandha-mocana	fs-unbind	FS-UNBIND		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:107
+D9	001100001	9	аналіз-розмір	аналіз-розмір	parīkṣā-pramāṇa	lint-size	LINT-SIZE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:108
+D9	001100010	9	додати-нові-записи-система-обґрунтувань	додати-нові-записи-система-обґрунтувань	yoga-nava-praveśāḥ-jtms	add-new-entries-jtms	ADD-NEW-ENTRIES-JTMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:109
+D9	001100011	9	кліпс-слот-ім'я	кліпс-слот-ім'я	clips-sthāna-nāma	clips-slot-name	CLIPS-SLOT-NAME		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:110
+D9	001100100	9	фс-побудувати-об'єкт-сховище	фс-побудувати-об'єкт-сховище	fs-nirmāṇa-vastu-kośa	fs-build-object-store	FS-BUILD-OBJECT-STORE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:111
+D9	001100101	9	фс-журнал-корінь-коміт-подія	фс-журнал-корінь-коміт-подія	fs-dinacaryā-mūla-sthāpana-ghaṭanā	fs-journal-root-commit-event	FS-JOURNAL-ROOT-COMMIT-EVENT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:112
+D9	001100110	9	кліпс-визначити-шаблон-слоти	кліпс-визначити-шаблон-слоти	clips-deftemplate-sthānāni	clips-deftemplate-slots	CLIPS-DEFTEMPLATE-SLOTS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:113
+D9	001100111	9	фс-журнал-записати-подія	фс-журнал-записати-подія	fs-dinacaryā-lekhana-ghaṭanā	fs-journal-write-event	FS-JOURNAL-WRITE-EVENT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:114
+D9	001101000	9	запустити-система-істини	запустити-система-істини	pravartana-tms	run-tms	RUN-TMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:115
+D9	001101001	9	протокол-передавання-читати-байти-текст	протокол-передавання-читати-байти-текст	tcp-paṭhana-byte-lekha	tcp-read-bytes->text	TCP-READ-BYTES->TEXT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:116
+D9	001101010	9	кліпс-визначити-шаблон-ім'я	кліпс-визначити-шаблон-ім'я	clips-deftemplate-nāma	clips-deftemplate-name	CLIPS-DEFTEMPLATE-NAME		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:117
+D9	001101011	9	фс-журнал-подія	фс-журнал-подія	fs-dinacaryā-ghaṭanā	fs-journal-event	FS-JOURNAL-EVENT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:118
+D9	001101100	9	відкликати-факти-система-істини	відкликати-факти-система-істини	pratyāharaṇa-tathyāni-tms	retract-facts-tms	RETRACT-FACTS-TMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:119
+D9	001101101	9	запустити-система-обґрунтувань-мульти!	запустити-система-обґрунтувань-мульти!	jtms-bahu-parivartana-pravartana	run-jtms-multi!	RUN-JTMS-MULTI!		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:120
+D9	001101110	9	видалити-запис-система-обґрунтувань	видалити-запис-система-обґрунтувань	apanayana-praveśa-jtms	remove-entry-jtms	REMOVE-ENTRY-JTMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:121
+D9	001101111	9	ствердити-факт!	ствердити-факт!	pratijñā-tathya	assert-fact!	ASSERT-FACT!		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:122
+D9	001110000	9	обрізати-обґрунтування	обрізати-обґрунтування	cheda-hetavaḥ	prune-justifications	PRUNE-JUSTIFICATIONS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:123
+D9	001110001	9	кліпс-факти-клаузи	кліпс-факти-клаузи	clips-tathyāni-vākya	clips-facts->clauses	CLIPS-FACTS->CLAUSES		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:124
+D9	001110010	9	канон-закон-рівність-рефлексивний-атом	канон-закон-рівність-рефлексивний-атом	māna-niyama-samatā-svātma-aṇu	canon-law-eq-reflexive-atom	CANON-LAW-EQ-REFLEXIVE-ATOM		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:125
+D9	001110011	9	фс-десеріалізувати-корінь	фс-десеріалізувати-корінь	fs-pratyanukrama-mūla	fs-deserialize-root	FS-DESERIALIZE-ROOT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:126
+D9	001110100	9	кліпс-змінна?	кліпс-змінна?	clips-cala	clips-var?	CLIPS-VAR?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:127
+D9	001110101	9	канон-закон-результат	канон-закон-результат	māna-niyama-phala	canon-law-result	CANON-LAW-RESULT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:128
+D9	001110110	9	канон-закон-решта-неправильний	канон-закон-решта-неправильний	māna-niyama-śeṣa-asamyak	canon-law-cdr-improper	CANON-LAW-CDR-IMPROPER		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:129
+D9	001110111	9	кліпс-слот-імена	кліпс-слот-імена	clips-sthāna-nāmāni	clips-slot-names	CLIPS-SLOT-NAMES		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:130
+D9	001111000	9	канон-закон-символьний-поверхня	канон-закон-символьний-поверхня	māna-niyama-saṅketika-rūpa	canon-law-symbolic-surface	CANON-LAW-SYMBOLIC-SURFACE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:131
+D9	001111001	9	канон-порожній-список	канон-порожній-список	māna-śūnya-śreṇī	canon-empty-list	CANON-EMPTY-LIST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:132
+D9	001111010	9	створити-обґрунтований	створити-обґрунтований	nirmāṇa-sādhita	make-justified	MAKE-JUSTIFIED		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:133
+D9	001111011	9	аксіома	аксіома	svataḥsiddha	axiom	AXIOM		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:134
+D9	001111100	9	фс-серіалізувати-журнал	фс-серіалізувати-журнал	fs-anukrama-dinacaryā	fs-serialize-journal	FS-SERIALIZE-JOURNAL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:135
+D9	001111101	9	ствердити-факти!	ствердити-факти!	pratijñā-tathyāni	assert-facts!	ASSERT-FACTS!		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:136
+D9	001111110	9	запустити-правило-на-факти-система-обґрунтувань	запустити-правило-на-факти-система-обґрунтувань	pravartana-niyama-upari-tathyāni-jtms	fire-rule-on-facts-jtms	FIRE-RULE-ON-FACTS-JTMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:137
+D9	001111111	9	фс-журнал-зв'язати-подія	фс-журнал-зв'язати-подія	fs-dinacaryā-bandha-ghaṭanā	fs-journal-bind-event	FS-JOURNAL-BIND-EVENT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:138
+D9	010000000	9	канон-закон-решта-правильний	канон-закон-решта-правильний	māna-niyama-śeṣa-samyak	canon-law-cdr-proper	CANON-LAW-CDR-PROPER		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:139
+D9	010000001	9	фс-зв'язки	фс-зв'язки	fs-bandhāḥ	fs-bindings	FS-BINDINGS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:140
+D9	010000010	9	фс-записати	фс-записати	fs-lekhana	fs-write	FS-WRITE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:141
+D9	010000011	9	обрізати-запис	обрізати-запис	cheda-praveśa	prune-entry	PRUNE-ENTRY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:142
+D9	010000100	9	запустити-система-обґрунтувань	запустити-система-обґрунтувань	pravartana-jtms	run-jtms	RUN-JTMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:143
+D9	010000101	9	запустити-правило-система-обґрунтувань-мульти	запустити-правило-система-обґрунтувань-мульти	pravartana-niyama-jtms-bahu	fire-rule-jtms-multi	FIRE-RULE-JTMS-MULTI		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:144
+D9	010000110	9	аналіз-перевірити	аналіз-перевірити	parīkṣā-parīkṣā	lint-check	LINT-CHECK		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:145
+D9	010000111	9	канон-закон-атом-пара	канон-закон-атом-пара	māna-niyama-aṇu-saṃyoga	canon-law-atom-cons	CANON-LAW-ATOM-CONS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:146
+D9	010001000	9	процес-результат-текст	процес-результат-текст	prakriyā-phala-lekha	process-result->text	PROCESS-RESULT->TEXT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:147
+D9	010001001	9	кліпс-визначити-правило-клаузи	кліпс-визначити-правило-клаузи	clips-defrule-vākya	clips-defrule->clauses	CLIPS-DEFRULE->CLAUSES		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:148
+D9	010001010	9	підтримки-від	підтримки-від	ādhāra-asya	supports-of	SUPPORTS-OF		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:149
+D9	010001011	9	запустити	запустити	pravartana	run	RUN		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:150
+D9	010001100	9	фс-корінь-адреса	фс-корінь-адреса	fs-mūla-pattā	fs-root-address	FS-ROOT-ADDRESS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:151
+D9	010001101	9	кліпс-перетворити-шаблон-список	кліпс-перетворити-шаблон-список	clips-parivartana-rūpa-śreṇī	clips-convert-template-list	CLIPS-CONVERT-TEMPLATE-LIST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:152
+D9	010001110	9	аналіз-всі	аналіз-всі	parīkṣā-sarva	lint-all	LINT-ALL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:153
+D9	010001111	9	кліпс-перетворити-шаблон	кліпс-перетворити-шаблон	clips-parivartana-rūpa	clips-convert-template	CLIPS-CONVERT-TEMPLATE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:154
+D9	010010000	9	кліпс-визначити-факти-клаузи	кліпс-визначити-факти-клаузи	clips-deffacts-vākya	clips-deffacts->clauses	CLIPS-DEFFACTS->CLAUSES		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:155
+D9	010010001	9	додати-нові-обґрунтований	додати-нові-обґрунтований	yoga-nava-sādhita	add-new-justified	ADD-NEW-JUSTIFIED		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:156
+D9	010010010	9	аналіз-ефекти	аналіз-ефекти	parīkṣā-prabhāva	lint-effects	LINT-EFFECTS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:157
+D9	010010011	9	обґрунтування-від	обґрунтування-від	hetavaḥ-asya	justifications-of	JUSTIFICATIONS-OF		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:158
+D9	010010100	9	канон-відповідність-з	канон-відповідність-з	māna-anurūpatā-tasmāt	canon-conformance-from	CANON-CONFORMANCE-FROM		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:159
+D9	010010101	9	фс-ревізія	фс-ревізія	fs-pariśodhana	fs-revision	FS-REVISION		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:160
+D9	010010110	9	фс-список	фс-список	fs-śreṇī	fs-list	FS-LIST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:161
+D9	010010111	9	фс-серіалізувати-об'єкт	фс-серіалізувати-об'єкт	fs-anukrama-vastu	fs-serialize-object	FS-SERIALIZE-OBJECT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:162
+D9	010011000	9	фс-серіалізувати-корінь	фс-серіалізувати-корінь	fs-anukrama-mūla	fs-serialize-root	FS-SERIALIZE-ROOT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:163
+D9	010011001	9	мапа-факт-від	мапа-факт-від	māpa-tathya-asya	map-fact-of	MAP-FACT-OF		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:164
+D9	010011010	9	аналіз-голова	аналіз-голова	parīkṣā-ādi	lint-head	LINT-HEAD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:165
+D9	010011011	9	канон-відповідність-результат	канон-відповідність-результат	māna-anurūpatā-phala	canon-conformance-result	CANON-CONFORMANCE-RESULT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:166
+D9	010011100	9	канон-закон-перше-пара	канон-закон-перше-пара	māna-niyama-ādi-saṃyoga	canon-law-car-cons	CANON-LAW-CAR-CONS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:167
+D9	010011101	9	обґрунтований-член?	обґрунтований-член?	sādhita-sadasya	justified-member?	JUSTIFIED-MEMBER?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:168
+D9	010011110	9	відкликати-факт!	відкликати-факт!	tathya-pratyāharaṇa-parivartana	retract-fact!	RETRACT-FACT!		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:169
+D9	010011111	9	запустити-правило-система-істини	запустити-правило-система-істини	pravartana-niyama-tms	fire-rule-tms	FIRE-RULE-TMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:170
+D9	010100000	9	кліпс-форма-клаузи	кліпс-форма-клаузи	clips-rūpa-vākya	clips-form->clauses	CLIPS-FORM->CLAUSES		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:171
+D9	010100001	9	фс-містить?	фс-містить?	fs-antarbhāva	fs-contains?	FS-CONTAINS?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:172
+D9	010100010	9	фс-об'єкт-пакет	фс-об'єкт-пакет	fs-vastu-puṭa	fs-object-package	FS-OBJECT-PACKAGE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:173
+D9	010100011	9	обрізати-всі-записи	обрізати-всі-записи	cheda-sarva-praveśāḥ	prune-all-entries	PRUNE-ALL-ENTRIES		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:174
+D9	010100100	9	аналіз-вкладеність	аналіз-вкладеність	parīkṣā-antarveśa	lint-nesting	LINT-NESTING		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:175
+D9	010100101	9	запустити-система-істини!	запустити-система-істини!	tms-parivartana-pravartana	run-tms!	RUN-TMS!		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:176
+D9	010100110	9	протокол-передавання-слухати-на	протокол-передавання-слухати-на	tcp-śravaṇa-upari	tcp-listen-on	TCP-LISTEN-ON		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:177
+D9	010100111	9	відкликати-факт-система-істини	відкликати-факт-система-істини	pratyāharaṇa-tathya-tms	retract-fact-tms	RETRACT-FACT-TMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:178
+D9	010101000	9	фс-відновити-корінь	фс-відновити-корінь	fs-punarnirmāṇa-mūla	fs-reconstruct-root	FS-RECONSTRUCT-ROOT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:179
+D9	010101001	9	видалити-обґрунтований	видалити-обґрунтований	apanayana-sādhita	remove-justified	REMOVE-JUSTIFIED		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:180
+D9	010101010	9	запустити-правила-на-факти	запустити-правила-на-факти	pravartana-niyamāḥ-upari-tathyāni	fire-rules-on-facts	FIRE-RULES-ON-FACTS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:181
+D9	010101011	9	факт-від	факт-від	tathya-asya	fact-of	FACT-OF		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:182
+D9	010101100	9	канон-закон-умова-перший-збіг-короткий-ланцюг	канон-закон-умова-перший-збіг-короткий-ланцюг	māna-niyama-krama-prathama-sāmyam-hrasva-parikrama	canon-law-cond-first-match-short-circuit	CANON-LAW-COND-FIRST-MATCH-SHORT-CIRCUIT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:183
+D9	010101101	9	непідтримані-факти	непідтримані-факти	anādhṛta-tathyāni	unsupported-facts	UNSUPPORTED-FACTS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:184
+D9	010101110	9	відкинути-непідтримані	відкинути-непідтримані	tyāga-anādhṛta	drop-unsupported	DROP-UNSUPPORTED		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:185
+D9	010101111	9	фс-пакет-поле	фс-пакет-поле	fs-puṭa-kṣetra	fs-package-field	FS-PACKAGE-FIELD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:186
+D9	010110000	9	запустити-правило-на-факти	запустити-правило-на-факти	pravartana-niyama-upari-tathyāni	fire-rule-on-facts	FIRE-RULE-ON-FACTS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:187
+D9	010110001	9	канон-закон-решта-крапковий	канон-закон-решта-крапковий	māna-niyama-śeṣa-bindu	canon-law-cdr-dotted	CANON-LAW-CDR-DOTTED		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:188
+D9	010110010	9	запустити-система-обґрунтувань-мульти	запустити-система-обґрунтувань-мульти	pravartana-jtms-bahu	run-jtms-multi	RUN-JTMS-MULTI		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:189
+D9	010110011	9	фс-читати	фс-читати	fs-paṭhana	fs-read	FS-READ		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:190
+D9	010110100	9	кліпс-визначити-шаблон-форма?	кліпс-визначити-шаблон-форма?	clips-deftemplate-rūpa	clips-deftemplate-form?	CLIPS-DEFTEMPLATE-FORM?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:191
+D9	010110101	9	запустити-правило-на-факти-система-істини	запустити-правило-на-факти-система-істини	pravartana-niyama-upari-tathyāni-tms	fire-rule-on-facts-tms	FIRE-RULE-ON-FACTS-TMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:192
+D9	010110110	9	протокол-передавання-записати-текст-байти	протокол-передавання-записати-текст-байти	tcp-lekhana-lekha-byte	tcp-write-text->bytes	TCP-WRITE-TEXT->BYTES		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:193
+D9	010110111	9	фс-журнал-повторити	фс-журнал-повторити	fs-dinacaryā-punarāvṛtti	fs-journal-replay	FS-JOURNAL-REPLAY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:194
+D9	010111000	9	кліпс-факт-клауза	кліпс-факт-клауза	clips-tathya-vākya	clips-fact-clause	CLIPS-FACT-CLAUSE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:195
+D9	010111001	9	відкликати-факт-система-обґрунтувань	відкликати-факт-система-обґрунтувань	pratyāharaṇa-tathya-jtms	retract-fact-jtms	RETRACT-FACT-JTMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:196
+D9	010111010	9	фс-десеріалізувати-журнал	фс-десеріалізувати-журнал	fs-pratyanukrama-dinacaryā	fs-deserialize-journal	FS-DESERIALIZE-JOURNAL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:197
+D9	010111011	9	канон-закон-порожній-список	канон-закон-порожній-список	māna-niyama-śūnya-śreṇī	canon-law-empty-list	CANON-LAW-EMPTY-LIST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:198
+D9	010111100	9	канон-закон-цитування-пригнічує-обчислення	канон-закон-цитування-пригнічує-обчислення	māna-niyama-svarūpa-nirodha-vicāraṇa	canon-law-quote-suppresses-evaluation	CANON-LAW-QUOTE-SUPPRESSES-EVALUATION		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:199
+D9	010111101	9	відкликати-факт-система-обґрунтувань!	відкликати-факт-система-обґрунтувань!	tathya-jtms-pratyāharaṇa-parivartana	retract-fact-jtms!	RETRACT-FACT-JTMS!		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:200
+D9	010111110	9	канон-відповідає?	канон-відповідає?	māna-anurūpa	canon-conforms?	CANON-CONFORMS?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:201
+D9	010111111	9	зібрати-вільні-змінні	зібрати-вільні-змінні	saṅgraha-mukta-calāḥ	collect-free-vars	COLLECT-FREE-VARS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:202
+D9	011000000	9	р-п-п-п-п-п-п	решта-від-перше-від-перше-від-перше-від-перше-від-перше-від-перше	śeṣa-ādi-ādi-ādi-ādi-ādi-ādi	cdaaaaaar	CDAAAAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:203
+D9	011000001	9	р-п-п-п-п-п-р	решта-від-перше-від-перше-від-перше-від-перше-від-перше-від-решта	śeṣa-ādi-ādi-ādi-ādi-ādi-śeṣa	cdaaaaadr	CDAAAAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:204
+D9	011000010	9	р-п-п-п-п-р-п	решта-від-перше-від-перше-від-перше-від-перше-від-решта-від-перше	śeṣa-ādi-ādi-ādi-ādi-śeṣa-ādi	cdaaaadar	CDAAAADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:205
+D9	011000011	9	р-п-п-п-п-р-р	решта-від-перше-від-перше-від-перше-від-перше-від-решта-від-решта	śeṣa-ādi-ādi-ādi-ādi-śeṣa-śeṣa	cdaaaaddr	CDAAAADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:206
+D9	011000100	9	р-п-п-п-р-п-п	решта-від-перше-від-перше-від-перше-від-решта-від-перше-від-перше	śeṣa-ādi-ādi-ādi-śeṣa-ādi-ādi	cdaaadaar	CDAAADAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:207
+D9	011000101	9	р-п-п-п-р-п-р	решта-від-перше-від-перше-від-перше-від-решта-від-перше-від-решта	śeṣa-ādi-ādi-ādi-śeṣa-ādi-śeṣa	cdaaadadr	CDAAADADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:208
+D9	011000110	9	р-п-п-п-р-р-п	решта-від-перше-від-перше-від-перше-від-решта-від-решта-від-перше	śeṣa-ādi-ādi-ādi-śeṣa-śeṣa-ādi	cdaaaddar	CDAAADDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:209
+D9	011000111	9	р-п-п-п-р-р-р	решта-від-перше-від-перше-від-перше-від-решта-від-решта-від-решта	śeṣa-ādi-ādi-ādi-śeṣa-śeṣa-śeṣa	cdaaadddr	CDAAADDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:210
+D9	011001000	9	р-п-п-р-п-п-п	решта-від-перше-від-перше-від-решта-від-перше-від-перше-від-перше	śeṣa-ādi-ādi-śeṣa-ādi-ādi-ādi	cdaadaaar	CDAADAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:211
+D9	011001001	9	р-п-п-р-п-п-р	решта-від-перше-від-перше-від-решта-від-перше-від-перше-від-решта	śeṣa-ādi-ādi-śeṣa-ādi-ādi-śeṣa	cdaadaadr	CDAADAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:212
+D9	011001010	9	р-п-п-р-п-р-п	решта-від-перше-від-перше-від-решта-від-перше-від-решта-від-перше	śeṣa-ādi-ādi-śeṣa-ādi-śeṣa-ādi	cdaadadar	CDAADADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:213
+D9	011001011	9	р-п-п-р-п-р-р	решта-від-перше-від-перше-від-решта-від-перше-від-решта-від-решта	śeṣa-ādi-ādi-śeṣa-ādi-śeṣa-śeṣa	cdaadaddr	CDAADADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:214
+D9	011001100	9	р-п-п-р-р-п-п	решта-від-перше-від-перше-від-решта-від-решта-від-перше-від-перше	śeṣa-ādi-ādi-śeṣa-śeṣa-ādi-ādi	cdaaddaar	CDAADDAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:215
+D9	011001101	9	р-п-п-р-р-п-р	решта-від-перше-від-перше-від-решта-від-решта-від-перше-від-решта	śeṣa-ādi-ādi-śeṣa-śeṣa-ādi-śeṣa	cdaaddadr	CDAADDADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:216
+D9	011001110	9	р-п-п-р-р-р-п	решта-від-перше-від-перше-від-решта-від-решта-від-решта-від-перше	śeṣa-ādi-ādi-śeṣa-śeṣa-śeṣa-ādi	cdaadddar	CDAADDDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:217
+D9	011001111	9	р-п-п-р-р-р-р	решта-від-перше-від-перше-від-решта-від-решта-від-решта-від-решта	śeṣa-ādi-ādi-śeṣa-śeṣa-śeṣa-śeṣa	cdaaddddr	CDAADDDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:218
+D9	011010000	9	р-п-р-п-п-п-п	решта-від-перше-від-решта-від-перше-від-перше-від-перше-від-перше	śeṣa-ādi-śeṣa-ādi-ādi-ādi-ādi	cdadaaaar	CDADAAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:219
+D9	011010001	9	р-п-р-п-п-п-р	решта-від-перше-від-решта-від-перше-від-перше-від-перше-від-решта	śeṣa-ādi-śeṣa-ādi-ādi-ādi-śeṣa	cdadaaadr	CDADAAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:220
+D9	011010010	9	р-п-р-п-п-р-п	решта-від-перше-від-решта-від-перше-від-перше-від-решта-від-перше	śeṣa-ādi-śeṣa-ādi-ādi-śeṣa-ādi	cdadaadar	CDADAADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:221
+D9	011010011	9	р-п-р-п-п-р-р	решта-від-перше-від-решта-від-перше-від-перше-від-решта-від-решта	śeṣa-ādi-śeṣa-ādi-ādi-śeṣa-śeṣa	cdadaaddr	CDADAADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:222
+D9	011010100	9	р-п-р-п-р-п-п	решта-від-перше-від-решта-від-перше-від-решта-від-перше-від-перше	śeṣa-ādi-śeṣa-ādi-śeṣa-ādi-ādi	cdadadaar	CDADADAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:223
+D9	011010101	9	р-п-р-п-р-п-р	решта-від-перше-від-решта-від-перше-від-решта-від-перше-від-решта	śeṣa-ādi-śeṣa-ādi-śeṣa-ādi-śeṣa	cdadadadr	CDADADADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:224
+D9	011010110	9	р-п-р-п-р-р-п	решта-від-перше-від-решта-від-перше-від-решта-від-решта-від-перше	śeṣa-ādi-śeṣa-ādi-śeṣa-śeṣa-ādi	cdadaddar	CDADADDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:225
+D9	011010111	9	р-п-р-п-р-р-р	решта-від-перше-від-решта-від-перше-від-решта-від-решта-від-решта	śeṣa-ādi-śeṣa-ādi-śeṣa-śeṣa-śeṣa	cdadadddr	CDADADDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:226
+D9	011011000	9	р-п-р-р-п-п-п	решта-від-перше-від-решта-від-решта-від-перше-від-перше-від-перше	śeṣa-ādi-śeṣa-śeṣa-ādi-ādi-ādi	cdaddaaar	CDADDAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:227
+D9	011011001	9	р-п-р-р-п-п-р	решта-від-перше-від-решта-від-решта-від-перше-від-перше-від-решта	śeṣa-ādi-śeṣa-śeṣa-ādi-ādi-śeṣa	cdaddaadr	CDADDAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:228
+D9	011011010	9	р-п-р-р-п-р-п	решта-від-перше-від-решта-від-решта-від-перше-від-решта-від-перше	śeṣa-ādi-śeṣa-śeṣa-ādi-śeṣa-ādi	cdaddadar	CDADDADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:229
+D9	011011011	9	р-п-р-р-п-р-р	решта-від-перше-від-решта-від-решта-від-перше-від-решта-від-решта	śeṣa-ādi-śeṣa-śeṣa-ādi-śeṣa-śeṣa	cdaddaddr	CDADDADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:230
+D9	011011100	9	р-п-р-р-р-п-п	решта-від-перше-від-решта-від-решта-від-решта-від-перше-від-перше	śeṣa-ādi-śeṣa-śeṣa-śeṣa-ādi-ādi	cdadddaar	CDADDDAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:231
+D9	011011101	9	р-п-р-р-р-п-р	решта-від-перше-від-решта-від-решта-від-решта-від-перше-від-решта	śeṣa-ādi-śeṣa-śeṣa-śeṣa-ādi-śeṣa	cdadddadr	CDADDDADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:232
+D9	011011110	9	р-п-р-р-р-р-п	решта-від-перше-від-решта-від-решта-від-решта-від-решта-від-перше	śeṣa-ādi-śeṣa-śeṣa-śeṣa-śeṣa-ādi	cdaddddar	CDADDDDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:233
+D9	011011111	9	р-п-р-р-р-р-р	решта-від-перше-від-решта-від-решта-від-решта-від-решта-від-решта	śeṣa-ādi-śeṣa-śeṣa-śeṣa-śeṣa-śeṣa	cdadddddr	CDADDDDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:234
+D9	011100000	9	р-р-п-п-п-п-п	решта-від-решта-від-перше-від-перше-від-перше-від-перше-від-перше	śeṣa-śeṣa-ādi-ādi-ādi-ādi-ādi	cddaaaaar	CDDAAAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:235
+D9	011100001	9	р-р-п-п-п-п-р	решта-від-решта-від-перше-від-перше-від-перше-від-перше-від-решта	śeṣa-śeṣa-ādi-ādi-ādi-ādi-śeṣa	cddaaaadr	CDDAAAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:236
+D9	011100010	9	р-р-п-п-п-р-п	решта-від-решта-від-перше-від-перше-від-перше-від-решта-від-перше	śeṣa-śeṣa-ādi-ādi-ādi-śeṣa-ādi	cddaaadar	CDDAAADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:237
+D9	011100011	9	р-р-п-п-п-р-р	решта-від-решта-від-перше-від-перше-від-перше-від-решта-від-решта	śeṣa-śeṣa-ādi-ādi-ādi-śeṣa-śeṣa	cddaaaddr	CDDAAADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:238
+D9	011100100	9	р-р-п-п-р-п-п	решта-від-решта-від-перше-від-перше-від-решта-від-перше-від-перше	śeṣa-śeṣa-ādi-ādi-śeṣa-ādi-ādi	cddaadaar	CDDAADAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:239
+D9	011100101	9	р-р-п-п-р-п-р	решта-від-решта-від-перше-від-перше-від-решта-від-перше-від-решта	śeṣa-śeṣa-ādi-ādi-śeṣa-ādi-śeṣa	cddaadadr	CDDAADADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:240
+D9	011100110	9	р-р-п-п-р-р-п	решта-від-решта-від-перше-від-перше-від-решта-від-решта-від-перше	śeṣa-śeṣa-ādi-ādi-śeṣa-śeṣa-ādi	cddaaddar	CDDAADDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:241
+D9	011100111	9	р-р-п-п-р-р-р	решта-від-решта-від-перше-від-перше-від-решта-від-решта-від-решта	śeṣa-śeṣa-ādi-ādi-śeṣa-śeṣa-śeṣa	cddaadddr	CDDAADDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:242
+D9	011101000	9	р-р-п-р-п-п-п	решта-від-решта-від-перше-від-решта-від-перше-від-перше-від-перше	śeṣa-śeṣa-ādi-śeṣa-ādi-ādi-ādi	cddadaaar	CDDADAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:243
+D9	011101001	9	р-р-п-р-п-п-р	решта-від-решта-від-перше-від-решта-від-перше-від-перше-від-решта	śeṣa-śeṣa-ādi-śeṣa-ādi-ādi-śeṣa	cddadaadr	CDDADAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:244
+D9	011101010	9	р-р-п-р-п-р-п	решта-від-решта-від-перше-від-решта-від-перше-від-решта-від-перше	śeṣa-śeṣa-ādi-śeṣa-ādi-śeṣa-ādi	cddadadar	CDDADADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:245
+D9	011101011	9	р-р-п-р-п-р-р	решта-від-решта-від-перше-від-решта-від-перше-від-решта-від-решта	śeṣa-śeṣa-ādi-śeṣa-ādi-śeṣa-śeṣa	cddadaddr	CDDADADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:246
+D9	011101100	9	р-р-п-р-р-п-п	решта-від-решта-від-перше-від-решта-від-решта-від-перше-від-перше	śeṣa-śeṣa-ādi-śeṣa-śeṣa-ādi-ādi	cddaddaar	CDDADDAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:247
+D9	011101101	9	р-р-п-р-р-п-р	решта-від-решта-від-перше-від-решта-від-решта-від-перше-від-решта	śeṣa-śeṣa-ādi-śeṣa-śeṣa-ādi-śeṣa	cddaddadr	CDDADDADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:248
+D9	011101110	9	р-р-п-р-р-р-п	решта-від-решта-від-перше-від-решта-від-решта-від-решта-від-перше	śeṣa-śeṣa-ādi-śeṣa-śeṣa-śeṣa-ādi	cddadddar	CDDADDDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:249
+D9	011101111	9	р-р-п-р-р-р-р	решта-від-решта-від-перше-від-решта-від-решта-від-решта-від-решта	śeṣa-śeṣa-ādi-śeṣa-śeṣa-śeṣa-śeṣa	cddaddddr	CDDADDDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:250
+D9	011110000	9	р-р-р-п-п-п-п	решта-від-решта-від-решта-від-перше-від-перше-від-перше-від-перше	śeṣa-śeṣa-śeṣa-ādi-ādi-ādi-ādi	cdddaaaar	CDDDAAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:251
+D9	011110001	9	р-р-р-п-п-п-р	решта-від-решта-від-решта-від-перше-від-перше-від-перше-від-решта	śeṣa-śeṣa-śeṣa-ādi-ādi-ādi-śeṣa	cdddaaadr	CDDDAAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:252
+D9	011110010	9	р-р-р-п-п-р-п	решта-від-решта-від-решта-від-перше-від-перше-від-решта-від-перше	śeṣa-śeṣa-śeṣa-ādi-ādi-śeṣa-ādi	cdddaadar	CDDDAADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:253
+D9	011110011	9	р-р-р-п-п-р-р	решта-від-решта-від-решта-від-перше-від-перше-від-решта-від-решта	śeṣa-śeṣa-śeṣa-ādi-ādi-śeṣa-śeṣa	cdddaaddr	CDDDAADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:254
+D9	011110100	9	р-р-р-п-р-п-п	решта-від-решта-від-решта-від-перше-від-решта-від-перше-від-перше	śeṣa-śeṣa-śeṣa-ādi-śeṣa-ādi-ādi	cdddadaar	CDDDADAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:255
+D9	011110101	9	р-р-р-п-р-п-р	решта-від-решта-від-решта-від-перше-від-решта-від-перше-від-решта	śeṣa-śeṣa-śeṣa-ādi-śeṣa-ādi-śeṣa	cdddadadr	CDDDADADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:256
+D9	011110110	9	р-р-р-п-р-р-п	решта-від-решта-від-решта-від-перше-від-решта-від-решта-від-перше	śeṣa-śeṣa-śeṣa-ādi-śeṣa-śeṣa-ādi	cdddaddar	CDDDADDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:257
+D9	011110111	9	р-р-р-п-р-р-р	решта-від-решта-від-решта-від-перше-від-решта-від-решта-від-решта	śeṣa-śeṣa-śeṣa-ādi-śeṣa-śeṣa-śeṣa	cdddadddr	CDDDADDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:258
+D9	011111000	9	р-р-р-р-п-п-п	решта-від-решта-від-решта-від-решта-від-перше-від-перше-від-перше	śeṣa-śeṣa-śeṣa-śeṣa-ādi-ādi-ādi	cddddaaar	CDDDDAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:259
+D9	011111001	9	р-р-р-р-п-п-р	решта-від-решта-від-решта-від-решта-від-перше-від-перше-від-решта	śeṣa-śeṣa-śeṣa-śeṣa-ādi-ādi-śeṣa	cddddaadr	CDDDDAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:260
+D9	011111010	9	р-р-р-р-п-р-п	решта-від-решта-від-решта-від-решта-від-перше-від-решта-від-перше	śeṣa-śeṣa-śeṣa-śeṣa-ādi-śeṣa-ādi	cddddadar	CDDDDADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:261
+D9	011111011	9	р-р-р-р-п-р-р	решта-від-решта-від-решта-від-решта-від-перше-від-решта-від-решта	śeṣa-śeṣa-śeṣa-śeṣa-ādi-śeṣa-śeṣa	cddddaddr	CDDDDADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:262
+D9	011111100	9	р-р-р-р-р-п-п	решта-від-решта-від-решта-від-решта-від-решта-від-перше-від-перше	śeṣa-śeṣa-śeṣa-śeṣa-śeṣa-ādi-ādi	cdddddaar	CDDDDDAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:263
+D9	011111101	9	р-р-р-р-р-п-р	решта-від-решта-від-решта-від-решта-від-решта-від-перше-від-решта	śeṣa-śeṣa-śeṣa-śeṣa-śeṣa-ādi-śeṣa	cdddddadr	CDDDDDADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:264
+D9	011111110	9	р-р-р-р-р-р-п	решта-від-решта-від-решта-від-решта-від-решта-від-решта-від-перше	śeṣa-śeṣa-śeṣa-śeṣa-śeṣa-śeṣa-ādi	cddddddar	CDDDDDDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:265
+D9	011111111	9	р-р-р-р-р-р-р	решта-від-решта-від-решта-від-решта-від-решта-від-решта-від-решта	śeṣa-śeṣa-śeṣa-śeṣa-śeṣa-śeṣa-śeṣa	cdddddddr	CDDDDDDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:266
+D9	100000000	9	п-п-п-п-п-п-п	перше-від-перше-від-перше-від-перше-від-перше-від-перше-від-перше	ādi-ādi-ādi-ādi-ādi-ādi-ādi	caaaaaaar	CAAAAAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:267
+D9	100000001	9	п-п-п-п-п-п-р	перше-від-перше-від-перше-від-перше-від-перше-від-перше-від-решта	ādi-ādi-ādi-ādi-ādi-ādi-śeṣa	caaaaaadr	CAAAAAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:268
+D9	100000010	9	п-п-п-п-п-р-п	перше-від-перше-від-перше-від-перше-від-перше-від-решта-від-перше	ādi-ādi-ādi-ādi-ādi-śeṣa-ādi	caaaaadar	CAAAAADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:269
+D9	100000011	9	п-п-п-п-п-р-р	перше-від-перше-від-перше-від-перше-від-перше-від-решта-від-решта	ādi-ādi-ādi-ādi-ādi-śeṣa-śeṣa	caaaaaddr	CAAAAADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:270
+D9	100000100	9	п-п-п-п-р-п-п	перше-від-перше-від-перше-від-перше-від-решта-від-перше-від-перше	ādi-ādi-ādi-ādi-śeṣa-ādi-ādi	caaaadaar	CAAAADAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:271
+D9	100000101	9	п-п-п-п-р-п-р	перше-від-перше-від-перше-від-перше-від-решта-від-перше-від-решта	ādi-ādi-ādi-ādi-śeṣa-ādi-śeṣa	caaaadadr	CAAAADADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:272
+D9	100000110	9	п-п-п-п-р-р-п	перше-від-перше-від-перше-від-перше-від-решта-від-решта-від-перше	ādi-ādi-ādi-ādi-śeṣa-śeṣa-ādi	caaaaddar	CAAAADDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:273
+D9	100000111	9	п-п-п-п-р-р-р	перше-від-перше-від-перше-від-перше-від-решта-від-решта-від-решта	ādi-ādi-ādi-ādi-śeṣa-śeṣa-śeṣa	caaaadddr	CAAAADDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:274
+D9	100001000	9	п-п-п-р-п-п-п	перше-від-перше-від-перше-від-решта-від-перше-від-перше-від-перше	ādi-ādi-ādi-śeṣa-ādi-ādi-ādi	caaadaaar	CAAADAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:275
+D9	100001001	9	п-п-п-р-п-п-р	перше-від-перше-від-перше-від-решта-від-перше-від-перше-від-решта	ādi-ādi-ādi-śeṣa-ādi-ādi-śeṣa	caaadaadr	CAAADAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:276
+D9	100001010	9	п-п-п-р-п-р-п	перше-від-перше-від-перше-від-решта-від-перше-від-решта-від-перше	ādi-ādi-ādi-śeṣa-ādi-śeṣa-ādi	caaadadar	CAAADADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:277
+D9	100001011	9	п-п-п-р-п-р-р	перше-від-перше-від-перше-від-решта-від-перше-від-решта-від-решта	ādi-ādi-ādi-śeṣa-ādi-śeṣa-śeṣa	caaadaddr	CAAADADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:278
+D9	100001100	9	п-п-п-р-р-п-п	перше-від-перше-від-перше-від-решта-від-решта-від-перше-від-перше	ādi-ādi-ādi-śeṣa-śeṣa-ādi-ādi	caaaddaar	CAAADDAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:279
+D9	100001101	9	п-п-п-р-р-п-р	перше-від-перше-від-перше-від-решта-від-решта-від-перше-від-решта	ādi-ādi-ādi-śeṣa-śeṣa-ādi-śeṣa	caaaddadr	CAAADDADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:280
+D9	100001110	9	п-п-п-р-р-р-п	перше-від-перше-від-перше-від-решта-від-решта-від-решта-від-перше	ādi-ādi-ādi-śeṣa-śeṣa-śeṣa-ādi	caaadddar	CAAADDDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:281
+D9	100001111	9	п-п-п-р-р-р-р	перше-від-перше-від-перше-від-решта-від-решта-від-решта-від-решта	ādi-ādi-ādi-śeṣa-śeṣa-śeṣa-śeṣa	caaaddddr	CAAADDDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:282
+D9	100010000	9	п-п-р-п-п-п-п	перше-від-перше-від-решта-від-перше-від-перше-від-перше-від-перше	ādi-ādi-śeṣa-ādi-ādi-ādi-ādi	caadaaaar	CAADAAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:283
+D9	100010001	9	п-п-р-п-п-п-р	перше-від-перше-від-решта-від-перше-від-перше-від-перше-від-решта	ādi-ādi-śeṣa-ādi-ādi-ādi-śeṣa	caadaaadr	CAADAAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:284
+D9	100010010	9	п-п-р-п-п-р-п	перше-від-перше-від-решта-від-перше-від-перше-від-решта-від-перше	ādi-ādi-śeṣa-ādi-ādi-śeṣa-ādi	caadaadar	CAADAADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:285
+D9	100010011	9	п-п-р-п-п-р-р	перше-від-перше-від-решта-від-перше-від-перше-від-решта-від-решта	ādi-ādi-śeṣa-ādi-ādi-śeṣa-śeṣa	caadaaddr	CAADAADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:286
+D9	100010100	9	п-п-р-п-р-п-п	перше-від-перше-від-решта-від-перше-від-решта-від-перше-від-перше	ādi-ādi-śeṣa-ādi-śeṣa-ādi-ādi	caadadaar	CAADADAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:287
+D9	100010101	9	п-п-р-п-р-п-р	перше-від-перше-від-решта-від-перше-від-решта-від-перше-від-решта	ādi-ādi-śeṣa-ādi-śeṣa-ādi-śeṣa	caadadadr	CAADADADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:288
+D9	100010110	9	п-п-р-п-р-р-п	перше-від-перше-від-решта-від-перше-від-решта-від-решта-від-перше	ādi-ādi-śeṣa-ādi-śeṣa-śeṣa-ādi	caadaddar	CAADADDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:289
+D9	100010111	9	п-п-р-п-р-р-р	перше-від-перше-від-решта-від-перше-від-решта-від-решта-від-решта	ādi-ādi-śeṣa-ādi-śeṣa-śeṣa-śeṣa	caadadddr	CAADADDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:290
+D9	100011000	9	п-п-р-р-п-п-п	перше-від-перше-від-решта-від-решта-від-перше-від-перше-від-перше	ādi-ādi-śeṣa-śeṣa-ādi-ādi-ādi	caaddaaar	CAADDAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:291
+D9	100011001	9	п-п-р-р-п-п-р	перше-від-перше-від-решта-від-решта-від-перше-від-перше-від-решта	ādi-ādi-śeṣa-śeṣa-ādi-ādi-śeṣa	caaddaadr	CAADDAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:292
+D9	100011010	9	п-п-р-р-п-р-п	перше-від-перше-від-решта-від-решта-від-перше-від-решта-від-перше	ādi-ādi-śeṣa-śeṣa-ādi-śeṣa-ādi	caaddadar	CAADDADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:293
+D9	100011011	9	п-п-р-р-п-р-р	перше-від-перше-від-решта-від-решта-від-перше-від-решта-від-решта	ādi-ādi-śeṣa-śeṣa-ādi-śeṣa-śeṣa	caaddaddr	CAADDADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:294
+D9	100011100	9	п-п-р-р-р-п-п	перше-від-перше-від-решта-від-решта-від-решта-від-перше-від-перше	ādi-ādi-śeṣa-śeṣa-śeṣa-ādi-ādi	caadddaar	CAADDDAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:295
+D9	100011101	9	п-п-р-р-р-п-р	перше-від-перше-від-решта-від-решта-від-решта-від-перше-від-решта	ādi-ādi-śeṣa-śeṣa-śeṣa-ādi-śeṣa	caadddadr	CAADDDADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:296
+D9	100011110	9	п-п-р-р-р-р-п	перше-від-перше-від-решта-від-решта-від-решта-від-решта-від-перше	ādi-ādi-śeṣa-śeṣa-śeṣa-śeṣa-ādi	caaddddar	CAADDDDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:297
+D9	100011111	9	п-п-р-р-р-р-р	перше-від-перше-від-решта-від-решта-від-решта-від-решта-від-решта	ādi-ādi-śeṣa-śeṣa-śeṣa-śeṣa-śeṣa	caadddddr	CAADDDDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:298
+D9	100100000	9	п-р-п-п-п-п-п	перше-від-решта-від-перше-від-перше-від-перше-від-перше-від-перше	ādi-śeṣa-ādi-ādi-ādi-ādi-ādi	cadaaaaar	CADAAAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:299
+D9	100100001	9	п-р-п-п-п-п-р	перше-від-решта-від-перше-від-перше-від-перше-від-перше-від-решта	ādi-śeṣa-ādi-ādi-ādi-ādi-śeṣa	cadaaaadr	CADAAAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:300
+D9	100100010	9	п-р-п-п-п-р-п	перше-від-решта-від-перше-від-перше-від-перше-від-решта-від-перше	ādi-śeṣa-ādi-ādi-ādi-śeṣa-ādi	cadaaadar	CADAAADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:301
+D9	100100011	9	п-р-п-п-п-р-р	перше-від-решта-від-перше-від-перше-від-перше-від-решта-від-решта	ādi-śeṣa-ādi-ādi-ādi-śeṣa-śeṣa	cadaaaddr	CADAAADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:302
+D9	100100100	9	п-р-п-п-р-п-п	перше-від-решта-від-перше-від-перше-від-решта-від-перше-від-перше	ādi-śeṣa-ādi-ādi-śeṣa-ādi-ādi	cadaadaar	CADAADAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:303
+D9	100100101	9	п-р-п-п-р-п-р	перше-від-решта-від-перше-від-перше-від-решта-від-перше-від-решта	ādi-śeṣa-ādi-ādi-śeṣa-ādi-śeṣa	cadaadadr	CADAADADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:304
+D9	100100110	9	п-р-п-п-р-р-п	перше-від-решта-від-перше-від-перше-від-решта-від-решта-від-перше	ādi-śeṣa-ādi-ādi-śeṣa-śeṣa-ādi	cadaaddar	CADAADDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:305
+D9	100100111	9	п-р-п-п-р-р-р	перше-від-решта-від-перше-від-перше-від-решта-від-решта-від-решта	ādi-śeṣa-ādi-ādi-śeṣa-śeṣa-śeṣa	cadaadddr	CADAADDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:306
+D9	100101000	9	п-р-п-р-п-п-п	перше-від-решта-від-перше-від-решта-від-перше-від-перше-від-перше	ādi-śeṣa-ādi-śeṣa-ādi-ādi-ādi	cadadaaar	CADADAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:307
+D9	100101001	9	п-р-п-р-п-п-р	перше-від-решта-від-перше-від-решта-від-перше-від-перше-від-решта	ādi-śeṣa-ādi-śeṣa-ādi-ādi-śeṣa	cadadaadr	CADADAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:308
+D9	100101010	9	п-р-п-р-п-р-п	перше-від-решта-від-перше-від-решта-від-перше-від-решта-від-перше	ādi-śeṣa-ādi-śeṣa-ādi-śeṣa-ādi	cadadadar	CADADADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:309
+D9	100101011	9	п-р-п-р-п-р-р	перше-від-решта-від-перше-від-решта-від-перше-від-решта-від-решта	ādi-śeṣa-ādi-śeṣa-ādi-śeṣa-śeṣa	cadadaddr	CADADADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:310
+D9	100101100	9	п-р-п-р-р-п-п	перше-від-решта-від-перше-від-решта-від-решта-від-перше-від-перше	ādi-śeṣa-ādi-śeṣa-śeṣa-ādi-ādi	cadaddaar	CADADDAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:311
+D9	100101101	9	п-р-п-р-р-п-р	перше-від-решта-від-перше-від-решта-від-решта-від-перше-від-решта	ādi-śeṣa-ādi-śeṣa-śeṣa-ādi-śeṣa	cadaddadr	CADADDADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:312
+D9	100101110	9	п-р-п-р-р-р-п	перше-від-решта-від-перше-від-решта-від-решта-від-решта-від-перше	ādi-śeṣa-ādi-śeṣa-śeṣa-śeṣa-ādi	cadadddar	CADADDDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:313
+D9	100101111	9	п-р-п-р-р-р-р	перше-від-решта-від-перше-від-решта-від-решта-від-решта-від-решта	ādi-śeṣa-ādi-śeṣa-śeṣa-śeṣa-śeṣa	cadaddddr	CADADDDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:314
+D9	100110000	9	п-р-р-п-п-п-п	перше-від-решта-від-решта-від-перше-від-перше-від-перше-від-перше	ādi-śeṣa-śeṣa-ādi-ādi-ādi-ādi	caddaaaar	CADDAAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:315
+D9	100110001	9	п-р-р-п-п-п-р	перше-від-решта-від-решта-від-перше-від-перше-від-перше-від-решта	ādi-śeṣa-śeṣa-ādi-ādi-ādi-śeṣa	caddaaadr	CADDAAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:316
+D9	100110010	9	п-р-р-п-п-р-п	перше-від-решта-від-решта-від-перше-від-перше-від-решта-від-перше	ādi-śeṣa-śeṣa-ādi-ādi-śeṣa-ādi	caddaadar	CADDAADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:317
+D9	100110011	9	п-р-р-п-п-р-р	перше-від-решта-від-решта-від-перше-від-перше-від-решта-від-решта	ādi-śeṣa-śeṣa-ādi-ādi-śeṣa-śeṣa	caddaaddr	CADDAADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:318
+D9	100110100	9	п-р-р-п-р-п-п	перше-від-решта-від-решта-від-перше-від-решта-від-перше-від-перше	ādi-śeṣa-śeṣa-ādi-śeṣa-ādi-ādi	caddadaar	CADDADAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:319
+D9	100110101	9	п-р-р-п-р-п-р	перше-від-решта-від-решта-від-перше-від-решта-від-перше-від-решта	ādi-śeṣa-śeṣa-ādi-śeṣa-ādi-śeṣa	caddadadr	CADDADADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:320
+D9	100110110	9	п-р-р-п-р-р-п	перше-від-решта-від-решта-від-перше-від-решта-від-решта-від-перше	ādi-śeṣa-śeṣa-ādi-śeṣa-śeṣa-ādi	caddaddar	CADDADDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:321
+D9	100110111	9	п-р-р-п-р-р-р	перше-від-решта-від-решта-від-перше-від-решта-від-решта-від-решта	ādi-śeṣa-śeṣa-ādi-śeṣa-śeṣa-śeṣa	caddadddr	CADDADDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:322
+D9	100111000	9	п-р-р-р-п-п-п	перше-від-решта-від-решта-від-решта-від-перше-від-перше-від-перше	ādi-śeṣa-śeṣa-śeṣa-ādi-ādi-ādi	cadddaaar	CADDDAAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:323
+D9	100111001	9	п-р-р-р-п-п-р	перше-від-решта-від-решта-від-решта-від-перше-від-перше-від-решта	ādi-śeṣa-śeṣa-śeṣa-ādi-ādi-śeṣa	cadddaadr	CADDDAADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:324
+D9	100111010	9	п-р-р-р-п-р-п	перше-від-решта-від-решта-від-решта-від-перше-від-решта-від-перше	ādi-śeṣa-śeṣa-śeṣa-ādi-śeṣa-ādi	cadddadar	CADDDADAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:325
+D9	100111011	9	п-р-р-р-п-р-р	перше-від-решта-від-решта-від-решта-від-перше-від-решта-від-решта	ādi-śeṣa-śeṣa-śeṣa-ādi-śeṣa-śeṣa	cadddaddr	CADDDADDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:326
+D9	100111100	9	п-р-р-р-р-п-п	перше-від-решта-від-решта-від-решта-від-решта-від-перше-від-перше	ādi-śeṣa-śeṣa-śeṣa-śeṣa-ādi-ādi	caddddaar	CADDDDAAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:327
+D9	100111101	9	п-р-р-р-р-п-р	перше-від-решта-від-решта-від-решта-від-решта-від-перше-від-решта	ādi-śeṣa-śeṣa-śeṣa-śeṣa-ādi-śeṣa	caddddadr	CADDDDADR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:328
+D9	100111110	9	п-р-р-р-р-р-п	перше-від-решта-від-решта-від-решта-від-решта-від-решта-від-перше	ādi-śeṣa-śeṣa-śeṣa-śeṣa-śeṣa-ādi	cadddddar	CADDDDDAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:329
+D9	100111111	9	п-р-р-р-р-р-р	перше-від-решта-від-решта-від-решта-від-решта-від-решта-від-решта	ādi-śeṣa-śeṣa-śeṣa-śeṣa-śeṣa-śeṣa	caddddddr	CADDDDDDR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:330
+D9	101000000	9	додати-обґрунтування	додати-обґрунтування	yoga-hetu	add-justification	ADD-JUSTIFICATION		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:331
+D9	101000001	9	аналіз-складність	аналіз-складність	parīkṣā-jaṭilatā	lint-complexity	LINT-COMPLEXITY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:332
+D9	101000010	9	запустити-правила-на-факти-система-істини	запустити-правила-на-факти-система-істини	pravartana-niyamāḥ-upari-tathyāni-tms	fire-rules-on-facts-tms	FIRE-RULES-ON-FACTS-TMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:333
+D9	101000011	9	ствердити-факт-система-істини!	ствердити-факт-система-істини!	pratijñā-tathya-tms	assert-fact-tms!	ASSERT-FACT-TMS!		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:334
+D9	101000100	9	канон-закон-виконаний	канон-закон-виконаний	māna-niyama-siddha	canon-law-satisfied	CANON-LAW-SATISFIED		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:335
+D9	101000101	9	протокол-передавання-записати-через-сирий	протокол-передавання-записати-через-сирий	tcp-lekhana-mārgeṇa-akṛta	tcp-write-via-raw	TCP-WRITE-VIA-RAW		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:336
+D9	101000110	9	фс-десеріалізувати-об'єкт	фс-десеріалізувати-об'єкт	fs-pratyanukrama-vastu	fs-deserialize-object	FS-DESERIALIZE-OBJECT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:337
+D9	101000111	9	кліпс-перетворити-змінні	кліпс-перетворити-змінні	clips-parivartana-calāḥ	clips-convert-vars	CLIPS-CONVERT-VARS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:338
+D9	101001000	9	запустити-правило	запустити-правило	pravartana-niyama	fire-rule	FIRE-RULE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:339
+D9	101001001	9	запустити-правило-система-обґрунтувань	запустити-правило-система-обґрунтувань	pravartana-niyama-jtms	fire-rule-jtms	FIRE-RULE-JTMS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:340
+D9	101001010	9	крайній-час-після-нс	крайній-час-після-нс	avadhi-anantaram-ns	deadline-after-ns	DEADLINE-AFTER-NS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:341
+D9	101001011	9	пояснити-доказ	пояснити-доказ	vyākhyā-pramāṇa	explain-proof	EXPLAIN-PROOF		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:342
+D9	101001100	9	мапа-список	мапа-список	māpa-śreṇī	map->list	MAP->LIST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:343
+D9	101001101	9	крайній-час-досягнуто-у?	крайній-час-досягнуто-у?	avadhi-prāpta-sthāne	deadline-reached-at?	DEADLINE-REACHED-AT?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:344
+D9	101001110	9	міркувати	міркувати	tarka	reason	REASON		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:345
+D9	101001111	9	часовий-пояс-визначити	часовий-пояс-визначити	kāla-kṣetra-jñāna	timezone-detect	TIMEZONE-DETECT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:346
+D9	101010000	9	уніфікувати	уніфікувати	ekīkaraṇa	unify	UNIFY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:347
+D9	101010001	9	довести-цілі	довести-цілі	sādhana-lakṣyāṇi	prove-goals	PROVE-GOALS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:348
+D9	101010010	9	модуль-відомий?	модуль-відомий?	aṃśa-jñāta	module-known?	MODULE-KNOWN?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:349
+D9	101010011	9	доказ-метод	доказ-метод	pramāṇa-vidhi	evidence-method	EVIDENCE-METHOD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:350
+D9	101010100	9	намір-ціль	намір-ціль	abhiprāya-lakṣya	intent-goal	INTENT-GOAL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:351
+D9	101010101	9	минуло-нс	минуло-нс	gata-ns	elapsed-ns	ELAPSED-NS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:352
+D9	101010110	9	доказ?	доказ?	pramāṇa-lekha	evidence?	EVIDENCE?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:353
+D9	101010111	9	вектор-кількість	вектор-кількість	samūha-saṅkhyā	vec-count	VEC-COUNT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:354
+D9	101011000	9	вектор-список	вектор-список	samūha-śreṇī	vec->list	VEC->LIST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:355
+D9	101011001	9	зібрати-факти-про	зібрати-факти-про	saṅgraha-tathyāni-viṣaye	collect-facts-about	COLLECT-FACTS-ABOUT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:356
+D9	101011010	9	спостереження?	спостереження?	nirīkṣaṇa	observation?	OBSERVATION?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:357
+D9	101011011	9	довести-ціль	довести-ціль	sādhana-lakṣya	prove-goal	PROVE-GOAL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:358
+D9	101011100	9	описати	описати	varṇana	describe	DESCRIBE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:359
+D9	101011101	9	вектор-додати	вектор-додати	samūha-niveśana	vec-conj	VEC-CONJ		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:360
+D9	101011110	9	узгоджений-час-зараз	узгоджений-час-зараз	utc-idānīm	utc-now	UTC-NOW		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:361
+D9	101011111	9	є-факт?	є-факт?	asti-tathya	is-fact?	IS-FACT?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:362
+D9	101100000	9	перевірити-конфлікт?	перевірити-конфлікт?	parīkṣā-virodha	check-conflict?	CHECK-CONFLICT?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:363
+D9	101100001	9	підтверджувальний-доказ	підтверджувальний-доказ	ādhāraka-pramāṇa	supporting-evidence	SUPPORTING-EVIDENCE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:364
+D9	101100010	9	мапа-містить?	мапа-містить?	māpa-antarbhāva	map-contains?	MAP-CONTAINS?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:365
+D9	101100011	9	мапа-порожній	мапа-порожній	māpa-śūnya	map-empty	MAP-EMPTY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:366
+D9	101100100	9	змінна?	змінна?	cala	var?	VAR?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:367
+D9	101100101	9	мапа-отримати	мапа-отримати	māpa-grahaṇa	map-get	MAP-GET		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:368
+D9	101100110	9	твердження-твердження	твердження-твердження	pratijñā-vākya	claim-statement	CLAIM-STATEMENT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:369
+D9	101100111	9	міркувати-пояснити	міркувати-пояснити	tarka-vyākhyā	reason-explain	REASON-EXPLAIN		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:370
+D9	101101000	9	крайній-час-досягнуто?	крайній-час-досягнуто?	avadhi-prāpta	deadline-reached?	DEADLINE-REACHED?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:371
+D9	101101001	9	застосувати-підстановка	застосувати-підстановка	prayoga-ādeśa	apply-subst	APPLY-SUBST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:372
+D9	101101010	9	твердження-перевірка	твердження-перевірка	pratijñā-parīkṣā	claim-review	CLAIM-REVIEW		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:373
+D9	101101011	9	юнікс-час-спостереження-узгоджений-час	юнікс-час-спостереження-узгоджений-час	unix-kāla-nirīkṣaṇa-utc	unix-time-observation->utc	UNIX-TIME-OBSERVATION->UTC		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:374
+D9	101101100	9	намір?	намір?	abhiprāya	intent?	INTENT?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:375
+D9	101101101	9	вектор-порожній	вектор-порожній	samūha-śūnya	vec-empty	VEC-EMPTY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:376
+D9	101101110	9	мапа-вставити	мапа-вставити	māpa-niveśana	map-insert	MAP-INSERT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:377
+D9	101101111	9	походження	походження	udbhava	provenance	PROVENANCE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:378
+D9	101110000	9	джерело-від	джерело-від	srotas-asya	source-of	SOURCE-OF		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:379
+D9	101110001	9	часовий-пояс-ім'я	часовий-пояс-ім'я	kāla-kṣetra-nāma	timezone-name	TIMEZONE-NAME		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:380
+D9	101110010	9	логічна-змінна	логічна-змінна	tārkika-cala	logic-var	LOGIC-VAR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:381
+D9	101110011	9	містить-атом?	містить-атом?	antarbhāva-aṇu	contains-atom?	CONTAINS-ATOM?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:382
+D9	101110100	9	пройти	пройти	gamanam	walk	WALK		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:383
+D9	101110101	9	входить-перевірити?	входить-перевірити?	vartate-parīkṣā	occurs-check?	OCCURS-CHECK?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:384
+D9	101110110	9	узгоджений-час-з-юнікс	узгоджений-час-з-юнікс	utc-tasmāt-unix	utc-from-unix	UTC-FROM-UNIX		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:385
+D9	101110111	9	твердження?	твердження?	pratijñā	claim?	CLAIM?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:386
+D9	101111000	9	спостереження-твердження	спостереження-твердження	nirīkṣaṇa-vākya	observation-statement	OBSERVATION-STATEMENT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:387
+D9	101111001	9	монотонний-мс	монотонний-мс	eka-ms	mono-ms	MONO-MS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:388
+D9	101111010	9	міркувати-у	міркувати-у	tarka-madhye	reason-in	REASON-IN		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:389
+D9	101111011	9	вектор-з-список	вектор-з-список	samūha-tasmāt-śreṇī	vec-from-list	VEC-FROM-LIST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:390
+D9	101111100	9	вперед-у	вперед-у	agre-madhye	forward-in	FORWARD-IN		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:391
+D9	101111101	9	часовий-пояс-зсув-секунди	часовий-пояс-зсув-секунди	kāla-kṣetra-antara-sekanda	timezone-offset-seconds	TIMEZONE-OFFSET-SECONDS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:392
+D9	101111110	9	мілісекунди-з-наносекунди	мілісекунди-з-наносекунди	millisekanda-tasmāt-nanosekanda	milliseconds-from-nanoseconds	MILLISECONDS-FROM-NANOSECONDS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:393
+D9	101111111	9	доказ-підсумок	доказ-підсумок	pramāṇa-pariṇāma	evidence-outcome	EVIDENCE-OUTCOME		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:394
+D9	110000000	9	крайній-час-з	крайній-час-з	avadhi-tasmāt	deadline-from	DEADLINE-FROM		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:395
+D9	110000001	9	інтернет-час-синхронізувати	інтернет-час-синхронізувати	antarjāla-kāla-samanvaya	internet-time-sync	INTERNET-TIME-SYNC		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:396
+D9	110000010	9	вектор-н-тий	вектор-н-тий	samūha-kramāṅka	vec-nth	VEC-NTH		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:397
+D9	110000011	9	модуль-клаузи-зараз	модуль-клаузи-зараз	aṃśa-vākya-idānīm	module-clauses-now	MODULE-CLAUSES-NOW		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:398
+D9	110000100	9	відкрити-ресурс	відкрити-ресурс	srotas-udghāṭana	open	OPEN		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:399
+D9	110000101	9	закрити-ресурс	закрити-ресурс	srotas-samāpana	close	CLOSE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:400
+D9	110000110	9	вилучити-внутрішній-обробник	вилучити-внутрішній-обробник	dehandler	dehandler	DEHANDLER		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:401
+D9	110000111	9	інтерфейс-зовнішніх-функцій-виклик	інтерфейс-зовнішніх-функцій-виклик	ffi-āhvāna	ffi-call	FFI-CALL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:402
+D9	110001000	9	ціла-форма	ціла-форма	&whole	&whole	&WHOLE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:403
+D9	110001001	9	символ-макрос	символ-макрос	saṅketa-macro	symbol-macro	SYMBOL-MACRO		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:404
+D9	110001010	9	макрос-функція	макрос-функція	macro-phalana	macro-function	MACRO-FUNCTION		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:405
+D9	110001011	9	компілятор-макрос	компілятор-макрос	saṅkalaka-macro	compiler-macro	COMPILER-MACRO		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:406
+D9	110001100	9	об'єднання-на-місці	об'єднання-на-місці	nunion	nunion	NUNION		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:407
+D9	110001101	9	визначити-компілятор-макрос	визначити-компілятор-макрос	nirvacana-saṅkalaka-macro	define-compiler-macro	DEFINE-COMPILER-MACRO		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:408
+D9	110001110	9	з-відкрити-файл	з-відкрити-файл	saha-udghāṭana-sañcikā	with-open-file	WITH-OPEN-FILE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:409
+D9	110001111	9	аргументи	аргументи	yukti-śreṇī	arglist	ARGLIST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:410
+D9	110010000	9	рядок-головний-елемент-масиву	рядок-головний-елемент-масиву	paṅkti-mukhya-aref	row-major-aref	ROW-MAJOR-AREF		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:411
+D9	110010001	9	визначити-символ-макрос	визначити-символ-макрос	nirvacana-saṅketa-macro	define-symbol-macro	DEFINE-SYMBOL-MACRO		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:412
+D9	110010010	9	помилка-якщо-не-помилка	помилка-якщо-не-помилка	doṣa-yadi-na-doṣa	error-if-not-error	ERROR-IF-NOT-ERROR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:413
+D9	110010011	9	вести-протокол-сеансу	вести-протокол-сеансу	dribble	dribble	DRIBBLE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:414
+D9	110010100	9	обернути-додати-на-місці	обернути-додати-на-місці	nreconc	nreconc	NRECONC		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:415
+D9	110010101	9	визначити-умова	визначити-умова	nirvacana-avasthā	define-condition	DEFINE-CONDITION		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:416
+D9	110010110	9	визначити-структуру	визначити-структуру	defstruct	defstruct	DEFSTRUCT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:417
+D9	110010111	9	визначити-тип	визначити-тип	deftype	deftype	DEFTYPE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:418
+D9	110011000	9	зарезервований-слот-110011000	зарезервований-слот-110011000	retired-reserved-slot-110011000	retired-reserved-slot-110011000	RETIRED-RESERVED-SLOT-110011000		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:419
+D9	110011001	9	цілий-32-буфер	цілий-32-буфер	i32-sañcaya	i32-buffer	I32-BUFFER		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:420
+D9	110011010	9	числовий-буфер-довжина	числовий-буфер-довжина	saṅkhyā-sañcaya-pramāṇa	numeric-buffer-length	NUMERIC-BUFFER-LENGTH		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:421
+D9	110011011	9	числовий-буфер?	числовий-буфер?	saṅkhyā-sañcaya	numeric-bufferp	NUMERIC-BUFFERP		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:422
+D9	110011100	9	рядок-порожній?	рядок-порожній?	śabda-śūnya	string-empty?	STRING-EMPTY?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:423
+D9	110011101	9	рядок-решта	рядок-решта	śabda-śeṣa	string-rest	STRING-REST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:424
+D9	110011110	9	рядок-додати	рядок-додати	śabda-saṅkalana	string-append	STRING-APPEND		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:425
+D9	110011111	9	числовий-буфер-мапа	числовий-буфер-мапа	saṅkhyā-sañcaya-māpa	numeric-buffer-map	NUMERIC-BUFFER-MAP		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:426
+D9	110100000	9	числовий-буфер-тип	числовий-буфер-тип	saṅkhyā-sañcaya-prakāra	numeric-buffer-type	NUMERIC-BUFFER-TYPE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:427
+D9	110100001	9	дійсний-32-буфер	дійсний-32-буфер	f32-sañcaya	f32-buffer	F32-BUFFER		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:428
+D9	110100010	9	рядок-довжина	рядок-довжина	śabda-pramāṇa	string-length	STRING-LENGTH		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:429
+D9	110100011	9	рядок-зріз	рядок-зріз	śabda-khaṇḍa	string-slice	STRING-SLICE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:430
+D9	110100100	9	зарезервований-слот-110100100	зарезервований-слот-110100100	retired-reserved-slot-110100100	retired-reserved-slot-110100100	RETIRED-RESERVED-SLOT-110100100		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:431
+D9	110100101	9	числовий-рівність	числовий-рівність	saṅkhyā-samatā	numeric-equality	NUMERIC-EQUALITY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:432
+D9	110100110	9	рядок?	рядок?	śabda	stringp	STRINGP		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:433
+D9	110100111	9	числовий-буфер-посилання	числовий-буфер-посилання	saṅkhyā-sañcaya-sandarbha	numeric-buffer-ref	NUMERIC-BUFFER-REF		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:434
+D9	110101000	9	рядок-містить?	рядок-містить?	śabda-antarbhāva	string-contains?	STRING-CONTAINS?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:435
+D9	110101001	9	читати-всі	читати-всі	paṭhana-sarva	read-all	READ-ALL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:436
+D9	110101010	9	рядок-префікс?	рядок-префікс?	śabda-upasarga	string-prefix?	STRING-PREFIX?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:437
+D9	110101011	9	рядок-перший	рядок-перший	śabda-prathama	string-first	STRING-FIRST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:438
+D9	110101100	9	символ?	символ?	saṅketa	symbol?	SYMBOL?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:439
+D9	110101101	9	відповідь-послабити	відповідь-послабити	uttara-durbala	answer-weaken	ANSWER-WEAKEN		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:440
+D9	110101110	9	тотожність	тотожність	tādātmya	identity	IDENTITY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:441
+D9	110101111	9	процес-запустити	процес-запустити	prakriyā-pravartana	process-run	PROCESS-RUN		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:442
+D9	110110000	9	потік-останній	потік-останній	sūtra-antya	thread-last	THREAD-LAST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:443
+D9	110110001	9	відповідь-рівність	відповідь-рівність	uttara-samatā	answer-eq	ANSWER-EQ		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:444
+D9	110110010	9	відповідь-або	відповідь-або	uttara-vā	answer-or	ANSWER-OR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:445
+D9	110110011	9	протокол-передавання-записати	протокол-передавання-записати	tcp-lekhana	tcp-write	TCP-WRITE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:446
+D9	110110100	9	відповідь-і	відповідь-і	uttara-ca	answer-and	ANSWER-AND		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:447
+D9	110110101	9	п'ятий	п'ятий	pañcama	fifth	FIFTH		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:448
+D9	110110110	9	двійковий	двійковий	dvimāna	binary	BINARY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:449
+D9	110110111	9	читати-файл	читати-файл	paṭhana-sañcikā	read-file	READ-FILE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:450
+D9	110111000	9	створити-символ	створити-символ	gensym	gensym	GENSYM		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:451
+D9	110111001	9	число-рядок	число-рядок	saṅkhyā-śabda	number->string	NUMBER->STRING		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:452
+D9	110111010	9	цілий-корінь	цілий-корінь	pūrṇamūla	isqrt	ISQRT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:453
+D9	110111011	9	відповідь-не	відповідь-не	uttara-na	answer-not	ANSWER-NOT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:454
+D9	110111100	9	записати-файл	записати-файл	lekhana-sañcikā	write-file	WRITE-FILE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:455
+D9	110111101	9	протокол-передавання-слухати	протокол-передавання-слухати	tcp-śravaṇa	tcp-listen	TCP-LISTEN		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:456
+D9	110111110	9	протокол-передавання-читати	протокол-передавання-читати	tcp-paṭhana	tcp-read	TCP-READ		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:457
+D9	110111111	9	частка-остача	частка-остача	bhāga-saha-śeṣa	divmod	DIVMOD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:458
+D9	111000000	9	відповідь-атом	відповідь-атом	uttara-aṇu	answer-atom	ANSWER-ATOM		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:459
+D9	111000001	9	потік-перший	потік-перший	sūtra-prathama	thread-first	THREAD-FIRST		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:460
+D9	111000010	9	науковий-константа-ім'я	науковий-константа-ім'я	vaijñānika-dhruva-nāma	scientific-constant-name	SCIENTIFIC-CONSTANT-NAME		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:461
+D9	111000011	9	одиниця-виміру?	одиниця-виміру?	māna-ekaka	unit?	UNIT?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:462
+D9	111000100	9	одиниця-добуток	одиниця-добуток	ekaka-guṇita	unit-product	UNIT-PRODUCT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:463
+D9	111000101	9	величина?	величина?	rāśi	quantity?	QUANTITY?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:464
+D9	111000110	9	порада-рішення-у-світ	порада-рішення-у-світ	upadeśa-nirṇaya-madhye-jagat	advice-decision-in-world	ADVICE-DECISION-IN-WORLD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:465
+D9	111000111	9	світ-метадані	світ-метадані	jagat-paridatta	world-metadata	WORLD-METADATA		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:466
+D9	111001000	9	порожній-світ	порожній-світ	śūnya-jagat	empty-world	EMPTY-WORLD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:467
+D9	111001001	9	науковий-константа-вид	науковий-константа-вид	vaijñānika-dhruva-jāti	scientific-constant-kind	SCIENTIFIC-CONSTANT-KIND		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:468
+D9	111001010	9	світ-відкликати	світ-відкликати	jagat-pratyāharaṇa	world-retract	WORLD-RETRACT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:469
+D9	111001011	9	світ-глибина	світ-глибина	jagat-gāmbhīrya	world-depth	WORLD-DEPTH		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:470
+D9	111001100	9	створити-розмірність	створити-розмірність	nirmāṇa-āyāma	make-dimension	MAKE-DIMENSION		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:471
+D9	111001101	9	розмірність-показник	розмірність-показник	āyāma-ghāta	dimension-exponent	DIMENSION-EXPONENT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:472
+D9	111001110	9	одиниця-частка	одиниця-частка	ekaka-bhāga	unit-quotient	UNIT-QUOTIENT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:473
+D9	111001111	9	створити-величина	створити-величина	nirmāṇa-rāśi	make-quantity	MAKE-QUANTITY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:474
+D9	111010000	9	розмірність?	розмірність?	āyāma	dimension?	DIMENSION?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:475
+D9	111010001	9	створити-одиниця	створити-одиниця	nirmāṇa-ekaka	make-unit	MAKE-UNIT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:476
+D9	111010010	9	науковий-константа-стан	науковий-константа-стан	vaijñānika-dhruva-avasthā	scientific-constant-status	SCIENTIFIC-CONSTANT-STATUS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:477
+D9	111010011	9	величина-добуток	величина-добуток	rāśi-guṇita	quantity-product	QUANTITY-PRODUCT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:478
+D9	111010100	9	світ-журнал	світ-журнал	jagat-dinacaryā	world-journal	WORLD-JOURNAL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:479
+D9	111010101	9	світ-повідомити	світ-повідомити	jagat-jñāpana	world-tell	WORLD-TELL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:480
+D9	111010110	9	світ-клаузи	світ-клаузи	jagat-vākya	world-clauses	WORLD-CLAUSES		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:481
+D9	111010111	9	науковий-константа-значення	науковий-константа-значення	vaijñānika-dhruva-mūlya	scientific-constant-value	SCIENTIFIC-CONSTANT-VALUE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:482
+D9	111011000	9	порадити-всі-світ	порадити-всі-світ	upadeśa-sarva-jagat	advise-all-world	ADVISE-ALL-WORLD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:483
+D9	111011001	9	науковий-константа-одиниця	науковий-константа-одиниця	vaijñānika-dhruva-ekaka	scientific-constant-unit	SCIENTIFIC-CONSTANT-UNIT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:484
+D9	111011010	9	повідомити-знання	повідомити-знання	jñāpana-jñāna	tell-knowledge	TELL-KNOWLEDGE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:485
+D9	111011011	9	порада-всі-рішення-у-світ	порада-всі-рішення-у-світ	upadeśa-sarva-nirṇaya-madhye-jagat	advice-all-decision-in-world	ADVICE-ALL-DECISION-IN-WORLD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:486
+D9	111011100	9	одиниця-розмірності	одиниця-розмірності	ekaka-āyāmāḥ	unit-dimensions	UNIT-DIMENSIONS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:487
+D9	111011101	9	наука-джерело?	наука-джерело?	vijñāna-srotas	science-source?	SCIENCE-SOURCE?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:488
+D9	111011110	9	імпорт-знання-пакет-світ	імпорт-знання-пакет-світ	āyāta-jñāna-puṭa-jagat	import-knowledge-package-world	IMPORT-KNOWLEDGE-PACKAGE-WORLD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:489
+D9	111011111	9	світ-у-глибина	світ-у-глибина	jagat-sthāne-gāmbhīrya	world-at-depth	WORLD-AT-DEPTH		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:490
+D9	111100000	9	світ-модуль-відомий?	світ-модуль-відомий?	jagat-aṃśa-jñāta	world-module-known?	WORLD-MODULE-KNOWN?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:491
+D9	111100001	9	створити-світ	створити-світ	nirmāṇa-jagat	make-world	MAKE-WORLD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:492
+D9	111100010	9	світ-вміст-адреса	світ-вміст-адреса	jagat-viṣaya-pattā	world-content-address	WORLD-CONTENT-ADDRESS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:493
+D9	111100011	9	величина-частка	величина-частка	rāśi-bhāga	quantity-quotient	QUANTITY-QUOTIENT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:494
+D9	111100100	9	світ-модуль-події	світ-модуль-події	jagat-aṃśa-ghaṭanāḥ	world-module-events	WORLD-MODULE-EVENTS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:495
+D9	111100101	9	світ-різниця	світ-різниця	jagat-bheda	world-diff	WORLD-DIFF		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:496
+D9	111100110	9	визначити-модуль	визначити-модуль	defmodule	defmodule	DEFMODULE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:497
+D9	111100111	9	науковий-константа-клаузи	науковий-константа-клаузи	vaijñānika-dhruva-vākya	scientific-constant->clauses	SCIENTIFIC-CONSTANT->CLAUSES		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:498
+D9	111101000	9	величина-значення	величина-значення	rāśi-mūlya	quantity-value	QUANTITY-VALUE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:499
+D9	111101001	9	міркувати-у-світ	міркувати-у-світ	tarka-madhye-jagat	reason-in-world	REASON-IN-WORLD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:500
+D9	111101010	9	світ-спільний-предок	світ-спільний-предок	jagat-sāmānya-pūrvaja	world-common-ancestor	WORLD-COMMON-ANCESTOR		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:501
+D9	111101011	9	вперед-у-світ	вперед-у-світ	agre-madhye-jagat	forward-in-world	FORWARD-IN-WORLD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:502
+D9	111101100	9	розмірність-основа	розмірність-основа	āyāma-ādhāra	dimension-base	DIMENSION-BASE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:503
+D9	111101101	9	науковий-константа-величина	науковий-константа-величина	vaijñānika-dhruva-rāśi	scientific-constant-quantity	SCIENTIFIC-CONSTANT-QUANTITY		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:504
+D9	111101110	9	створити-науковий-константа	створити-науковий-константа	nirmāṇa-vaijñānika-dhruva	make-scientific-constant	MAKE-SCIENTIFIC-CONSTANT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:505
+D9	111101111	9	науковий-константа-вид-чинний?	науковий-константа-вид-чинний?	vaijñānika-dhruva-jāti-yukta	scientific-constant-kind-valid?	SCIENTIFIC-CONSTANT-KIND-VALID?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:506
+D9	111110000	9	світ-адреса-вміст	світ-адреса-вміст	jagat-pattā-viṣaya	world-address-content	WORLD-ADDRESS-CONTENT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:507
+D9	111110001	9	створити-світ-знання-пакет	створити-світ-знання-пакет	nirmāṇa-jagat-jñāna-puṭa	make-world-knowledge-package	MAKE-WORLD-KNOWLEDGE-PACKAGE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:508
+D9	111110010	9	науковий-константа-стан-чинний?	науковий-константа-стан-чинний?	vaijñānika-dhruva-avasthā-yukta	scientific-constant-status-valid?	SCIENTIFIC-CONSTANT-STATUS-VALID?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:509
+D9	111110011	9	світ-повідомити-всі	світ-повідомити-всі	jagat-jñāpana-sarva	world-tell-all	WORLD-TELL-ALL		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:510
+D9	111110100	9	світ-гілка-різниця	світ-гілка-різниця	jagat-śākhā-bheda	world-branch-diff	WORLD-BRANCH-DIFF		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:511
+D9	111110101	9	створити-наука-джерело	створити-наука-джерело	nirmāṇa-vijñāna-srotas	make-science-source	MAKE-SCIENCE-SOURCE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:512
+D9	111110110	9	науковий-константа-джерело	науковий-константа-джерело	vaijñānika-dhruva-srotas	scientific-constant-source	SCIENTIFIC-CONSTANT-SOURCE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:513
+D9	111110111	9	порадити-світ	порадити-світ	upadeśa-jagat	advise-world	ADVISE-WORLD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:514
+D9	111111000	9	світ-батько	світ-батько	jagat-janaka	world-parent	WORLD-PARENT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:515
+D9	111111001	9	величина-одиниця	величина-одиниця	rāśi-ekaka	quantity-unit	QUANTITY-UNIT		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:516
+D9	111111010	9	світ?	світ?	jagat	world?	WORLD?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:517
+D9	111111011	9	світ-запис	світ-запис	jagat-abhilekha	world-record	WORLD-RECORD		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:518
+D9	111111100	9	відкликати-знання	відкликати-знання	pratyāharaṇa-jñāna	retract-knowledge	RETRACT-KNOWLEDGE		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:519
+D9	111111101	9	науковий-константа-система	науковий-константа-система	vaijñānika-dhruva-tantra	scientific-constant-system	SCIENTIFIC-CONSTANT-SYSTEM		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:520
+D9	111111110	9	науковий-константа?	науковий-константа?	vaijñānika-dhruva	scientific-constant?	SCIENTIFIC-CONSTANT?		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:521
+D9	111111111	9	знання-вміст-адреса	знання-вміст-адреса	jñāna-viṣaya-pattā	knowledge-content-address	KNOWLEDGE-CONTENT-ADDRESS		owner-ratified	contracts/d9-ratification.lisp	#4008	2026-10-07	lib/domains/d9.lisp:522
