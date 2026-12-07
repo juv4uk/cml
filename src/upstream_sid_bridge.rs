@@ -81,8 +81,7 @@ pub fn key_definition_by_sid(mut expr: CExpr) -> CExpr {
                         Some("library" | "primitive")
                     );
                     if is_callable_role {
-                        items[1] =
-                            CExpr::DomainIdentity(sens::DomainIdentity::from(identity));
+                        items[1] = CExpr::DomainIdentity(sens::DomainIdentity::from(identity));
                     }
                 }
             }
