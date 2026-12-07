@@ -68,8 +68,8 @@ jobs:
           ref: a6bd9747196f2d676ab6883cbb4b84c7fcfc6947
           path: wsm-my-lisp
 
-      - name: Install pinned Rust 1.88.0 with rustfmt
-        uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
+      - name: Install SENS-pinned Rust 1.99.0 with rustfmt
+        uses: dtolnay/rust-toolchain@92e73e19cbfb3981e63ef478a16f95f415e634d3 # 1.99.0
         with:
           components: rustfmt
 
