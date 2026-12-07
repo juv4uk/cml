@@ -5,6 +5,10 @@ on:
     paths:
       - "external/sens"
       - "upstream-revisions.lisp"
+      - "compatibility.lisp"
+      - "docs/CURRENT.md"
+      - "compatibility.lisp"
+      - "docs/CURRENT.md"
       - "Cargo.toml"
       - "Cargo.lock"
       - "src/x86_freestanding.rs"
