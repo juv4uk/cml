@@ -1,29 +1,29 @@
-# SENS 2c6f25b71 — згенеровано scripts/sens_sid_domain_map.py
-literal	en	candidates	status
-00000001	quote	D3:001	готово
-00000010	atom?	D3:010	готово
-00000011	eq?	D3:101	готово
-00000100	cons	D3:111	готово
-00000101	car	D3:100	готово
-00000110	cdr	D3:011	готово
-00000111	cond	D3:110	готово
-00001000	lambda	D4:0010	готово
-00001001	define	D4:0011	готово
-00001010	defmacro	—	не знайдено
-00001100	plus	D5:01010	готово
-00001101	difference	D5:01011	готово
-00001110	times	D5:10110	готово
-00001111	divide	D8:11110110	готово
-00010011	mod	D8:00101100	готово
-00011010	lessp?	D5:11010	готово
-00011011	greaterp?	D5:11011	готово
-00011100	equalp?	—	не знайдено
-00011101	not-greaterp?	—	не знайдено
-00011110	not-lessp?	—	не знайдено
-00100010	equal?	D8:11110111	готово
-00100111	list	D4:1110	готово
-00110111	map	D6:101000; D8:11000101	рішення
-00111000	filter	D6:101001	готово
-00111001	reduce	D6:101110	готово
-01011001	numeric-buffer-map	D9:110011111	готово
-11111111	—	—	не знайдено
+# SENS a1438816cd3fa4490e592a69dcc2b9084f68d960 — candidate map only; no admission or rewrite
+legacy_byte	legacy_surfaces	all_domain_candidates	status
+00000001	quote; як-є; svarūpa; '	D3:001; D7:0100111	decision required
+00000010	atom?; атом?; aṇu; .?	D3:010	one candidate
+00000011	eq?; тотожне?; abheda; =?	D3:101	one candidate
+00000100	cons; сполучити; saṃyuj	D3:111	one candidate
+00000101	car; перше; ādi; :п	D3:100	one candidate
+00000110	cdr; решта; śeṣa; :р	D3:011	one candidate
+00000111	cond; за-умовою; anukrama; ?:	D3:110	one candidate
+00001000	lambda; функція	D4:0010	one candidate
+00001001	define; визначити	D4:0011	one candidate
+00001010	defmacro; визначити-макрос	—	no match
+00001100	plus; додати; yoga; +	D5:01010; D6:110111; D7:0101011	decision required
+00001101	difference; відняти; viyoga; -	D5:01011; D6:110101; D7:0101101	decision required
+00001110	times; помножити; guṇana; *	D5:10110; D7:0101010	decision required
+00001111	divide; поділити; haraṇa; /	D7:0101111; D8:11110110	decision required
+00010011	mod; остача; avasiṣṭa	D6:010100; D8:00101100	decision required
+00011010	lessp?; менше?; hīna?; <	D5:11010; D7:0111100	decision required
+00011011	greaterp?; більше?; adhika?; >	D5:11011; D7:0111110	decision required
+00011100	equalp?; рівне?; sama?; =	D6:001000; D7:0111101	decision required
+00011101	not-greaterp?; не-більше?; na-adhika?; <=	D6:110100	one candidate
+00011110	not-lessp?; не-менше?; na-hīna?; >=	D6:110110	one candidate
+00100010	equal?; однакові?; tulya?	D8:11110111	one candidate
+00100111	list; список; śreṇī	D4:1110	one candidate
+00110111	map; відобразити; āvartana	D6:101000; D8:11000101	decision required
+00111000	filter; відсіяти; kalpana	D6:101001	one candidate
+00111001	reduce; згорнути; saṅgraha	D6:101110	one candidate
+01011001	numeric-buffer-map; відобразити-числовий-буфер	D9:110011111	one candidate
+11111111	—	—	no match
