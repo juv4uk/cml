@@ -9,9 +9,9 @@ on:
     paths:
       - "src/x86_freestanding.rs"
       - "src/c_backend.rs"
-      - "tests/direct_sens8_x86_dispatch_test.rs"
-      - "tests/direct_sens8_c_backend_dispatch_test.rs"
-      - ".github/workflows/direct-sid8-x86-dispatch.yml"
+      - "tests/direct_legacy_x86_dispatch_test.rs"
+      - "tests/direct_legacy_c_backend_dispatch_test.rs"
+      - ".github/workflows/direct-legacy-x86-dispatch.yml"
   workflow_dispatch:
 
 concurrency:
@@ -27,7 +27,7 @@ jobs:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
       - name: Exact direct SID8 x86 dispatch witness
-        run: cargo test --test direct_sens8_x86_dispatch_test -- --nocapture
+        run: cargo test --test direct_legacy_x86_dispatch_test -- --nocapture
 
   direct-sid8-c:
     runs-on: ubuntu-24.04
@@ -42,19 +42,19 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          rustfmt --edition 2024 src/c_backend.rs tests/direct_sens8_c_backend_dispatch_test.rs
-          if ! git diff --quiet -- src/c_backend.rs tests/direct_sens8_c_backend_dispatch_test.rs; then
+          rustfmt --edition 2024 src/c_backend.rs tests/direct_legacy_c_backend_dispatch_test.rs
+          if ! git diff --quiet -- src/c_backend.rs tests/direct_legacy_c_backend_dispatch_test.rs; then
             {
               printf '%s\n' 'Exact rustfmt diff for #238 SID8 slice:'
               printf '%s\n' '\`\`\`diff'
-              git diff -- src/c_backend.rs tests/direct_sens8_c_backend_dispatch_test.rs
+              git diff -- src/c_backend.rs tests/direct_legacy_c_backend_dispatch_test.rs
               printf '%s\n' '\`\`\`'
             } > /tmp/rustfmt-comment.md
             gh pr comment "$PR_NUMBER" --body-file /tmp/rustfmt-comment.md
             exit 1
           fi
       - name: Exact direct SID8 C-backend dispatch witness
-        run: cargo test --test direct_sens8_c_backend_dispatch_test -- --nocapture
+        run: cargo test --test direct_legacy_c_backend_dispatch_test -- --nocapture
       - name: Existing C backend regression suite
         run: cargo test --test c_backend_test -- --nocapture
       - name: Existing explicit COND C backend suite

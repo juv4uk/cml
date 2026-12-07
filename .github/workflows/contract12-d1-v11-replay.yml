@@ -43,7 +43,7 @@ on:
       - "tests/current_x86_mmio_device_status_test.rs"
       - "examples/emit-wsm-os-mmio-device-status.rs"
       - "tests/current_x86_observer_emission_test.rs"
-      - "tests/direct_sens8_x86_dispatch_test.rs"
+      - "tests/direct_legacy_x86_dispatch_test.rs"
       - "tests/x86_freestanding_test.rs"
       - "tests/target_abi_v11_pin_test.rs"
       - "tests/sens_width_authority_consumer_test.rs"
@@ -89,7 +89,7 @@ on:
       - "tests/explicit_cond_backend_test.rs"
       - "tests/my_lisp_witness_bridge_test.rs"
       - "tests/wsm_os_current_x86_bridge_test.rs"
-      - "tests/direct_sens8_x86_dispatch_test.rs"
+      - "tests/direct_legacy_x86_dispatch_test.rs"
       - "tests/x86_freestanding_test.rs"
       - "tests/target_abi_v11_pin_test.rs"
       - "tests/sens_width_authority_consumer_test.rs"
@@ -146,7 +146,7 @@ jobs:
           cargo test --test sens_width_authority_consumer_test
       - name: Reject retired SID8 calls at the x86 boundary
         working-directory: cml
-        run: cargo test --test direct_sens8_x86_dispatch_test -- --nocapture
+        run: cargo test --test direct_legacy_x86_dispatch_test -- --nocapture
       - name: Exercise current x86 target mechanisms
         working-directory: cml
         run: cargo test --test x86_freestanding_test -- --nocapture

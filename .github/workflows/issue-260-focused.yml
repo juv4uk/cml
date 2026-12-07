@@ -30,4 +30,4 @@ jobs:
       - name: Constitutive C conformance
         run:  cargo test --test c_backend_conformance_test -- --nocapture
       - name: Direct SID8 C dispatch remains exact
-        run:  cargo test --test direct_sens8_c_backend_dispatch_test -- --nocapture
+        run:  cargo test --test direct_legacy_c_backend_dispatch_test -- --nocapture

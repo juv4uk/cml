@@ -31,7 +31,7 @@ jobs:
       - name: Format check
         run:  cargo fmt -p cml -- --check
       - name: Standard Sid8 lowering guard
-        run:  cargo test --test sens8_standard_lowering_guard_test -- --nocapture
+        run:  cargo test --test legacy_standard_lowering_guard_test -- --nocapture
       - name: C backend regression
         run:  cargo test --test c_backend_test -- --nocapture
       - name: C backend conformance

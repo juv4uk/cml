@@ -6,7 +6,7 @@
 - Source blob SHA: `c8fc531fce798def1849703db7bbfa8dac4807e5`
 - Стан: pre-Contract-12 historical fixture
 - Причина архівації: очікував виконання SID8 через `Ir::Sid(sens::Sid8)`, імпорти truth-valued `wsm_atom`/`wsm_eq`, старий NIL-truthiness COND, CondMatch через legacy equality, а також arithmetic/list dispatch напряму за SID8.
-- Новий acceptance path: `tests/direct_sens8_x86_dispatch_test.rs` (negative fail-closed tests) та `tests/wsm_os_current_x86_bridge_test.rs` (позитивні D1/Pair/COND тести через поточний SENS mechanism IR).
+- Новий acceptance path: `tests/direct_legacy_x86_dispatch_test.rs` (negative fail-closed tests) та `tests/wsm_os_current_x86_bridge_test.rs` (позитивні D1/Pair/COND тести через поточний SENS mechanism IR).
 
 Нижче точний вміст вихідного тестового файла на момент міграції:
 
