@@ -70,7 +70,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::Quote",
         backend_projections: &[
             ("fpga-lisp", "LOADSYM/QUOTE"),
-            ("c", "TAG_QUOTE/mk_pair"),
+            ("c", "mk_int/mk_sym/mk_cons"),
             ("x86_freestanding", "literal_encoding"),
         ],
         status: "supported",
@@ -356,7 +356,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::App(Sid(00100010))",
         backend_projections: &[
             ("fpga-lisp", "cml_equal"),
-            ("c", "builtin_equalp"),
+            ("c", "builtin_equal_p"),
             ("x86_freestanding", "unsupported"),
         ],
         status: "supported",
