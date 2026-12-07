@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Перевірка, що два джерела правди не розійшлися.
+
+`capability-matrix.lisp` — авторитет для CI-гейтів і per-backend контрактів.
+`compatibility.lisp` і `claim-authority.lisp` — другорядні, але їх читають люди
+й тести.
+
+У грудні 2026 ці файли розійшлися на три місяці: compatibility.lisp заявляв
+Contract 5.0 і 6.0 як «not implemented», тоді як код і тести вже існували.
+Ніщо цього не ловило, бо кожен файл перевірявся окремо.
+
+Цей скрипт ловить саме розходження. Він не судить, який файл правильний.
+
+Запуск: python3 scripts/check-contract-sources-agree.py
+"""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def read(name: str) -> str:
+    for candidate in (name, name.replace(".lisp", ".my")):
+        path = ROOT / candidate
+        if path.exists():
+            return path.read_text(encoding="utf-8")
+    raise SystemExit(f"FAIL: {name} не знайдено (перевірено також .my)")
+
+
+def pair_after(text: str, marker: str, where: str) -> tuple[int, int]:
+    idx = text.find(marker)
+    if idx < 0:
+        raise SystemExit(f"FAIL: {where}: маркер `{marker}` не знайдено")
+    rest = text[idx + len(marker):]
+    end = rest.find(")")
+    if end < 0:
+        raise SystemExit(f"FAIL: {where}: пара після `{marker}` не закрита")
+    nums = [int(tok) for tok in rest[:end].split() if tok.isdigit()]
+    if len(nums) < 2:
+        raise SystemExit(f"FAIL: {where}: очікувалась пара (MAJOR MINOR) після `{marker}`")
+    return nums[0], nums[1]
+
+
+def status_of(text: str, label: str) -> str:
+    idx = text.find(label)
+    if idx < 0:
+        raise SystemExit(f"FAIL: {label} не знайдено")
+    window = text[idx: idx + 400]
+    s = window.find("(status . ")
+    if s < 0:
+        raise SystemExit(f"FAIL: {label} без поля status")
+    rest = window[s + len("(status . "):]
+    return rest[: rest.find(")")].strip()
+
+
+def main() -> int:
+    matrix = read("capability-matrix.lisp")
+    compat = read("compatibility.lisp")
+
+    failures = []
+
+    # 1. Глобальне число мусить бути однаковим.
+    from_matrix = pair_after(matrix, "(global-contract . (", "capability-matrix.lisp")
+    from_compat = pair_after(compat, "(contract . (", "compatibility.lisp")
+    if from_matrix != from_compat:
+        failures.append(
+            f"глобальний контракт: матриця {from_matrix}, compatibility {from_compat}"
+        )
+
+    # 2. Матриця не може казати, що C-бекенд має названі помилки 3.0,
+    #    а compatibility — що 3.0 голий unsupported.
+    if "Contract 3.0 named errors" in matrix:
+        st = status_of(compat, "contract-3.0-gap")
+        if st == "unsupported":
+            failures.append(
+                "матриця каже, що C-бекенд має названі помилки 3.0, "
+                "а compatibility заявляє `unsupported`"
+            )
+
+    # 3. Кожна часткова заявка мусить містити `partial`, інакше вона
+    #    мовчки піднімає авторитет (правило contract_claim_authority_test.rs).
+    for label in (
+        "contract-3.0-gap",
+        "contract-5.0-decimal-separator",
+        "contract-6.0-canon-reservation",
+    ):
+        st = status_of(compat, label)
+        if "partial" not in st and st != "unsupported" and "subset" not in st:
+            failures.append(
+                f"{label}: статус `{st}` не містить partial/unsupported/subset — "
+                "це мовчки піднімає глобальну заявку"
+            )
+
+    if failures:
+        print("CONTRACT-SOURCES-AGREE: FAIL")
+        for f in failures:
+            print(f"  - {f}")
+        return 1
+
+    print("CONTRACT-SOURCES-AGREE: PASS")
+    print(f"  глобальний контракт: {from_matrix} в обох файлах")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
