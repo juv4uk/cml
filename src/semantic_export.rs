@@ -262,15 +262,15 @@ mod tests {
     fn parses_vendored_export() {
         let export = parse_export(VENDORED).expect("parse");
         assert_eq!(export.contract_major, 6);
-        assert_eq!(export.forms.len(), 170);
-        assert!(export.forms.iter().any(|f| f.id == "00000000"));
+        assert_eq!(export.forms.len(), 10);
+        assert!(export.forms.iter().any(|f| f.id == "001"));
         validate_slice1(&export).expect("slice1");
     }
 
     #[test]
     fn syntax_forms_are_not_callable() {
         let export = parse_export(VENDORED).unwrap();
-        for id in ["00000001", "00000111", "00001000", "00001001"] {
+        for id in ["001", "110", "0010", "0011"] {
             let f = export.forms.iter().find(|f| f.id == id).unwrap();
             assert!(!f.callable, "{id} must not be callable");
             assert_eq!(f.role, Role::Syntax);
@@ -280,10 +280,20 @@ mod tests {
     #[test]
     fn eq_and_sub_are_callable() {
         let export = parse_export(VENDORED).unwrap();
-        let eq = export.forms.iter().find(|f| f.id == "00000011").unwrap();
+        let eq = export.forms.iter().find(|f| f.id == "101").unwrap();
         assert!(eq.callable);
-        let sub = export.forms.iter().find(|f| f.id == "00001101").unwrap();
+        let sub = export.forms.iter().find(|f| f.id == "01011").unwrap();
         assert!(sub.callable);
+    }
+
+    #[test]
+    fn exact_domain_widths_are_preserved_in_export_ids() {
+        let export = parse_export(VENDORED).expect("parse");
+        let d3 = export.forms.iter().find(|f| f.id == "001").unwrap();
+        let d4 = export.forms.iter().find(|f| f.id == "0010").unwrap();
+        assert_eq!(d3.id.len(), 3);
+        assert_eq!(d4.id.len(), 4);
+        assert_ne!(d3.id, d4.id);
     }
 
     #[test]
