@@ -62,6 +62,7 @@ pub mod sens_compiler_export;
 pub mod sens_current_lowering;
 pub mod sens_domain_bridge;
 pub mod sens_rich_bridge;
+pub mod sens_compat;
 pub mod sens_slot_bridge;
 pub mod slot_vm;
 pub mod substrate_dispatch;
