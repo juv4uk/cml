@@ -77,7 +77,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          channel="$(sed -nE 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"([^"]+)".*/\\1/p' external/sens/rust-toolchain.toml | head -n1)"
+          channel="$(awk -F '"' '/^[[:space:]]*channel[[:space:]]*=/ { print $2; exit }' external/sens/rust-toolchain.toml)"
           test -n "$channel"
           # CML remains on the explicitly pinned 1.88.0 toolchain. Cargo commands
           # executed from external/sens honor that submodule's own rust-toolchain.toml.
