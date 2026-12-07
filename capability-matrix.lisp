@@ -100,13 +100,13 @@
                                         (what . "Quoted::Str тепер відхиляється у validate_quoted, як Quoted::Float/Rational")
                                         (where . "src/compiler.rs:134, емісія :630 — unreachable!")
                                         (verified-by . "tests/semantic_ir_rejection_test.rs: quoted_string_is_typed_rejection_not_silent_symbol_on_fpga")
-                                        (corpus-impact . "нуль: у корпусі SENS немає жодної (quote "рядок") — 0 на HEAD і 0 на піні d0787a40, перевірено розбором AST")))
+                                        (corpus-impact . "нуль: у корпусі SENS немає жодної (quote "рядок") — 0 на HEAD і 0 на піні d0787a40 (SENS 11.8, на час виміру 2026-12-07), перевірено розбором AST")))
                                (c-backend . ((status . open)
                                              (what . "Quoted::Str(s) => mk_sym(\"{s}\") — той самий fail-open, c_backend.rs:1270")
                                              (why-not-changed . "виправлення змінює вивід C-програм; рішення власника — відхиляти чи переводити на mk_string (TAG_STRING уже є)")))
                                (contrast . "x86-freestanding відхиляв і раніше: x86_freestanding.rs:1513")))
              (fixture-count . ((declared . "35 fixtures selected, 32 checked, 3 skipped")
-                               (code . "у пінованому external/sens@d0787a40 — 32 tier-1 фікстури, не 35")
+                               (code . "на час виміру (2026-12-07) у external/sens@d0787a40 — 32 tier-1 фікстури, не 35; після переходу на 2986ad67 число треба переміряти")
                                (why-not-changed . "число прив'язане до рухомого upstream; має рахуватися від SHA піна")))))))
 
      (c-backend

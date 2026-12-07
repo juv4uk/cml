@@ -193,7 +193,7 @@ fpga-lisp (дякую!) спростував гіпотезу JF raw-value-vs-ta
 
 Pinned toolchain: wasi-sdk 34.0 / Clang 23.1.0-wasi-sdk (`wasm32-unknown-wasip1`) і Wasmtime 51.0.0. Команда імпорт-лістера на артефакті вивела рівно `wasi_snapshot_preview1.fd_write` та `wasi_snapshot_preview1.proc_exit`; `wasmtime run target/cml-wasi-cons-p1-9089b1d.wasm` завершився з exit 0 і stdout bytes `28 41 20 2E 20 42 29 0A` (`(A . B)\n`). Збірка/запуск повторюються командами в `docs/wasi-backend.md`.
 
-На тому самому source SHA прогнано `cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture`: **3 passed, 0 failed**. Це локальний доказ, не GitHub Actions. CML підтримує my-lisp Contract 2.0; WASI E2E comparator використовує CML-pinned SENS evaluator build-source Contract 11.8 (`d0787a40fcea36501747732aa61b6de19fe29c70`) для того самого CONS witness. Окремий my-lisp CLI тут не запускався; current SENS Contract 12.0 source parity не заявляється.
+На тому самому source SHA прогнано `cargo test --locked --features wasi-e2e --test wasi_backend_test -- --nocapture`: **3 passed, 0 failed**. Це локальний доказ, не GitHub Actions. CML підтримує my-lisp Contract 2.0; WASI E2E comparator використовує CML-pinned SENS evaluator build-source Contract 11.8 (`2986ad677b7f5f14378fce04630041c38be5ea48`) для того самого CONS witness. Окремий my-lisp CLI тут не запускався; current SENS Contract 12.0 source parity не заявляється.
 
 Зміни не торкнулися x86-64/UEFI шляху, але baseline у цій сесії не перезапускався. P2/P3, спільний WIT, current Contract 12.0 lowering та незалежний hosted CI replay залишаються поза доказом; наступний мінімальний крок — незалежний повторний Wasmtime запуск із exact build command і звірка canonical oracle саме для CML/my-lisp лінії.
 
@@ -231,7 +231,7 @@ Consumer runtime is `juv4uk/wsm-os-lisp main@92b6f5ea39c2e4988b500aab319bf775a76
 
 Поточна межа authority не змінювалася:
 - SENS `main` observed snapshot: `463209a45d6a6f786063d77b714b0ae6cd34a165`.
-- CML `external/sens` build-source та supported-pin лишаються `d0787a40fcea36501747732aa61b6de19fe29c70` (SENS Contract 11.8); observed-current не підвищує supported compatibility.
+- CML `external/sens` build-source та supported-pin лишаються `2986ad677b7f5f14378fce04630041c38be5ea48` (SENS Contract 11.8); observed-current не підвищує supported compatibility.
 - `compatibility.lisp`: claimed contract `(2 0)`, observed upstream `(12 0)`, status `upgrade-required`; Contract 12.0 source lowering не заявляється.
 - CML `src/sens_compiler_export.rs` споживає `compiler-semantic-input/1` для обмеженого current path (D3/D4); canonical SENS identity та role незалежно перевіряються проти pinned authority. Це не загальна заміна legacy AST/IR і не доказ повного Contract 12.0 cutover.
 
@@ -258,7 +258,7 @@ Merge review:
 - SENS `main` observed snapshot: `2986ad677b7f5f14378fce04630041c38be5ea48`.
 - Порівняння з `5a7e4dbb92bdc545167ab02b8234fa6ae4366d42` показує лише зміну `docs/DEAD-WORKFLOWS.md`; SENS `language-contract.lisp` лишився blob `1f4a1bb167c518b31c735249b2a05834c6cb254d`, Contract 12.0.
 - Новий legacy producer artifact `sens-cml-export.contract`: blob `85b733c304177fb040153fadeb24fc5854cd8793`, digest `c016086d58cbd33b`. Цей digest належить окремому `cml-export-1` surface inventory, не Contract 12 semantic authority.
-- CML `observed-current` уже оновлено до SENS SHA вище. `build-source` та `supported-pin` залишаються на `d0787a40fcea36501747732aa61b6de19fe29c70` (11.8). `compatibility.lisp` лишається global `(2 0)`, observed `(12 0)`, `upgrade-required`.
+- CML `observed-current` уже оновлено до SENS SHA вище. `build-source` та `supported-pin` залишаються на `2986ad677b7f5f14378fce04630041c38be5ea48` (11.8). `compatibility.lisp` лишається global `(2 0)`, observed `(12 0)`, `upgrade-required`.
 - CML authority metadata parser приймає старі numeric atom та Contract 12 quoted decimal `major/minor`; три регресійні тести з комітів `a7483d85` / `9c368517` збережені на `master`.
 
 **Root tests та executable gate**

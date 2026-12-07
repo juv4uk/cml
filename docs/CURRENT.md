@@ -8,7 +8,9 @@
 Цей checkpoint має пріоритет над датованими CI/PR записами нижче, які збережені як історія.
 
 - **Семантична влада:** SENS Contract 12.0, normative blob c0732b6403dfaf653415d3b13de94ad35a11202c. CML не підвищує власний semantic authority.
-- **Pins не зливаються:** build-source і supported-pin лишаються на d0787a40fcea36501747732aa61b6de19fe29c70 (SENS 11.8); observed-current окремо на 2986ad677b7f5f14378fce04630041c38be5ea48 (Contract 12.0). Ніякого production pin bump.
+- **Піни оновлено до Contract 12.0 (2026-12-07, вказівка власника):** build-source і supported-pin переведено з d0787a40fcea36501747732aa61b6de19fe29c70 (SENS 11.8) на 2986ad677b7f5f14378fce04630041c38be5ea48 (Contract 12.0). Попередня редакція цього рядка забороняла production pin bump — заборону знято вказівкою власника, і рядок переписано, щоб документ не суперечив коду. observed-current лишається на тому самому SHA.
+
+  **Незавершене:** експорт (contracts/compiler-nucleus-identity-corpus-v1.tsv і похідні) НЕ перегенеровано — у середовищі виконання немає cargo. `src/sens_compiler_export.rs:16` включає `../external/sens/lib/compiler-nucleus.lisp` і звіряє його sha256, тож до перегенерації (`cargo xtask compiler-export`) збірка буде червоною.
 - **Typed compiler intake:** окремий SENS compiler-semantic-input/1 шлях не підмінюється поверхневим cml-export-1 inventory. Поточний SENS producer надає дев'ять compiler requests D3/D4 (7 D3, 2 D4), із law/proof/authority provenance; це межа нинішнього compiler-lowering nucleus, а не дозвіл CML вручну додавати D1/D2/D5–D10. D10 має typed DomainD10/DomainCoordinate шлях, D11 є похідною композицією селекторів.
 - **Inventory PR #701:** актуальний PR head на момент checkpoint da97c149537d89bb351e5410d5492b8d0eb56569; артефакт contracts/mylisp-cml-export.lisp byte-identical до SENS sens-cml-export.contract на observed snapshot, blob 85b733c304177fb040153fadeb24fc5854cd8793; FNV-1a 64 header/computed/independent pin = c016086d58cbd33b. Це Contract 6.0 surface/role inventory only: не DomainIdentity, не admission, не law/proof, не mechanism і не backend dispatch.
 - **D1 replay:** run 47728693846 — success на exact CML code/workflow SHA 77f8c70; усі кроки focused job пройшли, включно з Format, D1 width-authority, x86 SID8 rejection, current x86 mechanisms, C backend conformance та cross-repo witness bridge. D1 workflow тепер також реагує на зміни tests/observed_current_sens_export_drift_test.rs.
@@ -68,7 +70,7 @@ $ python3 -c "..."   # yaml.safe_load кожного .github/workflows/*.yml
 
 | Канал | SHA | Значення |
 |---|---|---|
-| CML `external/sens` gitlink | `d0787a40fcea36501747732aa61b6de19fe29c70` | Фактичний build-source та supported-pin |
+| CML `external/sens` gitlink | `2986ad677b7f5f14378fce04630041c38be5ea48` | Фактичний build-source та supported-pin (Contract 12.0, оновлено 2026-12-07) |
 | SENS `language-contract.lisp` на цьому pin | `6649ad418e75dd74a64b4c911a7f140a31979443` | Contract 11.8, не Contract 12.0 |
 | CML `observed-current` channel | `2986ad677b7f5f14378fce04630041c38be5ea48` | Точний SENS Contract 12.0 snapshot для drift/intake; не production pin |
 | SENS Contract 12.0 | `c0732b6403dfaf653415d3b13de94ad35a11202c` | Чинна семантична authority |
