@@ -1,7 +1,7 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
 **Перевірено:** 2026-12-07  
-**Перевірений знімок CML `master`:** `65ef7379c7609e2a6cc51d09e9008f5ba4f89161` (містить parser fix `ddbf171429cd6496dc087cc206c4dc4e8a7809dd`)  
+**Перевірений знімок CML `master` до цього пакета:** `18c376bdd8a163643e5edcb8329e82f532dc9d15`
 **Статус:** підготовка переходу до SENS Contract 12.0; повне production-злиття ще не доведене.
 
 Цей документ є маршрутизатором до чинних вимог і доказів. Історичні плани та архіви зберігають походження, але не можуть змінювати актуальну семантичну владу.
@@ -30,10 +30,10 @@ exact binary word + exact domain + admitted/proved law
 |---|---|---|
 | CML `external/sens` gitlink | `d0787a40fcea36501747732aa61b6de19fe29c70` | Фактичний build-source та supported-pin |
 | SENS `language-contract.lisp` на цьому pin | `6649ad418e75dd74a64b4c911a7f140a31979443` | Contract 11.8, не Contract 12.0 |
-| SENS `main` на 2026-12-07 | `463209a45d6a6f786063d77b714b0ae6cd34a165` | Поточний upstream snapshot для перевірки drift |
+| CML `observed-current` channel | `463209a45d6a6f786063d77b714b0ae6cd34a165` | Точний SENS Contract 12.0 snapshot для drift/intake; не production pin |
 | SENS Contract 12.0 | `c0732b6403dfaf653415d3b13de94ad35a11202c` | Чинна семантична authority |
 
-Отже, root build CML і загальна supported-pin декларація поки спираються на SENS Contract 11.8. Це не скасовує окремих успішних Contract 12.0 witness-ів, але не дозволяє називати всю CML production-площину сумісною з Contract 12.0. Не пересувайте build-source/supported-pin лише заради актуального SHA: спочатку потрібні API-сумісність, повна збірка та parity-докази.
+SENS `main` рухається незалежно від pinned `observed-current`; цей manifest SHA є відтворюваним intake snapshot, не автоматичним branch-tip alias. Отже, root build CML і загальна supported-pin декларація поки спираються на SENS Contract 11.8. Це не скасовує окремих успішних Contract 12.0 witness-ів, але не дозволяє називати всю CML production-площину сумісною з Contract 12.0. Не пересувайте build-source/supported-pin лише заради актуального SHA: спочатку потрібні API-сумісність, повна збірка та parity-докази.
 
 ## 3. Поточна межа інтеграції
 
