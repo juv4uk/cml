@@ -124,11 +124,44 @@ fn parse_role(tag: &str) -> Result<sens::CompilerLoweringRole, CompilerExportErr
     }
 }
 
+/// Validate the v1 envelope container pair before reading any nested fields.
+///
+/// The current SENS producer emits the canonical Ukrainian keys. The pinned
+/// older producer still emits the deployed English aliases, which remain
+/// readable during the pin rollover. Mixed generations, missing containers,
+/// and duplicate containers are rejected instead of being accepted by the
+/// substring-based inner-field decoder.
+fn validate_container_pair(text: &str) -> Result<(), CompilerExportError> {
+    let canonical_identity = text.matches("(ідентичність . ((").count();
+    let canonical_provenance = text.matches("(походження . ((").count();
+    let legacy_identity = text.matches("(identity . ((").count();
+    let legacy_provenance = text.matches("(provenance . ((").count();
+
+    let canonical_pair = canonical_identity == 1
+        && canonical_provenance == 1
+        && legacy_identity == 0
+        && legacy_provenance == 0;
+    let legacy_pair = legacy_identity == 1
+        && legacy_provenance == 1
+        && canonical_identity == 0
+        && canonical_provenance == 0;
+
+    if canonical_pair || legacy_pair {
+        Ok(())
+    } else {
+        Err(CompilerExportError::Malformed(
+            "v1 request requires exactly one canonical or legacy identity/provenance container pair"
+                .into(),
+        ))
+    }
+}
+
 fn parse_one(text: &str) -> Result<ExportedCompilerRequest, CompilerExportError> {
     let schema = dotted_symbol(text, "schema")?;
     if schema != SCHEMA {
         return Err(CompilerExportError::WrongSchema(schema));
     }
+    validate_container_pair(text)?;
 
     let semantic_status = dotted_symbol(text, "semantic-status")?;
     if semantic_status != "current" {
@@ -257,6 +290,76 @@ mod tests {
             parse_identity("D4", "010").unwrap_err(),
             CompilerExportError::InvalidBits("010".into())
         );
+    }
+
+    fn request_with_container_keys(identity_key: Option<&str>, provenance_key: Option<&str>) -> String {
+        let identity = identity_key
+            .map(|key| format!("({key} . ((domain . D3) (bits . 010)))"))
+            .unwrap_or_default();
+        let provenance = provenance_key
+            .map(|key| format!(
+                "({key} . ((repository . \"juv4uk/sens\") (revision . \"{}\") (authority-path . \"language-contract.lisp\") (authority-sha256 . \"{}\") (compiler-nucleus-sha256 . \"{}\") (contract . 12.0)))",
+                "0".repeat(40),
+                "a".repeat(64),
+                "b".repeat(64),
+            ))
+            .unwrap_or_default();
+
+        format!(
+            "(compiler-semantic-request
+              (schema . compiler-semantic-input/1)
+              (fixture-id . \"container-shape\")
+              {identity}
+              (law . ((authority-ref . \"law\") (proof-ref . \"proof\") (semantic-status . current)))
+              (mechanism . ((execution-role . atom-predicate) (mechanism-status . unknown) (mechanism-ref . ())))
+              {provenance})"
+        )
+    }
+
+    #[test]
+    fn canonical_v1_container_pair_is_accepted() {
+        let text = request_with_container_keys(Some("ідентичність"), Some("походження"));
+        let request = parse_one(&text).expect("canonical SENS v1 containers should parse");
+        assert!(matches!(request.identity, sens::DomainIdentity::D3(_)));
+        assert_eq!(request.provenance.language_contract_version, "12.0");
+    }
+
+    #[test]
+    fn deployed_legacy_v1_container_pair_remains_accepted() {
+        let text = request_with_container_keys(Some("identity"), Some("provenance"));
+        let request = parse_one(&text).expect("pinned legacy SENS v1 containers should parse");
+        assert!(matches!(request.identity, sens::DomainIdentity::D3(_)));
+    }
+
+    #[test]
+    fn mixed_v1_container_generations_are_rejected() {
+        let text = request_with_container_keys(Some("ідентичність"), Some("provenance"));
+        assert!(matches!(
+            parse_one(&text),
+            Err(CompilerExportError::Malformed(_))
+        ));
+    }
+
+    #[test]
+    fn missing_v1_container_is_rejected() {
+        let text = request_with_container_keys(Some("ідентичність"), None);
+        assert!(matches!(
+            parse_one(&text),
+            Err(CompilerExportError::Malformed(_))
+        ));
+    }
+
+    #[test]
+    fn duplicate_v1_container_is_rejected() {
+        let text = request_with_container_keys(Some("identity"), Some("provenance"));
+        let duplicate = text.replace(
+            "(identity . ((domain . D3) (bits . 010)))",
+            "(identity . ((domain . D3) (bits . 010))) (identity . ((domain . D3) (bits . 010)))",
+        );
+        assert!(matches!(
+            parse_one(&duplicate),
+            Err(CompilerExportError::Malformed(_))
+        ));
     }
 
     #[test]
