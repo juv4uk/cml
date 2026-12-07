@@ -1,7 +1,7 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
 **Перевірено:** 2026-12-07  
-**CML master на момент перевірки:** `e3e84cf4b3af0c26f40d93d64c8ff1f0f1d33694`  
+**Перевірений знімок CML `master`:** `1127e4694b23919a22fd98475387fc747b451ea6` (містить authority metadata parser fix, compiler-export container validation і узгоджений Contract 12 replay workflow)
 **Статус:** підготовка переходу до SENS Contract 12.0; повне production-злиття ще не доведене.
 
 Цей документ є маршрутизатором до чинних вимог і доказів. Історичні плани та архіви зберігають походження, але не можуть змінювати актуальну семантичну владу.
@@ -30,14 +30,14 @@ exact binary word + exact domain + admitted/proved law
 |---|---|---|
 | CML `external/sens` gitlink | `d0787a40fcea36501747732aa61b6de19fe29c70` | Фактичний build-source та supported-pin |
 | SENS `language-contract.lisp` на цьому pin | `6649ad418e75dd74a64b4c911a7f140a31979443` | Contract 11.8, не Contract 12.0 |
-| SENS `main` на 2026-12-07 | `dd33aaef44e1a045b118de802796f10ac4915bf2` | Поточний upstream snapshot для перевірки drift |
+| CML `observed-current` channel | `463209a45d6a6f786063d77b714b0ae6cd34a165` | Точний SENS Contract 12.0 snapshot для drift/intake; не production pin |
 | SENS Contract 12.0 | `c0732b6403dfaf653415d3b13de94ad35a11202c` | Чинна семантична authority |
 
-Отже, root build CML і загальна supported-pin декларація поки спираються на SENS Contract 11.8. Це не скасовує окремих успішних Contract 12.0 witness-ів, але не дозволяє називати всю CML production-площину сумісною з Contract 12.0. Не пересувайте build-source/supported-pin лише заради актуального SHA: спочатку потрібні API-сумісність, повна збірка та parity-докази.
+SENS `main` рухається незалежно від pinned `observed-current`; цей manifest SHA є відтворюваним intake snapshot, не автоматичним branch-tip alias. Отже, root build CML і загальна supported-pin декларація поки спираються на SENS Contract 11.8. Це не скасовує окремих успішних Contract 12.0 witness-ів, але не дозволяє називати всю CML production-площину сумісною з Contract 12.0. Не пересувайте build-source/supported-pin лише заради актуального SHA: спочатку потрібні API-сумісність, повна збірка та parity-докази.
 
 ## 3. Поточна межа інтеграції
 
-- `src/sens_compiler_export.rs` зараз оголошує споживання `compiler-semantic-input/1`. Будь-яка зміна контейнерів або версії формату має відповідати чинному SENS producer contract; не можна оголошувати приймання `/2`, доки його схема та реальний producer не перевірені.
+- `src/sens_compiler_export.rs` споживає `compiler-semantic-input/1` — не вигаданий `/2`. Поточний SENS producer передає канонічні контейнери `(ідентичність ...)` і `(походження ...)`; pinned producer використовує історичні `(identity ...)` і `(provenance ...)`. З коміту `ddbf171` CML приймає рівно одну повну пару одного покоління й відхиляє змішану, відсутню або дубльовану пару. П’ять регресійних тестів для цих випадків пройшли в повному бібліотечному прогоні, попри дві інші помилки цього прогону.
 - `src/sens_domain_bridge.rs` перевіряє authority/provenance та передає механізм CML. Цей шар не повинен ставати другою картою значень.
 - `src/sens_current_lowering.rs` — чинний окремий current-SENS шлях; його точні D3 COND та domain-call правила мають лишатися відокремленими від compatibility IR.
 - `integration/current-sens-transport/` містить кандидатний фізичний T5/F3 intake та typed AST/IR. README цього модуля прямо позначає його як кандидат, не як завершену міграцію кореневого compiler/backend. Старі результати модуля на pin `390f313242b538cb954dc00afa32ef0003f7d94b` не є доказом сумісності з нинішнім SENS main.
@@ -59,7 +59,13 @@ exact binary word + exact domain + admitted/proved law
 - [Issue 668 current SENS to WSM x86 bridge](https://github.com/juv4uk/cml/actions/runs/47676973986) — success;
 - [Issue 655 C1 artifact to C2 executable + Nano-SENS K1](https://github.com/juv4uk/cml/actions/runs/47676973968) — failure.
 
-Наступний master commit `e3e84cf4b3af0c26f40d93d64c8ff1f0f1d33694` додав контрактні тести десяткового роздільника та структурованих помилок. У його commit body зазначено, що `cargo test` не запускався через відсутність локальних `cargo/rustc`; на момент перевірки status для цього SHA ще не містив CI checks. Тому статус нових тестів — pending, а не PASS.
+Після цього, на точному CML commit `ddbf171429cd6496dc087cc206c4dc4e8a7809dd`:
+- [Issue 670 SENS width-authority focused workflow](https://github.com/juv4uk/cml/actions/runs/47724301827) — **success**.
+- [Issue 655 C1→C2 executable workflow](https://github.com/juv4uk/cml/actions/runs/47724301808) — **failure** в обох matrix jobs. Бібліотечний прогін: **195 passed / 2 failed**. Усі п’ять нових `sens_compiler_export` container-shape tests — **passed**.
+- Поточний merge-кандидат [PR #701](https://github.com/juv4uk/cml/pull/701), HEAD `7a9ad5f31f9a210a173313e3b8064f64270a1d0e`: [повторний Issue 655 workflow](https://github.com/juv4uk/cml/actions/runs/47724662470) — **failure**, `196 passed / 2 failed`. Усі нові container-shape та authority-version tests пройшли. PR оновлює окремий `cml-export-1` surface inventory (Contract 6.0), а не SENS `compiler-semantic-input/1`; експорт має лише бітове написання без explicit domain, law/proof і mechanism status. Отже він не може бути підставою для Contract 12 source admission або backend selection. Його base `ddbf171` відстає від current `master` `1127e469` на 20 комітів; потрібні перенесення на актуальну основу та новий exact-head review. **Не зливати як Contract 12 integration.**
+- Два блокери повного прогону: `runtime_abi::tests::trivial_emit_exports_runtime_abi_v0` — emitted C не містить `checked_long_add`, `checked_long_sub`, `checked_long_mul`; `x86_freestanding_metadata::tests::operations_metadata_records_canonical_identity_and_provenance` — тест подає історичні `Ir::Sid(sens::sid!(...))`, а backend правильно повертає `LegacyIdentityForbidden`. Другий guard не послаблювати: потрібна справжня міграція metadata на SENS-owned current identity та verified compiler mechanisms.
+
+Отже, parser envelope fix має регресійні докази, але повний root CML/native compiler шлях залишається **BLOCKED**. Жодного production pin або глобального supported-contract claim не підвищено.
 
 ## 6. Правила підготовки злиття
 

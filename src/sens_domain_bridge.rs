@@ -196,20 +196,43 @@ fn dotted_quoted_field(source: &str, field: &str) -> Option<String> {
     Some(rest[..end].to_string())
 }
 
+fn dotted_scalar_field(source: &str, field: &str) -> Option<String> {
+    let marker = format!("({field} . ");
+    let tail = source.split_once(&marker)?.1.trim_start();
+
+    let value = if let Some(quoted) = tail.strip_prefix('"') {
+        quoted.split_once('"')?.0
+    } else {
+        let token = tail
+            .split(|character: char| character.is_whitespace() || character == ')')
+            .next()?;
+        token.strip_prefix("#d").unwrap_or(token)
+    };
+
+    if value.is_empty() {
+        None
+    } else {
+        Some(value.to_string())
+    }
+}
+
+fn contract_version_from(source: &str) -> Option<String> {
+    // Historical SENS roots encoded version components as #d/decimal atoms;
+    // Contract 12.0 uses quoted decimal strings. Both are metadata only.
+    let major = dotted_scalar_field(source, "major")?;
+    let minor = dotted_scalar_field(source, "minor")?;
+    let is_decimal =
+        |value: &str| !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit());
+
+    if !is_decimal(&major) || !is_decimal(&minor) {
+        return None;
+    }
+
+    Some(format!("{major}.{minor}"))
+}
+
 fn contract_version() -> Option<String> {
-    let major_marker = "(major . #d";
-    let minor_marker = "(minor . ";
-    let major_start = LANGUAGE_CONTRACT.find(major_marker)? + major_marker.len();
-    let major_tail = &LANGUAGE_CONTRACT[major_start..];
-    let major_end = major_tail.find(')')?;
-    let minor_start = LANGUAGE_CONTRACT.find(minor_marker)? + minor_marker.len();
-    let minor_tail = &LANGUAGE_CONTRACT[minor_start..];
-    let minor_end = minor_tail.find(')')?;
-    Some(format!(
-        "{}.{}",
-        major_tail[..major_end].trim(),
-        minor_tail[..minor_end].trim()
-    ))
+    contract_version_from(LANGUAGE_CONTRACT)
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -413,6 +436,30 @@ mod tests {
         assert_eq!(authority.authority_path, "language-contract.lisp");
         assert_eq!(authority.authority_sha256.len(), 64);
         assert_eq!(authority.language_contract_version, "11.8");
+    }
+
+    #[test]
+    fn contract_version_supports_historical_numeric_metadata() {
+        assert_eq!(
+            contract_version_from("((major . #d11) (minor . 8))").as_deref(),
+            Some("11.8")
+        );
+    }
+
+    #[test]
+    fn contract_version_supports_contract_12_quoted_metadata() {
+        assert_eq!(
+            contract_version_from("((major . \"12\") (minor . \"0\"))").as_deref(),
+            Some("12.0")
+        );
+    }
+
+    #[test]
+    fn contract_version_rejects_non_decimal_metadata() {
+        assert_eq!(
+            contract_version_from("((major . \"12x\") (minor . \"0\"))"),
+            None
+        );
     }
 
     #[test]

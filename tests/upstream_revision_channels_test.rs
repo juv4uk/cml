@@ -100,6 +100,11 @@ fn upstream_revision_channels_are_explicit_and_checkout_aligned() {
 
     let compatibility =
         fs::read_to_string("compatibility.lisp").expect("compatibility.lisp should be readable");
+    let observed_authority_sha = format!("(observed-sens-sha . \"{observed}\")");
+    assert!(
+        compatibility.contains(&observed_authority_sha),
+        "compatibility.lisp observed SENS SHA must match upstream-revisions.lisp",
+    );
     assert!(
         compatibility.contains("(supported-revision-channel . supported-pin)"),
         "#84 compatibility must consume the canonical supported-pin channel"
@@ -125,6 +130,25 @@ fn ci_resolves_active_my_lisp_revisions_from_the_channel_manifest() {
     assert!(
         !workflow.contains("d4ad7e7c7717a610599875ffb90123b713ac05c7"),
         "#84 old frozen sibling SHA must not remain an active CI pin"
+    );
+
+    let focused_export_workflow = fs::read_to_string(
+        ".github/workflows/issue-620-sens-export-consumer.yml",
+    )
+    .expect("focused SENS compiler-export workflow should be readable");
+    assert!(
+        focused_export_workflow.contains("pin=\"$(git -C external/sens rev-parse HEAD)\"")
+            && focused_export_workflow.contains("(build-source-sha . \\\"$pin\\\")")
+            && focused_export_workflow.contains("(supported-pin-sha . \\\"$pin\\\")"),
+        "focused compiler-export gate must validate the exact build-source/supported gitlink",
+    );
+    assert!(
+        focused_export_workflow.contains(r#"\(observed-current-sha \. "[0-9a-f]{40}"\)"#),
+        "observed-current must remain a separate exact SHA channel",
+    );
+    assert!(
+        !focused_export_workflow.contains("f2e7797283c8dfc2aa67935a02b3735a8290041f"),
+        "focused compiler-export gate must not retain the retired hard-coded SENS pin",
     );
 
     let revision_test = fs::read_to_string("tests/revision_contract_test.rs")
@@ -194,7 +218,7 @@ fn observed_current_exposes_new_math_witness_without_promoting_supported_pin() {
         )
     });
     assert!(
-        observed.contains("(expr . \"(+ 1/3 1/6)\")"),
+        observed.contains("(expr . \"(додати 1/3 1/6)\")"),
         "#84 observed-current must expose the authoritative exact-rational sum witness"
     );
 }

@@ -219,3 +219,31 @@ The freestanding emitter admits unquoted, parser-canonical `Ir::Rational(n,d)`, 
 Consumer runtime is `juv4uk/wsm-os-lisp main@92b6f5ea39c2e4988b500aab319bf775a765f507`; its current contracts workflow run `47677022289` reports the Boxed Rational native gate as **success**. Runtime representation remains a 1,024-slot append-only arena with handles 1/2 reserved for PredicateBit (at most 1,022 Rational values/session), without Rational-arena GC reclamation.
 
 **Scope boundary:** this proves compiler emission and the native runtime representation mechanism separately; it does **not** yet prove a CML-generated Rational program executing against the consumer runtime. Rational arithmetic, `(+ 1/3 1/6) => 1/2`, quoted Rational data, reclamation and a global CML language-compatibility upgrade remain open. The separate Issue 655 C1/C2 workflow `47676973968` is not green: its broad `cargo test --lib` reported 187 passed and two unrelated failing tests, `runtime_abi::tests::trivial_emit_exports_runtime_abi_v0` and `x86_freestanding_metadata::tests::operations_metadata_records_canonical_identity_and_provenance`; the focused x86 Rational target tests above passed.
+
+---
+
+## [cml] 2026-12-07 — підготовка переходу до SENS Contract 12.0
+
+На CML `master` закріплено перший вузький fix authority metadata parser:
+- `a7483d85d0e4e0739ad1f1eb4a01b2ff693315bb` — `src/sens_domain_bridge.rs` тепер читає і старе числове кодування `major/minor`, і рядкові decimal поля Contract 12.0.
+- `9c3685173fa81ea239842970de78bc868dfa1bfa` — додано три регресійні тести: historical numeric metadata, quoted Contract 12 metadata, rejection of non-decimal metadata. У спеціалізованому workflow `47724123641` усі три тести пройшли.
+- Пізніший master містить також канонізацію SENS compiler export container pairs: приймається рівно одна повна пара покоління `ідентичність/походження` або pinned legacy `identity/provenance`; missing, duplicate та mixed pairs відхиляються. У workflow `47724301808` п'ять container-shape tests пройшли.
+
+Поточна межа authority не змінювалася:
+- SENS `main` observed snapshot: `463209a45d6a6f786063d77b714b0ae6cd34a165`.
+- CML `external/sens` build-source та supported-pin лишаються `d0787a40fcea36501747732aa61b6de19fe29c70` (SENS Contract 11.8); observed-current не підвищує supported compatibility.
+- `compatibility.lisp`: claimed contract `(2 0)`, observed upstream `(12 0)`, status `upgrade-required`; Contract 12.0 source lowering не заявляється.
+- CML `src/sens_compiler_export.rs` споживає `compiler-semantic-input/1` для обмеженого current path (D3/D4); canonical SENS identity та role незалежно перевіряються проти pinned authority. Це не загальна заміна legacy AST/IR і не доказ повного Contract 12.0 cutover.
+
+Перевірені CI результати:
+- [Issue 670 SENS width-authority focused workflow](https://github.com/juv4uk/cml/actions/runs/47724301827) — success.
+- [Issue 655 C1→C2 executable workflow](https://github.com/juv4uk/cml/actions/runs/47724301808) — failure; `cargo test --lib`: 195 passed / 2 failed.
+- [Issue 655 C1→C2 executable workflow на PR #701 HEAD](https://github.com/juv4uk/cml/actions/runs/47724662470) — failure; `cargo test --lib`: 196 passed / 2 failed. Contract container tests, metadata version tests і current SENS bridge tests у цьому прогоні пройшли.
+- Два повторювані full-library blockers: `runtime_abi::tests::trivial_emit_exports_runtime_abi_v0` — емітер не надає `checked_long_add/sub/mul`; `x86_freestanding_metadata::tests::operations_metadata_records_canonical_identity_and_provenance` — fixture подає legacy `Ir::Sid`, а x86 boundary закономірно відхиляє його як `LegacyIdentityForbidden`. Не послаблювати цей guard; мігрувати fixture/metadata на current exact identity.
+
+Merge review:
+- [PR #701](https://github.com/juv4uk/cml/pull/701) оновлює окремий legacy `cml-export-1` surface inventory до Contract 6.0; він не є тим самим transport, що SENS `compiler-semantic-input/1`.
+- На PR HEAD `7a9ad5f31f9a210a173313e3b8064f64270a1d0e` відсутні explicit domain-qualified identity, law/proof, semantic status і mechanism status. Тому width-only IDs не можуть бути використані для Contract 12 source admission чи backend mechanism selection.
+- PR base записаний як `ddbf171429cd6496dc087cc206c4dc4e8a7809dd`, тоді як `master` просунувся до `18c376bdd8a163643e5edcb8329e82f532dc9d15`; перед будь-яким merge потрібні синхронізація з актуальним master і точний повторний CI. PR не злито.
+
+У цьому проході змінено лише CML metadata parser, його unit tests і план `tasks.lisp`; supported pin, legacy AST/IR, backend semantics та global compatibility claim не змінювалися. Ніякого merge не виконано.
