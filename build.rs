@@ -14,43 +14,37 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 
-/// IDs whose surfaces feed `is_reserved_canon_surface` (Canon 0+7).
-const TARGET_IDS: &[&str] = &[
-    "00000001", "00000010", "00000011", "00000100", "00000101", "00000110", "00000111",
+/// Current SENS names whose admitted exact surfaces feed Canon reservation.
+const TARGET_SURFACES: &[&str] = &[
+    "quote", "atom?", "eq?", "cons", "car", "cdr", "cond",
 ];
 
-/// Retired semantic IDs that must NEVER be active or recycled (e.g. 1153 for former RDTSC attribution).
-const RETIRED_SEMANTIC_IDS: &[&str] = &["1153"];
-
-/// Special-form dispatch sets: form name prefix -> registry IDs.
-const DISPATCH_FORMS: &[(&str, &[&str])] = &[
-    ("QUOTE", &["00000001"]),
-    ("COND", &["00000111"]),
-    ("LAMBDA", &["00001000"]),
-    ("DEFINE", &["00001001", "00001011"]),
-    ("DEFMACRO", &["00001010"]),
-];
-
-/// Canonical target builtin names for first-class values.
+/// Canonical current SENS surface and target builtin display name.
 const BUILTIN_PROJECTIONS: &[(&str, &str)] = &[
-    ("00000010", "ATOM"),
-    ("00000011", "EQ"),
-    ("00000100", "CONS"),
-    ("00000101", "CAR"),
-    ("00000110", "CDR"),
-    ("00001100", "+"),
-    ("00001101", "-"),
-    ("00001110", "*"),
-    ("00001111", "/"),
-    ("00010011", "mod"),
-    ("00010100", "QUOTIENT"),
-    ("00011010", "<"),
-    ("00011011", ">"),
-    ("00011100", "="),
-    ("00011101", "<="),
-    ("00011110", ">="),
-    ("00100010", "EQUAL?"),
-    ("01011001", "NUMERIC-BUFFER-MAP"),
+    ("atom?", "ATOM"),
+    ("eq?", "EQ"),
+    ("cons", "CONS"),
+    ("car", "CAR"),
+    ("cdr", "CDR"),
+    ("plus", "+"),
+    ("difference", "-"),
+    ("times", "*"),
+    ("divide", "/"),
+    ("quotient", "QUOTIENT"),
+    ("lessp?", "<"),
+    ("greaterp?", ">"),
+    ("equal?", "EQUAL?"),
+    ("numeric-buffer-map", "NUMERIC-BUFFER-MAP"),
+];
+
+/// Special forms are resolved through current SENS surfaces.
+/// DEFMACRO is reserved solely so it can be rejected; it has no identity.
+const DISPATCH_FORMS: &[(&str, &[&str])] = &[
+    ("QUOTE", &["quote"]),
+    ("COND", &["cond"]),
+    ("LAMBDA", &["lambda"]),
+    ("DEFINE", &["define"]),
+    ("DEFMACRO", &[]),
 ];
 
 struct OperationSpec {
@@ -830,6 +824,74 @@ fn generate_exact_domain_candidates(manifest_dir: &std::path::Path, out_dir: &st
         .expect("BLOCK: cannot write current compiler domain candidate projection");
 }
 
+fn domain_identity_literal(identity: sens::CoreDomainIdentity) -> String {
+    let core = match identity {
+        sens::CoreDomainIdentity::D3(value) => format!(
+            "sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new({}).unwrap()))",
+            value.word().packed_bits()
+        ),
+        sens::CoreDomainIdentity::D4(value) => format!(
+            "sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new({}).unwrap()))",
+            value.word().packed_bits()
+        ),
+        sens::CoreDomainIdentity::D5(value) => format!(
+            "sens::CoreDomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new({}).unwrap()))",
+            value.word().packed_bits()
+        ),
+        sens::CoreDomainIdentity::D6(value) => format!(
+            "sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new({}).unwrap()))",
+            value.word().packed_bits()
+        ),
+        sens::CoreDomainIdentity::D8(value) => format!(
+            "sens::CoreDomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new({}).unwrap()))",
+            value.word().packed_bits()
+        ),
+        sens::CoreDomainIdentity::D9(value) => format!(
+            "sens::CoreDomainIdentity::D9(sens::CoreD9::from_word(sens::Bit9::new({}).unwrap()))",
+            value.word().packed_bits()
+        ),
+    };
+    format!("sens::DomainIdentity::from({core})")
+}
+
+fn domain_identity_label(identity: sens::CoreDomainIdentity) -> String {
+    format!("D{}:{}", identity.width(), identity)
+}
+
+fn current_surfaces(identity: sens::CoreDomainIdentity) -> Vec<(String, String)> {
+    sens::semantic_registry_export::admitted_surfaces_for_semantic_id(identity)
+        .into_iter()
+        .map(|surface| (surface.namespace.to_string(), surface.name.to_string()))
+        .collect()
+}
+
+fn collect_current_surfaces(names: &[&str]) -> (Vec<String>, Vec<String>) {
+    let mut upper = BTreeSet::new();
+    let mut exact = BTreeSet::new();
+
+    for name in names {
+        let Some(identity) =
+            sens::semantic_registry_export::admitted_core_domain_for_surface(name)
+        else {
+            continue;
+        };
+        for (namespace, spelling) in current_surfaces(identity) {
+            if namespace == "en" || namespace == "sym" {
+                upper.insert(spelling.to_uppercase());
+            } else {
+                exact.insert(spelling);
+            }
+        }
+        if name.is_ascii() {
+            upper.insert(name.to_uppercase());
+        } else {
+            exact.insert((*name).to_string());
+        }
+    }
+
+    (upper.into_iter().collect(), exact.into_iter().collect())
+}
+
 fn main() {
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR must be set");
     let current_out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR must be set"));
@@ -910,65 +972,77 @@ fn main() {
         build_source_semantic_ids.iter().copied().collect();
     let name_to_sid = resolve_operation_semantic_ids(root);
 
-    let mut operation_ids: Vec<(usize, u8)> = Vec::with_capacity(OPERATIONS.len());
+    let mut operation_ids: Vec<(usize, u8, sens::CoreDomainIdentity)> =
+        Vec::with_capacity(OPERATIONS.len());
     for (index, operation) in OPERATIONS.iter().enumerate() {
-        let id = *name_to_sid
-            .get(operation.canonical_name)
-            .unwrap_or_else(|| {
-                panic!(
-                    "cml#106: admitted operation {} has no SID in the build-source registry",
-                    operation.canonical_name
-                );
-            });
-        if !build_source_semantic_id_set.contains(&id) {
-            panic!(
-                "cml#106: admitted operation {} references semantic ID {:08b} absent from the build-source registry",
-                operation.canonical_name, id
+        let Some(source_slot) = name_to_sid.get(operation.canonical_name).copied() else {
+            println!(
+                "cargo:warning=Canon operation {} has no source-projection row; keeping it fail-closed",
+                operation.canonical_name
             );
+            continue;
+        };
+        if !build_source_semantic_id_set.contains(&source_slot) {
+            println!(
+                "cargo:warning=Canon source projection {:08b} is absent from the build-source inventory",
+                source_slot
+            );
+            continue;
         }
-        operation_ids.push((index, id));
+
+        // The source slot is provenance only. The actual current identity is
+        // independently resolved by the pinned SENS Contract 12 authority.
+        let Some(identity) =
+            sens::semantic_registry_export::admitted_core_domain_for_surface(
+                operation.canonical_name,
+            )
+        else {
+            println!(
+                "cargo:warning=Canon operation {} has no admitted SENS Contract 12 identity; keeping it fail-closed",
+                operation.canonical_name
+            );
+            continue;
+        };
+        operation_ids.push((index, source_slot, identity));
     }
     let build_source_registry_digest = fnv1a64(source.as_bytes());
 
     // Fail-closed collision detection across all admitted operations
     let mut seen_upper: HashMap<String, String> = HashMap::new();
     let mut seen_exact: HashMap<String, String> = HashMap::new();
-    for (index, id) in &operation_ids {
-        let op = &OPERATIONS[*index];
-        let sid_text = format!("{:08b}", id);
-        let surfaces = collect_surfaces_detailed(root, &sid_text);
-        for (lang, word) in &surfaces {
-            if lang == "en" || lang == "sym" {
+    for (index, _source_slot, identity) in &operation_ids {
+        let _operation = &OPERATIONS[*index];
+        let identity_label = domain_identity_label(*identity);
+        for (namespace, word) in current_surfaces(*identity) {
+            if namespace == "en" || namespace == "sym" {
                 let folded = word.to_uppercase();
-                if let Some(prev) = seen_upper.insert(folded.clone(), sid_text.clone()) {
-                    if prev != sid_text {
+                if let Some(previous) = seen_upper.insert(folded.clone(), identity_label.clone()) {
+                    if previous != identity_label {
                         panic!(
-                            "cml#14: collision on upper surface {folded:?} between {prev} and {}",
-                            sid_text
+                            "cml#14: collision on upper surface {folded:?} between {previous} and {identity_label}"
                         );
                     }
                 }
-            } else if let Some(prev) = seen_exact.insert(word.clone(), sid_text.clone()) {
-                if prev != sid_text {
+            } else if let Some(previous) = seen_exact.insert(word.clone(), identity_label.clone()) {
+                if previous != identity_label {
                     panic!(
-                        "cml#14: collision on exact surface {word:?} between {prev} and {}",
-                        sid_text
+                        "cml#14: collision on exact surface {word:?} between {previous} and {identity_label}"
                     );
                 }
             }
         }
     }
 
-    let (upper_surfaces, exact_surfaces) = collect_surfaces(root, TARGET_IDS);
+    let (upper_surfaces, exact_surfaces) = collect_current_surfaces(TARGET_SURFACES);
 
     let mut generated = String::new();
     generated.push_str("// @generated by build.rs from sens/lib/surface/semantic-registry.wsm (cml#14). Do not edit by hand.\n\n");
 
-    generated.push_str("use crate::sens_compat::LegacyByteToken;\n\n");
+    
     generated.push_str("#[derive(Debug, Clone, Copy, PartialEq, Eq)]\n");
     generated.push_str("pub struct CanonOperation {\n");
     generated.push_str("    pub canonical_name: &'static str,\n");
-    generated.push_str("    pub semantic_id: LegacyByteToken,\n");
+    generated.push_str("    pub semantic_id: sens::DomainIdentity,\n");
     generated.push_str("    pub formal_action: &'static str,\n");
     generated.push_str("    pub surfaces: &'static [(&'static str, &'static str)],\n");
     generated.push_str("    pub cml_ir_projection: &'static str,\n");
@@ -979,18 +1053,17 @@ fn main() {
     generated.push_str("}\n\n");
 
     generated.push_str("pub const CANON_OPERATIONS_TABLE: &[CanonOperation] = &[\n");
-    for (index, id) in &operation_ids {
+    for (index, _source_slot, identity) in &operation_ids {
         let op = &OPERATIONS[*index];
-        let sid_text = format!("{:08b}", id);
-        let surfaces = collect_surfaces_detailed(root, &sid_text);
+        let surfaces = current_surfaces(*identity);
         generated.push_str("    CanonOperation {\n");
         generated.push_str(&format!(
             "        canonical_name: {:?},\n",
             op.canonical_name
         ));
         generated.push_str(&format!(
-            "        semantic_id: crate::sens!({}),\n",
-            sid_text
+            "        semantic_id: {},\n",
+            domain_identity_literal(*identity)
         ));
         generated.push_str(&format!("        formal_action: {:?},\n", op.formal_action));
         generated.push_str("        surfaces: &[\n");
@@ -1020,18 +1093,24 @@ fn main() {
     }
     generated.push_str("];\n\n");
 
-    generated.push_str("pub const CANON_BUILD_SOURCE_SEMANTIC_IDS: &[LegacyByteToken] = &[\n");
-    for id in &build_source_semantic_ids {
-        generated.push_str(&format!("    crate::sens!({:08b}),\n", id));
-    }
-    generated.push_str("];\n\n");
     generated.push_str(&format!(
         "pub const CANON_BUILD_SOURCE_REGISTRY_FNV1A64: u64 = 0x{build_source_registry_digest:016x};\n\n"
     ));
 
-    generated.push_str("pub const CANON_BUILTIN_NAMES: &[(LegacyByteToken, &str)] = &[\n");
-    for (id, name) in BUILTIN_PROJECTIONS {
-        generated.push_str(&format!("    (crate::sens!({id}), {name:?}),\n"));
+    generated.push_str("pub const CANON_BUILTIN_NAMES: &[(sens::DomainIdentity, &str)] = &[\n");
+    for (canonical_surface, target_name) in BUILTIN_PROJECTIONS {
+        let Some(identity) =
+            sens::semantic_registry_export::admitted_core_domain_for_surface(canonical_surface)
+        else {
+            println!(
+                "cargo:warning=first-class builtin {canonical_surface} is not admitted by SENS Contract 12; omitting it"
+            );
+            continue;
+        };
+        generated.push_str(&format!(
+            "    ({}, {target_name:?}),\n",
+            domain_identity_literal(identity)
+        ));
     }
     generated.push_str("];\n\n");
 
@@ -1046,8 +1125,12 @@ fn main() {
     }
     generated.push_str("];\n\n");
 
-    for (name, ids) in DISPATCH_FORMS {
-        let (upper, exact) = collect_surfaces(root, ids);
+    for (name, names) in DISPATCH_FORMS {
+        let (mut upper, mut exact) = collect_current_surfaces(names);
+        if *name == "DEFMACRO" {
+            upper.push("DEFMACRO".to_string());
+            exact.push("defmacro".to_string());
+        }
         generated.push_str(&format!("pub const CANON_{name}_UPPER: &[&str] = &[\n"));
         for surface in &upper {
             generated.push_str(&format!("    {surface:?},\n"));
@@ -1070,21 +1153,21 @@ fn main() {
     s_expr.push_str(
         "; cml-operations.lisp — machine-readable table of CML operations and Canon projections\n",
     );
-    s_expr.push_str("; Generated at build time from sens/lib/surface/semantic-registry.lisp. DO NOT EDIT BY HAND.\n\n");
+    s_expr.push_str("; Generated with the pinned SENS Contract 12 exact-identity API. DO NOT EDIT BY HAND.\n\n");
     s_expr.push_str("((kind . cml-operations-table)\n");
     s_expr.push_str(" (version . (1 0))\n");
     s_expr.push_str(" (authority . ((language . juv4uk/sens)\n");
     s_expr.push_str("               (compiler . juv4uk/cml)))\n");
     s_expr.push_str(" (operations\n  . (");
-    for (i, (index, id)) in operation_ids.iter().enumerate() {
+    for (i, (index, _source_slot, identity)) in operation_ids.iter().enumerate() {
         let op = &OPERATIONS[*index];
-        let sid_text = format!("{:08b}", id);
-        let surfaces = collect_surfaces_detailed(root, &sid_text);
+        let surfaces = current_surfaces(*identity);
+        let identity_text = domain_identity_label(*identity);
         if i > 0 {
             s_expr.push_str("\n     ");
         }
         s_expr.push_str(&format!("((canonical-name . {:?})\n", op.canonical_name));
-        s_expr.push_str(&format!("      (semantic-id . {:?})\n", sid_text));
+        s_expr.push_str(&format!("      (semantic-identity . {:?})\n", identity_text));
         s_expr.push_str(&format!("      (formal-action . {:?})\n", op.formal_action));
         s_expr.push_str("      (surfaces . (");
         for (j, (lang, word)) in surfaces.iter().enumerate() {
