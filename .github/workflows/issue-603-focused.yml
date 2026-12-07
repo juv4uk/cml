@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 20
     steps:
       # Hosted native Rust checks; Guix-pure build reproducibility is separately UNVERIFIED.
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Require private dependency read token
         env:
           SENS_READ_TOKEN: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}

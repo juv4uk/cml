@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           submodules: recursive
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Vertical slice witnesses
         run: cargo test --test vertical_slice_witness_test -- --nocapture
       - name: Exact-Q mod vertical witness

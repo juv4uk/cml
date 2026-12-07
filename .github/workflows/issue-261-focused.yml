@@ -29,7 +29,7 @@ jobs:
           repository: juv4uk/fpga-lisp
           ref: d1cb7eb79f675e8f2cc128c3b12918d6b08b9413
           path: fpga-lisp
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Require Icarus Verilog
         run: |
           command -v iverilog

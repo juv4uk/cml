@@ -22,7 +22,7 @@ jobs:
           repository: juv4uk/wsm-my-lisp
           ref: fbfbcf6adb84f161757ae23eab4abbaa59985ddf
           path: wsm-my-lisp
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Format check
         working-directory: cml
         run: cargo fmt -p cml -- --check

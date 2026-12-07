@@ -28,7 +28,7 @@ jobs:
           path: external/sens
           submodules: false
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Fail closed if tested SENS candidate or physical fixture drifted
         shell: bash
         run: |

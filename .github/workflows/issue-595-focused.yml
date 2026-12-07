@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 20
     steps:
       # Hosted native Rust semantics; exact Guix-pure reproducibility is NOT certified here.
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Require private dependency read token
         env:
           SENS_READ_TOKEN: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}

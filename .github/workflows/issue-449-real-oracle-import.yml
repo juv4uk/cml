@@ -37,7 +37,7 @@ jobs:
           repository: juv4uk/sens
           ref: ${{ steps.rev.outputs.sha }}
           path: sens
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Emit upstream real oracle rows
         working-directory: sens
         run: |

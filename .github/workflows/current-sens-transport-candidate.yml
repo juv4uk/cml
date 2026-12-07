@@ -31,7 +31,7 @@ jobs:
           path: external/sens
           persist-credentials: false
           submodules: false
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Verify candidate SHA, physical fixture and unchanged production gitlink
         shell: bash
         run: |

@@ -41,7 +41,7 @@ jobs:
           path: external/sens
           persist-credentials: false
           submodules: false
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Exact upstream candidate compiler export must really work
         shell: bash
         run: |

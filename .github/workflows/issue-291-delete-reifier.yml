@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 25
     steps:
       # Hosted native Rust semantics; Guix-pure reproducibility remains UNVERIFIED.
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - uses: actions/checkout@v5
         with:
           token: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}

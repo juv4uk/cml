@@ -21,6 +21,6 @@ jobs:
         with:
           token: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}
           submodules: recursive
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Standard lowering SID8 guard
         run: cargo test --test sid8_standard_lowering_guard_test -- --nocapture

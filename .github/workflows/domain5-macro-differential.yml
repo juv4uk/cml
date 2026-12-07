@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       # Hosted native Rust semantics; Guix-pure reproducibility remains UNVERIFIED.
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Checkout CML with pinned SENS
         uses: actions/checkout@v4
         with:

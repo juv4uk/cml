@@ -22,7 +22,7 @@ jobs:
         with:
           token: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}
           submodules: recursive
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Format check
         run: cargo fmt -p cml -- --check
       - name: Native exact Sid8 multiplication

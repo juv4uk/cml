@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           submodules: recursive
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: Focused pratyahara tests
         run: cargo test pratyahara -- --nocapture
       - name: Lowering quote barrier regression

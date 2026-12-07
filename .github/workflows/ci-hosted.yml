@@ -76,7 +76,7 @@ jobs:
           path: wsm-my-lisp
           fetch-depth: 1
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
 
       - name: SENS conformance adapter self-test
         working-directory: cml

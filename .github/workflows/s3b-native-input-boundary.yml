@@ -24,7 +24,7 @@ jobs:
           path: wsm-my-lisp
           fetch-depth: 1
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.88.0
 
       - name: Run focused S3b input-boundary witness
         env:
