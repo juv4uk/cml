@@ -1,8 +1,8 @@
 # Синхронізація SENS ↔ CML — Contract 12.0
 
-## Актуальний handoff · 2026-12-07 · перевірка GitHub на 03:13 UTC
+## Актуальний handoff · 2026-12-07 · перевірка GitHub на 03:14 UTC
 
-Цей блок має пріоритет над нижчими історичними checkpoint-записами. Це snapshot GitHub-стану на 03:13 UTC; статус `in_progress` ніколи не означає PASS. Повна кодова сумісність CML із Contract 12.0 не оголошена.
+Цей блок має пріоритет над нижчими історичними checkpoint-записами. Це snapshot GitHub-стану на 03:14 UTC; статус `in_progress` ніколи не означає PASS. Повна кодова сумісність CML із Contract 12.0 не оголошена.
 
 ### Канон і revision channels
 
@@ -15,14 +15,17 @@
 
 ### CI: фактичні результати на перевірених SHA
 
-- **SENS main:** HEAD `229ebbe06e8ea04b2d2bca485eda1b680c331f1b`. Два останні перевірені runs на цьому HEAD — `47739771624` і `47739771677` — success.
-- **CML master:** HEAD перед цим оновленням handoff — `4885c5c750638de2112fbf4cf68d50310afca8e7`. Останній code-bearing SHA — `4130bbc2b9891ab92045a0b6cf510ee1aac8856e`; подальші коміти `ed59368` та `b859249` змінювали документацію, а не tested compiler source. Gitlink `external/sens` лишається на `a1438816cd3fa4490e592a69dcc2b9084f68d960`.
-- **CML D1:** run `47740585688` на code SHA `4130bbc2b9891ab92045a0b6cf510ee1aac8856e` — **failure**. Крок Format — success; `Target ABI v11 and SENS width authority` — failure.
-- **CML C1 → C2:** run `47740585737` на тому самому code SHA — **failure** у двох jobs на `Test SENS export inventory integration`; C1 artifact → C2 executable та наступні conformance/measurement кроки — skipped.
-- **Root compile RED:** D1 і C2 логи містять ті самі **9 Rust type errors**. Вони локалізовані в `src/canon.rs:43` (повертається `CoreDomainIdentity`, а Canon досі оголошує `Option<Sid8/LegacyByteToken>`), `src/lower.rs:459-465` (Core identity передається в legacy `Expr::Sid`/lower API), `src/sens_compat.rs:63` (legacy transport macro використовується там, де очікується Core identity) і `src/upstream_sid_bridge.rs:29,48,56,82` (Core identity спрямовано в legacy `CExpr::Sid` та byte-token передається в SENS API, що вимагає `ProjectionSidInput`). Це єдиний узгоджений root блокер; додавання `u8` cast/trait bridge заборонене, бо стирає domain/width та змішує identity з legacy transport.
-- **Diagnostic audit:** run `47740585685` на code SHA `4130bbc2b9891ab92045a0b6cf510ee1aac8856e` — success. Це лише legacy API diagnostic audit, не production build, не D1/C2 і не Contract-12 PASS.
-- **Branch-policy gate:** run `47740271791` завершився failure на спробі створити нову гілку. Це process gate репозиторію, не compiler test; політику не вимикати.
-- **Compatibility claim:** `compatibility.lisp` лишається `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`. Підтримку Contract 12 не заявляти до завершення AST/IR/Canon/bridge міграції та exact-head backend evidence.
+- **SENS main:** HEAD `229ebbe06e8ea04b2d2bca485eda1b680c331f1b`. Два останні перевірені runs на цьому SHA — `47739771624` і `47739771677` — success.
+- **CML master:** HEAD перед цим оновленням handoff — `2cae4625252b61d7866f9177ff5d0e26a71834ed`. Останній compiler/contract-bearing commit — `4885c5c750638de2112fbf4cf68d50310afca8e7`; наступні `ed59368`, `0523b4d`, `cdd738c`, `b859249` і поточний handoff — документаційні. Commit `4885c5c` змінює п'ять CML backend-projection записів у `build.rs`/contract inventory, але не виправляє root AST/IR type boundary. Gitlink `external/sens` лишається на `a1438816cd3fa4490e592a69dcc2b9084f68d960`.
+- **CML D1 — актуальний прогін:** run `47740905096` на SHA `4885c5c750638de2112fbf4cf68d50310afca8e7` — `in_progress`; PASS ще не встановлено.
+- **CML C1 → C2 — актуальний прогін:** run `47740905210` на тому самому SHA — `in_progress`; PASS ще не встановлено.
+- **CML diagnostic audit — актуальний прогін:** run `47740905105` на SHA `4885c5c750638de2112fbf4cf68d50310afca8e7` — `in_progress`; це окремий audit, не production build.
+- **Останній завершений D1:** run `47740585688` на попередньому code SHA `4130bbc2b9891ab92045a0b6cf510ee1aac8856e` — **failure**. Format — success; `Target ABI v11 and SENS width authority` — failure.
+- **Останній завершений C1 → C2:** run `47740585737` на тому самому попередньому SHA — **failure** у двох jobs на `Test SENS export inventory integration`; C1 artifact → C2 executable та наступні conformance/measurement кроки — skipped.
+- **Root compile RED на перевіреному SHA `4130bbc2`:** D1 і C2 логи містять ті самі **9 Rust type errors**. Вони локалізовані в `src/canon.rs:43` (SENS повертає `CoreDomainIdentity`, Canon очікує `Option<Sid8/LegacyByteToken>`), `src/lower.rs:459-465` (Core identity передається в legacy `Expr::Sid`/lower API), `src/sens_compat.rs:63` (legacy transport macro використовується там, де очікується Core identity) і `src/upstream_sid_bridge.rs:29,48,56,82` (Core identity направляється у legacy `CExpr::Sid`, а byte-token передається в SENS API, що вимагає `ProjectionSidInput`). На SHA `4885c5c` ці помилки ще не підтверджені повторно: нові exact-head runs очікують завершення.
+- **Diagnostic audit попереднього SHA:** run `47740585685` на `4130bbc2` — success, але це лише legacy API diagnostic audit, не production build, не D1/C2 і не Contract-12 PASS.
+- **Branch-policy gate:** run `47740737988` завершився failure на спробі створити нову гілку. Це repository process gate, не compiler test; політику не вимикати.
+- **Compatibility claim:** `compatibility.lisp` лишається `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`. Не підвищувати підтримку Contract 12 до завершення AST/IR/Canon/bridge міграції та exact-head backend evidence.
 
 ### Межа безпечної міграції
 
