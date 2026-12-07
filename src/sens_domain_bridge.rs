@@ -440,6 +440,30 @@ mod tests {
     }
 
     #[test]
+    fn contract_version_supports_historical_numeric_metadata() {
+        assert_eq!(
+            contract_version_from("((major . #d11) (minor . 8))").as_deref(),
+            Some("11.8")
+        );
+    }
+
+    #[test]
+    fn contract_version_supports_contract_12_quoted_metadata() {
+        assert_eq!(
+            contract_version_from("((major . \"12\") (minor . \"0\"))").as_deref(),
+            Some("12.0")
+        );
+    }
+
+    #[test]
+    fn contract_version_rejects_non_decimal_metadata() {
+        assert_eq!(
+            contract_version_from("((major . \"12x\") (minor . \"0\"))"),
+            None
+        );
+    }
+
+    #[test]
     fn pinned_authority_revision_matches_checked_out_sens_gitlink() {
         let authority = pinned_authority().expect("pinned authority must parse");
         let sens_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("external/sens");
