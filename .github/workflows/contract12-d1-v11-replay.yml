@@ -73,16 +73,16 @@ jobs:
   focused:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           path: cml
           submodules: recursive
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: juv4uk/wsm-my-lisp
           ref: fbfbcf6adb84f161757ae23eab4abbaa59985ddf
           path: wsm-my-lisp
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: juv4uk/wsm-target-contract
           ref: a4b6c44f59385dce3b3fdef6e40847fb42798ed1
@@ -90,7 +90,7 @@ jobs:
       - name: Seed pinned target ABI Git source
         run: |
           git config --global url."file://${GITHUB_WORKSPACE}/wsm-target-contract".insteadOf "https://github.com/juv4uk/wsm-target-contract.git"
-      - uses: dtolnay/rust-toolchain@1.88.0
+      - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
         with:
           components: rustfmt
       - name: Format

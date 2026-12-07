@@ -15,13 +15,13 @@ jobs:
     env:
       MY_LISP_HISTORICAL_WORKLOAD_SHA: ed1ef28928df1db0cc83f17ae993527635b6256d
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: juv4uk/sens
           ref: ${{ env.MY_LISP_HISTORICAL_WORKLOAD_SHA }}
           path: observed-my-lisp
-      - uses: dtolnay/rust-toolchain@1.88.0
+      - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
       - name: Record exact historical upstream experiment revision
         run: |
           echo "upstream_channel=historical-workload-snapshot"

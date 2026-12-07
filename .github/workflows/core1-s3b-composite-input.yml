@@ -14,13 +14,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout CML with build-source submodule
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           submodules: recursive
           fetch-depth: 1
 
       - name: Checkout exact merged Core1 bootstrap source
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: juv4uk/sens
           ref: d359c4885e0609a6c8350daf45de157b40cf48f3
@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 1
 
       - name: Checkout exact admitted S2 compiler source and nucleus
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: juv4uk/wsm-my-lisp
           ref: a6bd9747196f2d676ab6883cbb4b84c7fcfc6947
@@ -36,7 +36,7 @@ jobs:
           fetch-depth: 1
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@1.88.0
+        uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
 
       - name: Record exact S3b provenance
         shell: bash

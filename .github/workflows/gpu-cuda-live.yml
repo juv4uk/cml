@@ -46,7 +46,7 @@ jobs:
           command -v nvidia-smi >/dev/null 2>&1 || { echo "::error::GitHub-hosted GPU larger runner required; CUDA proof unavailable"; exit 1; }
           nvidia-smi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Isolate Cargo target by rustc build
         run: |
           rustc_key="$(rustc -vV | sha256sum | cut -c1-16)"

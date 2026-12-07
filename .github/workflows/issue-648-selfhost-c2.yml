@@ -40,7 +40,7 @@ jobs:
       RUST_TEST_THREADS: "1"
     steps:
       - name: Checkout exact C1/C2 lineage
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           submodules: true
 
@@ -97,7 +97,7 @@ jobs:
 
       - name: Preserve selfhost lineage artifacts for 30 days
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nano-sens-selfhost-c2-witness-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/nano-sens-selfhost-artifacts/

@@ -21,7 +21,7 @@ jobs:
       CML_PRODUCER_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Checkout CML with pinned SENS build-source
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           path: cml
           submodules: recursive
@@ -45,7 +45,7 @@ jobs:
           test "$(git -C external/sens rev-parse HEAD)" = "$(field build-source-sha)"
 
       - name: Checkout observed-current SENS sibling
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: juv4uk/sens
           ref: ${{ steps.revisions.outputs.observed_current_sha }}
@@ -53,7 +53,7 @@ jobs:
           fetch-depth: 1
 
       - name: Checkout supported-pin SENS sibling
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: juv4uk/sens
           ref: ${{ steps.revisions.outputs.supported_pin_sha }}
@@ -61,7 +61,7 @@ jobs:
           fetch-depth: 1
 
       - name: Checkout reviewed FPGA sibling
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: juv4uk/fpga-lisp
           ref: d1cb7eb79f675e8f2cc128c3b12918d6b08b9413
@@ -69,14 +69,14 @@ jobs:
           fetch-depth: 1
 
       - name: Checkout reviewed x86 nucleus sibling
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: juv4uk/wsm-my-lisp
           ref: fbfbcf6adb84f161757ae23eab4abbaa59985ddf
           path: wsm-my-lisp
           fetch-depth: 1
 
-      - uses: dtolnay/rust-toolchain@1.88.0
+      - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
 
       - name: SENS conformance adapter self-test
         working-directory: cml

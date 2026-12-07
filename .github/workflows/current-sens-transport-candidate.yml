@@ -21,17 +21,17 @@ jobs:
       SENS_CANDIDATE_SHA: 390f313242b538cb954dc00afa32ef0003f7d94b
       CARGO_NET_GIT_FETCH_WITH_CLI: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: juv4uk/sens
           ref: 390f313242b538cb954dc00afa32ef0003f7d94b
           path: external/sens
           persist-credentials: false
           submodules: false
-      - uses: dtolnay/rust-toolchain@1.88.0
+      - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
       - name: Verify candidate SHA, physical fixture and unchanged production gitlink
         shell: bash
         run: |
@@ -175,7 +175,7 @@ jobs:
           PY
       - name: Preserve positive and negative evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cml-modern-domain-transport-${{ github.sha }}
           path: |

@@ -16,17 +16,17 @@ jobs:
       SENS_CANDIDATE_SHA: 390f313242b538cb954dc00afa32ef0003f7d94b
       CARGO_NET_GIT_FETCH_WITH_CLI: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: juv4uk/sens
           ref: 390f313242b538cb954dc00afa32ef0003f7d94b
           path: external/sens
           submodules: false
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@1.88.0
+      - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
       - name: Temporarily bind exact candidate, not checked-in production pin
         shell: bash
         run: |
@@ -58,7 +58,7 @@ jobs:
           grep -q CML_CANDIDATE_F3_TRANSPORT_PASS "/tmp/cml-f3-physical.log"
           git diff --exit-code -- Cargo.toml .gitmodules
           test "$(git rev-parse HEAD:external/sens)" != "$SENS_CANDIDATE_SHA"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: cml-f3-candidate-physical

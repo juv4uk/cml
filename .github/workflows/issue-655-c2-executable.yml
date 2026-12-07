@@ -56,12 +56,12 @@ jobs:
       RUST_TEST_THREADS: "1"
     steps:
       - name: Checkout exact C1/C2 lineage
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           submodules: true
 
       - name: Checkout pinned WSM x86 nucleus witness
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: juv4uk/wsm-my-lisp
           ref: a6bd9747196f2d676ab6883cbb4b84c7fcfc6947
@@ -650,7 +650,7 @@ jobs:
           git rev-parse HEAD > "$SENS_SELFHOST_ARTIFACT_DIR/cml-workflow-head.txt"
 
       - name: Checkout pinned Nano-SENS measurement validators
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: juv4uk/sens
           ref: 2f66fc07e1900d0bffa0847757f3498645303e76
@@ -682,7 +682,7 @@ jobs:
 
       - name: Preserve selfhost lineage artifacts for 30 days
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nano-sens-selfhost-c2-executable-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.clean_run }}
           path: ${{ runner.temp }}/nano-sens-selfhost-artifacts/
@@ -694,7 +694,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Download the two 30-day evidence bundles
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: nano-sens-selfhost-c2-executable-${{ github.run_id }}-${{ github.run_attempt }}-*
           path: artifacts
@@ -769,7 +769,7 @@ jobs:
           PY
 
       - name: Preserve two-run measurement proof for 30 days
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nano-sens-seed-v0-two-clean-runs-${{ github.run_id }}-${{ github.run_attempt }}
           path: |

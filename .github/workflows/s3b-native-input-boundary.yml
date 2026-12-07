@@ -12,19 +12,19 @@ jobs:
   s3b-input-boundary:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           submodules: recursive
 
       - name: Checkout pinned wsm-my-lisp nucleus
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: juv4uk/wsm-my-lisp
           ref: a6bd9747196f2d676ab6883cbb4b84c7fcfc6947
           path: wsm-my-lisp
           fetch-depth: 1
 
-      - uses: dtolnay/rust-toolchain@1.88.0
+      - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
 
       - name: Run focused S3b input-boundary witness
         env:

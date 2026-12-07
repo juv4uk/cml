@@ -30,13 +30,13 @@ jobs:
       LOCK_PATH: contracts/my-lisp/lock.lisp
     steps:
       - name: Check out consumer default branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
           ref: ${{ github.event.repository.default_branch }}
 
       - name: Check out pinned sens authority
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: juv4uk/sens
           ref: main
@@ -113,10 +113,10 @@ jobs:
       LOCK_PATH: contracts/my-lisp/lock.lisp
     steps:
       - name: Check out consumer repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Check out public sens authority
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: juv4uk/sens
           token: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}

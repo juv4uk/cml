@@ -26,11 +26,11 @@ jobs:
       CARGO_NET_GIT_FETCH_WITH_CLI: "true"
     steps:
       - name: Checkout CML without production SENS submodule changes
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: false
       - name: Checkout tested SENS physical Core1 source as *test-only* candidate
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: juv4uk/sens
           ref: 5ccbeabfb1703ce5259dcb8cf55569f9e574c6c1
@@ -38,14 +38,14 @@ jobs:
           submodules: false
           persist-credentials: false
       - name: Checkout actual pinned WSM native x86 nucleus as test-only candidate
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: juv4uk/wsm-my-lisp
           ref: fbfbcf6adb84f161757ae23eab4abbaa59985ddf
           path: candidate-wsm
           submodules: false
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@1.88.0
+      - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
       - name: Verify exact candidate revisions and source-byte identity
         shell: bash
         run: |

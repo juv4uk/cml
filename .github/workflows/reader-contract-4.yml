@@ -23,13 +23,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout CML with supported-pin dependency
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: cml
           submodules: true
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@1.88.0
+        uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
 
       - name: Prove apostrophe reader boundary
         working-directory: cml

@@ -31,17 +31,17 @@ jobs:
       SENS_CANDIDATE_SHA: 390f313242b538cb954dc00afa32ef0003f7d94b
       CARGO_NET_GIT_FETCH_WITH_CLI: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: juv4uk/sens
           ref: 390f313242b538cb954dc00afa32ef0003f7d94b
           path: external/sens
           persist-credentials: false
           submodules: false
-      - uses: dtolnay/rust-toolchain@1.88.0
+      - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
       - name: Exact upstream candidate compiler export must really work
         shell: bash
         run: |
@@ -217,7 +217,7 @@ jobs:
                   raise SystemExit("BLOCK: generated D3/D4 coordinate drift")
           print("CML_ROOT_GENERATOR_CURRENT_D3_D4_PASS exact_coords=9")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: cml-modern-candidate-compile-audit-${{ github.sha }}
