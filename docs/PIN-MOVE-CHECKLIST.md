@@ -1,0 +1,69 @@
+# Чекліст переходу CML на SENS Contract 12.0
+
+<!-- SPDX-License-Identifier: SEE LICENSE IN LICENSE -->
+
+**Призначення.** Одна сторінка, за якою можна виконати перехід, коли буде
+рішення власника й `cargo`. Кожен пункт — з файлом і рядком, перевіреними
+самостійно, а не взятими з чужого звіту.
+
+**Стан:** перехід не виконано. `build-source` = `d0787a40` (11.8),
+`observed-current` = `a78e1e92` (12.0).
+
+## A. Механічне — не залежить від рішення власника
+
+| № | Що | Де | Стан |
+| :--- | :--- | :--- | :--- |
+| A1 | Приймати обидві кореневі форми профілю CPU: `(cpu-profile/1` і `(cpu-profile-1` | `src/cpu_profile.rs:78-92` | **зроблено** |
+| A2 | `x86-lower-add-u64-forms` → на 12.0 **0 входжень** (перейменовано українською) | `tests/upstream_machine_form_bridge_test.rs:39`, `tests/upstream_machine_form_drift_guard_test.rs:61` | треба |
+| A3 | Поле `compiler_nucleus_sha256` зникло зі структури SENS | `src/sens_c1_artifact.rs:170` | треба |
+| A4 | `assert_eq!(…, "11.8")` — єдина жорстка версія в коді | `src/sens_domain_bridge.rs:442` | треба |
+| A5 | `semantic_id_for_admitted_surface` → `Option<CoreDomainIdentity>` | `src/canon.rs:43,47,61`, `src/lower.rs:454,899,912`, `src/upstream_sid_bridge.rs:80` | треба |
+| A6 | `ExprKind::Sid`/`Call` payload → `CoreDomainIdentity` | `src/parser.rs:270`, `src/upstream_sid_bridge.rs:29`, `src/sens_c1_artifact.rs:541`, `src/sens_current_lowering.rs:361,434` | треба |
+
+## B. Піни й вендорені артефакти — робити ОДНИМ комітом
+
+| № | Що | Де |
+| :--- | :--- | :--- |
+| B1 | `build-source-sha`, `supported-pin-sha` | `upstream-revisions.lisp:28,30` |
+| B2 | gitlink `external/sens` | `git update-index --cacheinfo 160000,<sha>,external/sens` |
+| B3 | `revision-sha` **і** `contract-git-blob` моста | `contracts/upstream-machine-form-bridge.lisp:8,10` |
+| B4 | `sens-build-source-sha` | `compatibility.lisp:78` |
+| B5 | Вендорений контракт | `contracts/my-lisp/language-contract.lisp` + `contracts/my-lisp/lock.lisp` |
+
+**B3 — найнебезпечніший пункт.** Блоб і SHA — окремі поля, і оновлення одного не
+тягне друге. За сесію ця помилка сталася **тричі**. Перевіряти
+`git -C external/sens rev-parse <sha>:lib/machine/lowering/semantic-x86-64.lisp`
+і звіряти з задекларованим.
+
+## C. Залежить від рішення власника
+
+| № | Що | Чому рішення |
+| :--- | :--- | :--- |
+| C1 | `equalp?` (`00011100`) і `defmacro` (`00001010`) | плоскі слоти; SENS дає **проєкції**, а `K12.6` забороняє брати проєкцію за допуск до виклику |
+| C2 | Корпус `conformance.lisp`: 239 → 42 рядки, `compiler-corpus` зник | треба вибрати нові селектори для 5 тест-файлів |
+| C3 | У корпусі немає `(mod …)` | `tests/exact_q_mod_x86_vertical_test.rs:41` — новий witness або зміна критерію |
+| C4 | Немає `(/ 5 6 8 7)` і `(- (/ 1 3))` | `tests/exact_rational_upstream_authority_test.rs:96-105` — 2 з 5 кейсів |
+| C5 | Дрейф-гард моста вимагає «explicit machine-form bridge review» | `tests/upstream_machine_form_drift_guard_test.rs:43-53` |
+
+## D. `build.rs` — окремо, бо три його шляхи міграції мертві
+
+| Кандидат | Стан |
+| :--- | :--- |
+| `semantic-registry.flat.lisp` | **не існує ні на 11.8, ні на 12.0** |
+| `semantic-registry.wsm` | **не існує ні на 11.8, ні на 12.0** |
+| `sens-domain-export-v1.tsv` | **не існує ні на 11.8, ні на 12.0** |
+| `semantic-registry.lisp` | на 12.0 — 919 Б заголовок-вказівник на `lib/domains/*.lisp` |
+
+Тобто запланованого обходу не існує: `build.rs` треба **переписати** під читання
+`lib/domains/*.lisp`, а не перемикати на інший файл.
+
+## E. Порядок
+
+1. A1-A6 на **поточному** піні, де все ще збирається.
+2. `cargo test` зелений — це єдина перевірка, яку неможливо замінити статичною.
+3. B1-B5 одним комітом.
+4. C1-C5 за рішенням власника.
+5. D — переписування `build.rs`, після якого пін стає можливим.
+
+**Не робити крок 3 до кроку 2.** Пін на ревізії, яка не збирається, — це не
+прогрес, а неправдиве твердження в репозиторії.
