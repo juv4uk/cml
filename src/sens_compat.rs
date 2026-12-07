@@ -9,6 +9,14 @@
 #[repr(transparent)]
 pub struct LegacyByteToken(u8);
 
+impl std::fmt::Display for LegacyByteToken {
+    /// Preserve the historical eight-bit wire/debug spelling only.
+    /// This formats an opaque transport byte; it does not assign a SENS domain.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{:08b}", self.0)
+    }
+}
+
 impl LegacyByteToken {
     /// Construct the old transport byte from exactly eight source bits.
     /// This preserves bytes for legacy serialization only; it grants no role.
@@ -64,6 +72,7 @@ mod tests {
         let sid = crate::sid!(01011001);
         let sens = crate::sens!(01011001);
         assert_eq!(sid.packed_byte(), 0b01011001);
+        assert_eq!(sid.to_string(), "01011001");
         assert_eq!(sid, sens);
         assert_eq!(
             LegacyByteToken::from_binary_literal("00000001").packed_byte(),
