@@ -29,7 +29,7 @@
  (supported-pin-source . external/sens-gitlink)
  (supported-pin-sha . "d0787a40fcea36501747732aa61b6de19fe29c70")
  (observed-current-source . exact-github-commit)
- (observed-current-sha . "463209a45d6a6f786063d77b714b0ae6cd34a165")
+ (observed-current-sha . "2986ad677b7f5f14378fce04630041c38be5ea48")
  (bootstrap-core1-source . exact-github-commit)
  (bootstrap-core1-source-sha . "d359c4885e0609a6c8350daf45de157b40cf48f3")
  (historical
