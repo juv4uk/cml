@@ -50,8 +50,8 @@ jobs:
         run: |
           set -euo pipefail
           build_pin="$(git -C external/sens rev-parse HEAD)"
-          supported_pin="$(sed -n 's/^[[:space:]]*(supported-pin-sha \. "\\([0-9a-f]\\{40\\}\\)").*/\\1/p' upstream-revisions.lisp)"
-          observed_sha="$(sed -n 's/^[[:space:]]*(observed-current-sha \. "\\([0-9a-f]\\{40\\}\\)").*/\\1/p' upstream-revisions.lisp)"
+          supported_pin="$(awk -F '"' '/supported-pin-sha/ { print $2 }' upstream-revisions.lisp)"
+          observed_sha="$(awk -F '"' '/observed-current-sha/ { print $2 }' upstream-revisions.lisp)"
           test -n "$build_pin"
           test "$build_pin" = "$supported_pin"
           [[ "$observed_sha" =~ ^[0-9a-f]{40}$ ]]
@@ -106,7 +106,7 @@ jobs:
 
       - name: Parse observed-current export and prove it remains blocked by the 11.8 production pin
         env:
-          CML_PINNED_SENS_COMPILER_EXPORT: ${{ runner.temp }}/observed-current-sens-compiler-export.lisp
+          CML_OBSERVED_CURRENT_SENS_COMPILER_EXPORT: ${{ runner.temp }}/observed-current-sens-compiler-export.lisp
         run: cargo test -j 1 -p cml --test observed_current_sens_export_drift_test -- --ignored --nocapture --test-threads=1
 
       - name: Focused formatting
