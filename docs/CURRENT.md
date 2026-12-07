@@ -2,7 +2,7 @@
 
 ## Синхронізація SENS main → CML · 2026-12-07
 
-- **Пін відкочено до 11.8 (2026-12-07):** SENS `main` зараз `4e21074f…`, але CML не збирається на жодному піні з 12.0 — див. наступний рядок.
+- **Піни переведено на Contract 12.0 (2026-12-07, вказівка власника):** build-source, supported-pin, observed-current і gitlink — `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` (SENS `main`). Попередній відкат на 11.8 скасовано вказівкою власника.
 - **Причина відкату:** на 12.0 зникли `sens::sid!`, `sens::sens!`, типи `Sid8`/`Sens8` (203 рядки в `src/` і `build.rs`), а `lib/surface/semantic-registry.lisp` став заглушкою 919 байтів, на якій падає `build.rs:767`. Порт — окрема робота, що потребує Rust-тулчейну.
 - Перевірені незмінні upstream blobs: Contract 12.0 `c0732b6403dfaf653415d3b13de94ad35a11202c`, root authority `1f4a1bb167c518b31c735249b2a05834c6cb254d`, `sens-cml-export.contract` `85b733c304177fb040153fadeb24fc5854cd8793`, compiler nucleus `1beb73e7bce4543cffeb047e79552a169be77a10`.
 - CML compiler consumer лишається на `compiler-semantic-input/1`: 9 запитів, D3/D4, SENS law/proof/authority та окремо перевірений CML mechanism. Це вузький compiler nucleus, не повна реалізація всіх доменів.
@@ -19,7 +19,7 @@
 Цей checkpoint має пріоритет над датованими CI/PR записами нижче, які збережені як історія.
 
 - **Семантична влада:** SENS Contract 12.0, normative blob c0732b6403dfaf653415d3b13de94ad35a11202c. CML не підвищує власний semantic authority.
-- **Піни стабілізовано на 11.8 (2026-12-07):** build-source і supported-pin повернено на d0787a40fcea36501747732aa61b6de19fe29c70 (SENS 11.8) — це останній стан, у якому CML збирається. observed-current лишається на 4e21074fc18eeeb768191a50c4a3a41b6f5e7c9f (SENS `main`) як незалежний канал спостереження. Перехід на 12.0 потребує порту API (див. SYNC-SENS-CML.md).
+- **Історія пінів (2026-12-07):** `d0787a40` (11.8) → `2986ad67` (12.0) → `3c301487` → `4e21074f` → відкат на `d0787a40` → і остаточно `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` (12.0) вказівкою власника. Твердження про Contract 12 у `compatibility.lisp` лишаються `not-claimed`: пін каже, на чому збираємось, а не що підтримуємо.
 
   **Незавершене:** експорт (contracts/compiler-nucleus-identity-corpus-v1.tsv і похідні) НЕ перегенеровано — у середовищі виконання немає cargo. `src/sens_compiler_export.rs:16` включає `../external/sens/lib/compiler-nucleus.lisp` і звіряє його sha256, тож до перегенерації (`cargo xtask compiler-export`) збірка буде червоною.
 - **Typed compiler intake:** окремий SENS compiler-semantic-input/1 шлях не підмінюється поверхневим cml-export-1 inventory. Поточний SENS producer надає дев'ять compiler requests D3/D4 (7 D3, 2 D4), із law/proof/authority provenance; це межа нинішнього compiler-lowering nucleus, а не дозвіл CML вручну додавати D1/D2/D5–D10. D10 має typed DomainD10/DomainCoordinate шлях, D11 є похідною композицією селекторів.
@@ -92,7 +92,7 @@ $ python3 -c "..."   # yaml.safe_load кожного .github/workflows/*.yml
 
 | Канал | SHA | Значення |
 |---|---|---|
-| CML `external/sens` gitlink | `d0787a40fcea36501747732aa61b6de19fe29c70` | Фактичний build-source та supported-pin (SENS 11.8; відкат 2026-12-07) |
+| CML `external/sens` gitlink | `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` | Фактичний build-source та supported-pin (SENS Contract 12.0; відкат 2026-12-07) |
 | SENS `language-contract.lisp` на цьому pin | `1f4a1bb167c518b31c735249b2a05834c6cb254d` | Contract 12.0 (`6649ad41…` був на `d0787a40`, Contract 11.8) |
 | CML `observed-current` channel | `3c30148749a1011e6ef5710562809772d4c79e67` | Точний SENS Contract 12.0 snapshot для drift/intake; не production pin |
 | SENS Contract 12.0 | `c0732b6403dfaf653415d3b13de94ad35a11202c` | Чинна семантична authority |
