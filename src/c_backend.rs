@@ -120,42 +120,14 @@ pub struct CBackend {
 }
 
 
-/// Байт, за яким C-рантайм розпізнає викличний об'єкт.
+/// Літерали `mk_sid_callable(width, bits)` для C-рантайму.
 ///
-/// `CoreDomainIdentity` друкує РІВНО `width` бітів (`Display`), тому
-/// `format!("0b{sid}")` після переходу на доменні тотожності дає інше число:
-/// `car` = D3:100 -> `0b100` = 4 -> `case 0b00000100` = `builtin_cons`.
-/// Компілятор цього не ловить, бо `0b100` — валідний C-літерал.
-///
-/// Ця функція повертає історичний слот для тих дванадцяти тотожностей, які
-/// C-рантайм уміє виконувати. Для решти — `None`, і виклик відмовить уголос.
-fn legacy_dispatch_byte(identity: &sens::CoreDomainIdentity) -> Option<u8> {
-    match (identity.width(), identity.packed_bits()) {
-        (3, 0b010) => Some(0b00000010), // atom?  -> D3:010
-        (3, 0b101) => Some(0b00000011), // eq?    -> D3:101
-        (3, 0b111) => Some(0b00000100), // cons   -> D3:111
-        (3, 0b100) => Some(0b00000101), // car    -> D3:100
-        (3, 0b011) => Some(0b00000110), // cdr    -> D3:011
-        (5, 0b01010) => Some(0b00001100), // plus       -> D5:01010
-        (5, 0b01011) => Some(0b00001101), // difference -> D5:01011
-        (5, 0b10110) => Some(0b00001110), // times      -> D5:10110
-        (8, 0b11110110) => Some(0b00001111), // divide  -> D8:11110110
-        (5, 0b11010) => Some(0b00011010), // lessp?     -> D5:11010
-        (8, 0b11110111) => Some(0b00100010), // equal?  -> D8:11110111
-        _ => None,
-    }
-}
-
-/// Той самий байт для позиції значення: відмова замість вигаданої тотожності.
+/// Замінює колишній `0b{sid}`: `Display` у `CoreDomainIdentity` друкує рівно
+/// `width` бітів, тому після переходу на доменні тотожності `car` (D3:100)
+/// давав `0b100` = 4 і виконував `cons`. Тепер ширина й біти передаються
+/// окремо, і C-рантайм адресує за парою, а не за плоским байтом.
 fn legacy_dispatch_literal(identity: &sens::CoreDomainIdentity) -> String {
-    match legacy_dispatch_byte(identity) {
-        Some(byte) => format!("0b{byte:08b}"),
-        None => format!(
-            "/* cml: identity D{}:{:b} has no C runtime mechanism */ 0b11111111",
-            identity.width(),
-            identity.packed_bits()
-        ),
-    }
+    format!("{}, 0b{:b}", identity.width(), identity.packed_bits())
 }
 
 const RUNTIME: &str = r##"
@@ -184,7 +156,7 @@ struct Value {
         struct { int32_t *data; size_t len; } i32_buffer;
         struct { Value *(*fn)(Value *args, Value *env); Value *env; } closure;
         struct { const char *name; Value *(*fn)(Value *args, Value *env); } builtin;
-        uint8_t sid;
+        struct { uint8_t width; uint16_t packed_bits; } sid_callable;
         uint8_t predicate_bit;
         struct { uint8_t width; uint8_t packed_bits; } domain_identity;
         struct { int64_t num; int64_t den; } rat;
@@ -332,7 +304,13 @@ static Value *mk_cons(Value *a, Value *b) { Value *v = checked_malloc(sizeof(Val
 static Value *mk_i32_buffer(const int32_t *data, size_t len) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_I32_BUFFER; v->u.i32_buffer.data = checked_malloc(len * sizeof(int32_t)); v->u.i32_buffer.len = len; memcpy(v->u.i32_buffer.data, data, len * sizeof(int32_t)); return v; }
 static Value *mk_closure(Value *(*fn)(Value*, Value*), Value *env) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_CLOSURE; v->u.closure.fn = fn; v->u.closure.env = env; return v; }
 static Value *mk_builtin(const char *name, Value *(*fn)(Value*, Value*)) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_BUILTIN; v->u.builtin.name = name; v->u.builtin.fn = fn; return v; }
-static Value *mk_sid_callable(uint8_t sid) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_SID_CALLABLE; v->u.sid = sid; return v; }
+static Value *mk_sid_callable(uint8_t width, uint16_t packed_bits) {
+    Value *v = checked_malloc(sizeof(Value));
+    v->tag = TAG_SID_CALLABLE;
+    v->u.sid_callable.width = width;
+    v->u.sid_callable.packed_bits = packed_bits;
+    return v;
+}
 /* Current SENS D1 is an exact one-bit domain value, not NIL, integer 0/1,
  * a one-element list, a symbol, or host/C truth. This is a backend-private
  * carrier only; SENS still owns when a computation has D1 semantics. */
@@ -511,7 +489,9 @@ static int v_eq_same(Value *a, Value *b) {
          * бітами вважалися різними. Це суперечило коментарю в коді
          * («The callable identity is the LegacyByteToken payload») і робило рівність
          * залежною від алокації. */
-        case TAG_SID_CALLABLE: return a->u.sid == b->u.sid;
+        case TAG_SID_CALLABLE:
+            return a->u.sid_callable.width == b->u.sid_callable.width
+                && a->u.sid_callable.packed_bits == b->u.sid_callable.packed_bits;
         case TAG_DOMAIN_IDENTITY:
             return a->u.domain_identity.width == b->u.domain_identity.width
                 && a->u.domain_identity.packed_bits == b->u.domain_identity.packed_bits;
@@ -552,7 +532,9 @@ static int v_equal_p(Value *a, Value *b) {
          * бітами вважалися різними. Це суперечило коментарю в коді
          * («The callable identity is the LegacyByteToken payload») і робило рівність
          * залежною від алокації. */
-        case TAG_SID_CALLABLE: return a->u.sid == b->u.sid;
+        case TAG_SID_CALLABLE:
+            return a->u.sid_callable.width == b->u.sid_callable.width
+                && a->u.sid_callable.packed_bits == b->u.sid_callable.packed_bits;
         case TAG_CONS: return v_equal_p(a->u.cons.car, b->u.cons.car) && v_equal_p(a->u.cons.cdr, b->u.cons.cdr);
         case TAG_I32_BUFFER:
             if (a->u.i32_buffer.len != b->u.i32_buffer.len) return 0;
@@ -869,18 +851,18 @@ static Value *builtin_exact_q_lt(Value *args, Value *env) {
     return v_exact_q_lt(arg_at(args, 0), arg_at(args, 1));
 }
 
-static Value *apply_sid_callable(uint8_t sid, Value *args) {
-    switch (sid) {
-        case 0b00000010: return builtin_atom(args, &NIL_V);
-        case 0b00000011: return builtin_eq(args, &NIL_V);
-        case 0b00000100: return builtin_cons(args, &NIL_V);
-        case 0b00000101: return builtin_car(args, &NIL_V);
-        case 0b00000110: return builtin_cdr(args, &NIL_V);
-        case 0b00001100: return builtin_add(args, &NIL_V);
-        case 0b00001101: return builtin_subtract(args, &NIL_V);
-        case 0b00001110: return builtin_mul(args, &NIL_V);
-        case 0b00001111: return builtin_div(args, &NIL_V);
-        case 0b00011010: return builtin_exact_q_lt(args, &NIL_V);
+static Value *apply_sid_callable(uint8_t width, uint16_t packed_bits, Value *args) {
+    switch ((width << 16) | packed_bits) {
+        case (3 << 16) | 0b00000000010: return builtin_atom(args, &NIL_V);
+        case (3 << 16) | 0b00000000101: return builtin_eq(args, &NIL_V);
+        case (3 << 16) | 0b00000000111: return builtin_cons(args, &NIL_V);
+        case (3 << 16) | 0b00000000100: return builtin_car(args, &NIL_V);
+        case (3 << 16) | 0b00000000011: return builtin_cdr(args, &NIL_V);
+        case (5 << 16) | 0b00000001010: return builtin_add(args, &NIL_V);
+        case (5 << 16) | 0b00000001011: return builtin_subtract(args, &NIL_V);
+        case (5 << 16) | 0b00000010110: return builtin_mul(args, &NIL_V);
+        case (8 << 16) | 0b00011110110: return builtin_div(args, &NIL_V);
+        case (5 << 16) | 0b00000011010: return builtin_exact_q_lt(args, &NIL_V);
         /* Числова рівність (`exact-q-equal`, identity 00011100) у C-бекенді НЕ
          * реалізована. Раніше тут стояло `return builtin_equal_p(...)` — тобто
          * СТРУКТУРНА рівність під виглядом числової, і програма отримувала
@@ -890,10 +872,11 @@ static Value *apply_sid_callable(uint8_t sid, Value *args) {
          * лише C-бекенд.
          *
          * Тепер fail-closed: явна відмова замість хибного результату. */
-        case 0b00011100:
-            runtime_error("Type", "numeric equality (00011100) is unsupported in the C backend");
+        /* 00011100 (exact-q numeric equality) не має доменної координати. */
+        case 0:
+            runtime_error("Type", "numeric equality has no domain coordinate; unsupported in the C backend");
             return &NIL_V;
-        case 0b00100010: return builtin_equal_p(args, &NIL_V);
+        case (8 << 16) | 0b00011110111: return builtin_equal_p(args, &NIL_V);
         default:
             runtime_error("Type", "unsupported SID8 callable");
             return &NIL_V;
@@ -902,7 +885,7 @@ static Value *apply_sid_callable(uint8_t sid, Value *args) {
 
 static Value *v_apply(Value *callable, Value *args) {
     if (callable->tag == TAG_CLOSURE) return callable->u.closure.fn(args, callable->u.closure.env);
-    if (callable->tag == TAG_SID_CALLABLE) return apply_sid_callable(callable->u.sid, args);
+    if (callable->tag == TAG_SID_CALLABLE) return apply_sid_callable(callable->u.sid_callable.width, callable->u.sid_callable.packed_bits, args);
     if (callable->tag == TAG_BUILTIN) return callable->u.builtin.fn(args, &NIL_V);
     // Issue cml#3 item 4: my-lisp authority classifies a non-callable
     // application under ErrorKind::Type (crates/my-lisp/src/eval/closures.rs),
@@ -990,26 +973,28 @@ static void print_value(Value *v) {
         case TAG_BUILTIN: printf("#<builtin %s>", v->u.builtin.name); break;
         case TAG_SID_CALLABLE: {
             const char *label = NULL;
-            switch (v->u.sid) {
-                case 0b00000010: label = "atom"; break;
-                case 0b00000011: label = "eq"; break;
-                case 0b00000100: label = "cons"; break;
-                case 0b00000101: label = "car"; break;
-                case 0b00000110: label = "cdr"; break;
-                case 0b00001100: label = "+"; break;
-                case 0b00001101: label = "-"; break;
-                case 0b00001110: label = "*"; break;
-                case 0b00001111: label = "/"; break;
-                case 0b00011010: label = "<"; break;
+            switch ((v->u.sid_callable.width << 16) | v->u.sid_callable.packed_bits) {
+                case (3 << 16) | 0b00000000010: label = "atom"; break;
+                case (3 << 16) | 0b00000000101: label = "eq"; break;
+                case (3 << 16) | 0b00000000111: label = "cons"; break;
+                case (3 << 16) | 0b00000000100: label = "car"; break;
+                case (3 << 16) | 0b00000000011: label = "cdr"; break;
+                case (5 << 16) | 0b00000001010: label = "+"; break;
+                case (5 << 16) | 0b00000001011: label = "-"; break;
+                case (5 << 16) | 0b00000010110: label = "*"; break;
+                case (8 << 16) | 0b00011110110: label = "/"; break;
+                case (5 << 16) | 0b00000011010: label = "<"; break;
                 case 0b00011100: label = "="; break;
-                case 0b00100010: label = "equal?"; break;
+                case (8 << 16) | 0b00011110111: label = "equal?"; break;
                 default: break;
             }
             if (label != NULL) {
                 printf("#<builtin %s>", label);
             } else {
-                printf("#<sid8 ");
-                for (int bit = 7; bit >= 0; --bit) putchar((v->u.sid & (1u << bit)) ? '1' : '0');
+                printf("#<identity D%u:", (unsigned)v->u.sid_callable.width);
+                for (int bit = (int)v->u.sid_callable.width - 1; bit >= 0; --bit) {
+                    putchar((v->u.sid_callable.packed_bits & (1u << bit)) ? '1' : '0');
+                }
                 printf(">");
             }
             break;
