@@ -483,22 +483,31 @@ impl Compiler {
         }
     }
 
-    fn compile_caar_mechanism(&mut self, args: &[Ir]) {
+    fn compile_caar_mechanism(&mut self, args: &[Ir], target_reg: &str) {
         self.compile_expr(&args[0], "R1");
         self.emit("CAR R1");
         self.emit("CAR R1");
+        if target_reg != "R1" {
+            self.emit(&format!("MOV {} R1", target_reg));
+        }
     }
 
-    fn compile_cadr_mechanism(&mut self, args: &[Ir]) {
+    fn compile_cadr_mechanism(&mut self, args: &[Ir], target_reg: &str) {
         self.compile_expr(&args[0], "R1");
         self.emit("CDR R1");
         self.emit("CAR R1");
+        if target_reg != "R1" {
+            self.emit(&format!("MOV {} R1", target_reg));
+        }
     }
 
-    fn compile_cddr_mechanism(&mut self, args: &[Ir]) {
+    fn compile_cddr_mechanism(&mut self, args: &[Ir], target_reg: &str) {
         self.compile_expr(&args[0], "R1");
         self.emit("CDR R1");
         self.emit("CDR R1");
+        if target_reg != "R1" {
+            self.emit(&format!("MOV {} R1", target_reg));
+        }
     }
 
     fn compile_caddr_mechanism(&mut self, args: &[Ir]) {
@@ -508,11 +517,14 @@ impl Compiler {
         self.emit("CAR R1");
     }
 
-    fn compile_cadddr_mechanism(&mut self, args: &[Ir]) {
+    fn compile_cadddr_mechanism(&mut self, args: &[Ir], target_reg: &str) {
         self.compile_expr(&args[0], "R1");
         self.emit("CDR R1");
         self.emit("CDR R1");
         self.emit("CDR R1");
+        if target_reg != "R1" {
+            self.emit(&format!("MOV {} R1", target_reg));
+        }
     }
 
     fn compile_sid_call(&mut self, sid: sens::Sid8, args: &[Ir], target_reg: &str) {
@@ -540,13 +552,13 @@ impl Compiler {
         } else if sid == sens::sid!(00100111) {
             self.compile_list_mechanism(args, target_reg);
         } else if sid == sens::sid!(00110011) {
-            self.compile_caar_mechanism(args);
+            self.compile_caar_mechanism(args, target_reg);
         } else if sid == sens::sid!(00110100) {
-            self.compile_cadr_mechanism(args);
+            self.compile_cadr_mechanism(args, target_reg);
         } else if sid == sens::sid!(00110101) {
-            self.compile_cddr_mechanism(args);
+            self.compile_cddr_mechanism(args, target_reg);
         } else if sid == sens::sid!(00110110) {
-            self.compile_cadddr_mechanism(args);
+            self.compile_cadddr_mechanism(args, target_reg);
         } else {
             panic!("unsupported SID8 call in fpga-lisp compiler: {sid:?}");
         }
