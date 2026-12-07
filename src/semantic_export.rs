@@ -239,7 +239,7 @@ pub fn validate_slice1(export: &SemanticExport) -> Result<(), ExportError> {
 /// Fail-closed: issue cml#3 item 2 removed the earlier soft bypass that
 /// treated `"pending-producer-byte-pin"` as an automatic match now that
 /// `contracts/mylisp-cml-export.lisp` vendors a real producer digest
-/// (`634e301e535641f9`, contract 6.0, ten exported forms). Any drift
+/// (`c016086d58cbd33b`, contract 6.0, ten exported forms). Any drift
 /// between the vendored file and the pin below must fail the build, not
 /// silently pass.
 pub fn check_digest(export: &SemanticExport, expected: &str) -> Result<(), ExportError> {
