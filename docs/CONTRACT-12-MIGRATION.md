@@ -49,6 +49,6 @@
 
 ## Актуальний checkpoint перевірки · 2026-12-07
 
-- CML C2 run `47734377134`: обидві незалежні clean-run матриці завершилися **success**; фінальний `compare-two-clean-runs` ще виконується на момент цього запису. D1 replay `47734377164` — **success**.
+- CML C2 run `47734377134`: обидві незалежні clean-run матриці та фінальний `compare-two-clean-runs` завершилися **success**. D1 replay `47734377164` — **success**.
 - SENS producer digest correction виконується вузьким PR #6509 на точній основі `main` `a1438816cd3fa4490e592a69dcc2b9084f68d960`; новий exact-head SENS CI `47734184560` ще виконується. До злиття цього PR чинний inventory artifact/digest CML лишається `c016086d58cbd33b`; producer-boundary correction `634e301e535641f9` ще не є чинним main artifact.
 - Ці результати підтверджують focused checks і дві C2 матриці, але не повний Contract-12 root CLI/compiler/backend cutover. Production pin і global compatibility claim не змінюються.
