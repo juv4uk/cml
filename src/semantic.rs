@@ -124,7 +124,6 @@ fn is_math_operation(sid: ::sens::CoreDomainIdentity) -> bool {
         crate::exact!(D5, 0b10111),
         crate::exact!(D5, 0b11010),
         crate::exact!(D5, 0b11011),
-        crate::sid!(00011100),
         crate::exact!(D6, 0b110100),
         crate::exact!(D6, 0b110110),
     ];

@@ -72,9 +72,8 @@ impl std::error::Error for CompileError {}
 /// відхиляє, раніше валило процес — а на паніці не тримається жоден прохідний
 /// тест.
 fn validate_callable_sid(sid: &::sens::CoreDomainIdentity) -> Result<(), CompileError> {
-    // Порівняння тим самим способом, що й у compile_sid_call: через
-    // crate::sid!(…), бо LegacyByteToken — тип із зовнішнього крейта, і його внутрішнє
-    // подання тут не є частиною контракту.
+    // Порівняння через crate::exact!(…): тотожність — це (домен, точні біти)
+    // з ратифікованої таблиці, а не спадковий номер слота.
     let callable = [
         crate::exact!(D3, 0b010),
         crate::exact!(D3, 0b101),
@@ -83,7 +82,6 @@ fn validate_callable_sid(sid: &::sens::CoreDomainIdentity) -> Result<(), Compile
         crate::exact!(D3, 0b011),
         crate::exact!(D5, 0b01010),
         crate::exact!(D5, 0b01011),
-        crate::sid!(00011100),
         crate::exact!(D8, 0b11110111),
         crate::exact!(D4, 0b1110),
         crate::exact!(D4, 0b1000),
@@ -419,6 +417,10 @@ impl Compiler {
         self.emit(&format!("{}:", end_label));
     }
 
+    // Числова рівність не має координати в ратифікованих таблицях SENS 12.0,
+    // тому гілка виклику прибрана. Тіло лишається як механізм, доступний
+    // майбутній тотожності, і позначене, щоб не вважатися мертвим кодом.
+    #[allow(dead_code)]
     fn compile_numeric_eq_mechanism(&mut self, args: &[Ir], target_reg: &str) {
         self.compile_expr(&args[0], "R1");
         self.preserve_across("R1", |c| c.compile_expr(&args[1], "R2"));
@@ -528,8 +530,6 @@ impl Compiler {
             self.compile_atom_mechanism(args, target_reg);
         } else if sid == crate::exact!(D3, 0b101) {
             self.compile_eq_mechanism(args, target_reg);
-        } else if sid == crate::sid!(00011100) {
-            self.compile_numeric_eq_mechanism(args, target_reg);
         } else if sid == crate::exact!(D8, 0b11110111) {
             self.compile_equal_mechanism(args, target_reg);
         } else if sid == crate::exact!(D3, 0b111) {

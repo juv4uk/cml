@@ -1439,7 +1439,6 @@ impl CBackend {
             || sid == crate::exact!(D5, 0b10110)
             || sid == crate::exact!(D8, 0b11110110)
             || sid == crate::exact!(D5, 0b11010)
-            || sid == crate::sid!(00011100)
             || sid == crate::exact!(D8, 0b11110111)
         {
             return self.compile_sid8_runtime_apply(sid, args, env);
