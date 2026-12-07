@@ -125,7 +125,14 @@ fn validate_quoted(q: &Quoted) -> Result<(), CompileError> {
             items.iter().try_for_each(validate_quoted)?;
             validate_quoted(tail)
         }
-        Quoted::Str(_) | Quoted::Sym { .. } | Quoted::Nil => Ok(()),
+        // Рядок під quote — ЦЕ РЯДОК, а не символ. SENS дає для
+        // (як-є "рядок") значення Value::String (eval/special_forms/core.rs:313),
+        // окремий варіант, і (тотожне? (як-є "x") (як-є x)) → 0.
+        // fpga-lisp рядків не має, тож мовчазне перетворення в символ — це інше
+        // значення, а не інше представлення. Тому fail-closed, як у x86
+        // (x86_freestanding.rs:1513) і як вимагає docs/heterogeneous-backends.md:96.
+        Quoted::Str(_) => Err(CompileError::UnsupportedVariant("Quoted::Str")),
+        Quoted::Sym { .. } | Quoted::Nil => Ok(()),
         Quoted::Float(_) => Err(CompileError::UnsupportedVariant("Quoted::Float")),
         Quoted::Rational(_, _) => Err(CompileError::UnsupportedVariant("Quoted::Rational")),
     }
@@ -618,7 +625,9 @@ impl Compiler {
     fn compile_quoted(&mut self, q: &Quoted, target_reg: &str) {
         match q {
             Quoted::Int(n) => self.emit_integer_literal(*n, target_reg),
-            Quoted::Str(s) => self.emit(&format!("LOADSYM {} {}", target_reg, s)),
+            // Недосяжно після fail-closed у validate_quoted; тримаємо як
+            // запобіжник, як для Float/Rational нижче.
+            Quoted::Str(_) => unreachable!("Quoted::Str відхиляється у validate_quoted"),
             // fpga-lisp keys its symbol/label table on the uppercased form,
             // exactly as before cml#13 -- unaffected by that fix, which is
             // scoped to backends that need my-lisp's own exact spelling.

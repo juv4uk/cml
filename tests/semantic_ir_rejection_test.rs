@@ -35,6 +35,24 @@ fn quoted_float_is_typed_rejection_not_panic_on_fpga() {
     assert!(s.contains("Float") || s.contains("Unsupported"), "got {s}");
 }
 
+/// Рядок під quote мусить відхилятися, а не тихо ставати символом.
+///
+/// SENS для (як-є "рядок") дає Value::String — окремий варіант значення
+/// (crates/sens/src/eval/special_forms/core.rs:313), і
+/// (тотожне? (як-є "x") (як-є x)) → 0. Тобто згортання в символ дає ІНШЕ
+/// значення, а не інше представлення.
+#[test]
+fn quoted_string_is_typed_rejection_not_silent_symbol_on_fpga() {
+    let err = Compiler::new()
+        .compile(&[Ir::Quote(Quoted::Str("привіт".to_string()))])
+        .expect_err("Quoted::Str must not compile on FPGA");
+    let s = err.to_string();
+    assert!(
+        s.contains("Str") || s.contains("Unsupported"),
+        "очікували названу відмову, отримали {s}"
+    );
+}
+
 #[test]
 fn int_still_emits() {
     let asm = Compiler::new()

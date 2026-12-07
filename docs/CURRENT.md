@@ -1,7 +1,7 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
 **Перевірено:** 2026-12-07  
-**Перевірений знімок CML `master` для цього зрізу:** `470ab650f61881d169cc83fe0af461f7f5f16665`
+**Перевірений знімок CML `master` перед цим ledger update:** `2118461e77cb95553942c5a884984903cff7421c`
 **Статус:** підготовка переходу до SENS Contract 12.0; повне production-злиття ще не доведене.
 
 Цей документ є маршрутизатором до чинних вимог і доказів. Історичні плани та архіви зберігають походження, але не можуть змінювати актуальну семантичну владу.
@@ -76,12 +76,12 @@ SENS `main` рухається незалежно від pinned `observed-curren
 - [Contract 12 D1 target v11 replay](https://github.com/juv4uk/cml/actions/runs/47725392778) — **success** на SHA `d1f07d2`; [Issue 670 width-authority](https://github.com/juv4uk/cml/actions/runs/47725244399) — **success** на SHA `f7b5b11`. Це positive focused witnesses, але не повний root CI exact-head.
 - [Issue 655 C1→C2 executable](https://github.com/juv4uk/cml/actions/runs/47726009125) на SHA `470ab65` завершився **failure**; GitHub знову повернув `total_count=0` jobs, тому першопричина workflow-level failure через доступний API не встановлена. Точний root gate не зелений. Попередній run `47725229527` мав 197 passed / 0 failed unit tests, але завершився на старому hard-coded порозі 189; нові спроби після guard update досі не дали підтвердженого green root run.
 - [GPU SENS compiler export consumer](https://github.com/juv4uk/cml/actions/runs/47725161813) стосується старішого SHA `b615838`, тому не є доказом для поточного HEAD.
-- PR #701 лишається відкритим і GitHub зараз позначає його `mergeable=false`. Це окремий `cml-export-1` surface/role projection (Contract 6.0), не SENS `compiler-semantic-input/1` authority input; його vendored digest `634e301e535641f9` уже відстає від observed producer digest `c016086d58cbd33b` на SENS SHA `2986ad6`. **Не зливати PR #701 у нинішньому вигляді.**
+- PR #701 має синхронізований з observed SENS snapshot `sens-cml-export.contract` artifact digest `c016086d58cbd33b`; це окремий `cml-export-1` surface/role inventory (Contract 6.0), не SENS `compiler-semantic-input/1` authority input. Його C2 matrix checks на head `d6d9823` — **failure** (`47726114040`), а CodeFactor — **success**. PR можна розглядати як окрему зміну export-surface лише після зеленого C2/CI; він не є Contract 12 source/IR/backend cutover.
 
 **Статус IR/SID після останніх змін:** `src/ir.rs` тепер явно позначає `Ir::Sid(sens::Sid8)` як transitional pre-Contract-12 carrier, який не може довести поточну семантичну identity чи admission; Contract-12 backends мають відхиляти його. X86 зберігає `LegacyIdentityForbidden`. Отже попередній конфлікт документації IR з x86 guard виправлено; повна міграція ще потребує переведення всіх актуальних frontend/lowering шляхів на typed SENS-verified calls. Не повертати SID8 dispatch.
 - Найновіший [Issue 655 C1→C2 run](https://github.com/juv4uk/cml/actions/runs/47725763007) завершився **failure** на SHA `3c72f55`; API не повернув job records (`total_count=0`), тож першопричину саме цього workflow failure ще не встановлено. Тестовий прогін `197 passed / 0 failed` на попередньому SHA був позитивним, але не еквівалентний успішному exact-head workflow.
 
-Отже, compiler-export envelope, D1 replay та width-authority мають позитивні focused докази; ABI-невідповідність і контрактний текст для legacy SID8 виправлені, але повний Issue 655 C1→C2 gate досі не зелений на актуальному HEAD. Production pin і глобальний supported-contract claim залишаються без підвищення.
+Отже, compiler-export envelope, D1 replay та width-authority мають позитивні focused докази; ABI-невідповідність виправлена, `Ir::Sid` задокументовано як non-executable transitional carrier, а generic CBackend legacy SID8 dispatch окремо позначено як не-Contract-12 шлях. Але повний Issue 655 C1→C2 gate досі не зелений на exact HEAD. Production pin і глобальний supported-contract claim залишаються без підвищення.
 
 ## 6. Правила підготовки злиття
 
