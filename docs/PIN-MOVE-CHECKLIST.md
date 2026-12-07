@@ -46,6 +46,25 @@
 | C4 | Немає `(/ 5 6 8 7)` і `(- (/ 1 3))` | `tests/exact_rational_upstream_authority_test.rs:96-105` — 2 з 5 кейсів |
 | C5 | Дрейф-гард моста вимагає «explicit machine-form bridge review» | `tests/upstream_machine_form_drift_guard_test.rs:43-53` |
 
+## D0. Правило `/1` → `-1` — і його точна межа
+
+Contract 12 прибрав скісну риску з назв кореневих форм: `cpu-profile/1` →
+`cpu-profile-1`, `domain-table/1` → `domain-table-1`.
+
+**Перевірив, скільки таких форм CML реально читає з файлів SENS — рівно дві:**
+
+| Форма | Де читається | Стан |
+| :--- | :--- | :--- |
+| `cpu-profile/1` → `cpu-profile-1` | `src/cpu_profile.rs` | **зроблено** (приймає обидві) |
+| `domain-table/1` → `domain-table-1` | `build.rs` (розділ D) | треба |
+
+Решта схожих рядків у CML — **власні ідентифікатори CML**, не корені з SENS:
+`machine-lowering-boundary/1` (`src/machine_boundary.rs:16`) і
+`compiler-semantic-input/1` (константи й доккоментарі). Їх **не чіпати** — вони не
+залежать від піна, і «виправлення» зламало б протокол CML.
+
+Це та межа, яку легко перетнути: виглядає однаково, а природа різна.
+
 ## D. `build.rs` — менша робота, ніж здавалося
 
 **Три оголошені шляхи міграції мертві:** `semantic-registry.flat.lisp`,
