@@ -83,7 +83,7 @@ fn validate_callable_sid(sid: &crate::sens_compat::Sid8) -> Result<(), CompileEr
         crate::sens_compat::sid!(00000110),
         crate::sens_compat::sid!(00001100),
         crate::sens_compat::sid!(00001101),
-        crate::sens_compat::sid!(00011100),
+        crate::sens::sid!(00011100),
         crate::sens_compat::sid!(00100010),
         crate::sens_compat::sid!(00100111),
         crate::sens_compat::sid!(00110011),
@@ -535,7 +535,7 @@ impl Compiler {
             self.compile_atom_mechanism(args, target_reg);
         } else if sid == crate::sens_compat::sid!(00000011) {
             self.compile_eq_mechanism(args, target_reg);
-        } else if sid == crate::sens_compat::sid!(00011100) {
+        } else if sid == crate::sens::sid!(00011100) {
             self.compile_numeric_eq_mechanism(args, target_reg);
         } else if sid == crate::sens_compat::sid!(00100010) {
             self.compile_equal_mechanism(args, target_reg);

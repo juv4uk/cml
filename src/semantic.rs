@@ -124,7 +124,7 @@ fn is_math_operation(sid: crate::sens_compat::Sid8) -> bool {
         crate::sens_compat::sid!(00010100),
         crate::sens_compat::sid!(00011010),
         crate::sens_compat::sid!(00011011),
-        crate::sens_compat::sid!(00011100),
+        crate::sens::sid!(00011100),
         crate::sens_compat::sid!(00011101),
         crate::sens_compat::sid!(00011110),
     ];

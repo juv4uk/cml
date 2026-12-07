@@ -82,7 +82,7 @@ pub fn find_operation_by_surface(name: &str) -> Option<&'static CanonOperation> 
         } else if is_canon_form(name, CANON_DEFINE_UPPER, CANON_DEFINE_EXACT) {
             Some(crate::sens_compat::sid!(00001001))
         } else if is_canon_form(name, CANON_DEFMACRO_UPPER, CANON_DEFMACRO_EXACT) {
-            Some(crate::sens_compat::sid!(00001010))
+            Some(crate::sens::sid!(00001010))
         } else {
             None
         }

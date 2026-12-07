@@ -1414,7 +1414,7 @@ impl CBackend {
             || sid == crate::sens_compat::sid!(00001110)
             || sid == crate::sens_compat::sid!(00001111)
             || sid == crate::sens_compat::sid!(00011010)
-            || sid == crate::sens_compat::sid!(00011100)
+            || sid == crate::sens::sid!(00011100)
             || sid == crate::sens_compat::sid!(00100010)
         {
             return self.compile_sid8_runtime_apply(sid, args, env);
