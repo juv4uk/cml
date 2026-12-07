@@ -41,7 +41,10 @@ fn export_digest_check_fails_closed_on_drift() {
 fn export_digest_check_fails_when_form_content_changes() {
     // Keep the pinned header unchanged but mutate one exported surface.
     let edited = EXPORT.replacen("(en \"quote\")", "(en \"changed\")", 1);
-    assert_ne!(edited, EXPORT, "fixture mutation must change the source bytes");
+    assert_ne!(
+        edited, EXPORT,
+        "fixture mutation must change the source bytes"
+    );
     let export = parse_export(&edited).expect("mutated export remains parseable");
     assert!(
         check_digest(&export, EXPECTED_PRODUCER_DIGEST).is_err(),

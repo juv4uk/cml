@@ -9,10 +9,10 @@ const PINNED_SENS_SHA: &str = "3c30148749a1011e6ef5710562809772d4c79e67";
 fn pinned_contract_12_export_parses_and_is_admitted_against_the_exact_pin() {
     let export_path = std::env::var("CML_PINNED_SENS_COMPILER_EXPORT")
         .expect("workflow must provide the exact pinned SENS compiler export");
-    let text = fs::read_to_string(export_path)
-        .expect("pinned SENS compiler export must be readable");
-    let requests = parse_compiler_export(&text)
-        .expect("pinned SENS compiler-semantic-input/1 must parse");
+    let text =
+        fs::read_to_string(export_path).expect("pinned SENS compiler export must be readable");
+    let requests =
+        parse_compiler_export(&text).expect("pinned SENS compiler-semantic-input/1 must parse");
 
     assert_eq!(requests.len(), 9, "the pinned producer corpus is nine rows");
 
@@ -23,8 +23,7 @@ fn pinned_contract_12_export_parses_and_is_admitted_against_the_exact_pin() {
     for request in requests {
         assert_eq!(request.provenance.repository, "juv4uk/sens");
         assert_eq!(
-            request.provenance.revision,
-            PINNED_SENS_SHA,
+            request.provenance.revision, PINNED_SENS_SHA,
             "the export must identify the exact build-source/supported-pin commit"
         );
         assert_eq!(
@@ -36,8 +35,14 @@ fn pinned_contract_12_export_parses_and_is_admitted_against_the_exact_pin() {
             "the exported authority must be the exact pinned root authority"
         );
         assert_eq!(request.provenance.authority_sha256.len(), 64);
-        assert!(!request.law_ref.is_empty(), "SENS law reference is required");
-        assert!(!request.proof_ref.is_empty(), "SENS proof reference is required");
+        assert!(
+            !request.law_ref.is_empty(),
+            "SENS law reference is required"
+        );
+        assert!(
+            !request.proof_ref.is_empty(),
+            "SENS proof reference is required"
+        );
         assert_eq!(
             request.compiler_nucleus_sha256.len(),
             64,

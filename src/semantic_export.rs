@@ -354,17 +354,12 @@ mod tests {
     fn digest_header_must_match_recomputed_form_bytes() {
         let original = parse_export(VENDORED).expect("producer export");
         let declared = format!("(digest \"{}\")", original.digest);
-        let corrupted = VENDORED.replacen(
-            &declared,
-            "(digest \"0000000000000000\")",
-            1,
-        );
+        let corrupted = VENDORED.replacen(&declared, "(digest \"0000000000000000\")", 1);
         assert_ne!(corrupted, VENDORED);
 
         let parsed = parse_export(&corrupted).expect("header remains structurally valid");
         assert_eq!(
-            parsed.computed_forms_digest,
-            original.computed_forms_digest,
+            parsed.computed_forms_digest, original.computed_forms_digest,
             "form rows must remain unchanged when only the digest header is altered"
         );
         assert_ne!(parsed.digest, parsed.computed_forms_digest);
