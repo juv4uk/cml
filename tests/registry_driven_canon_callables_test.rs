@@ -2,8 +2,8 @@ use cml::canon::{
     CANON_OPERATIONS_TABLE, callable_semantic_id, find_operation_by_id, find_operation_by_surface,
 };
 use cml::ir::{Ir, PrimOp};
-use cml::sens_compat::Sid8;
 use cml::{lower, parser};
+use cml::sens_compat::Sid8;
 
 fn lower_one(source: &str) -> Ir {
     let expressions = parser::parse(source).expect("source must parse");
