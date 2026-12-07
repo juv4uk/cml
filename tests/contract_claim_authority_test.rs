@@ -68,10 +68,30 @@ fn parse_pair(rest: &str) -> (u32, u32) {
 
 fn parse_observed_upstream(text: &str) -> (u32, u32) {
     let marker = "(observed-upstream-contract . (";
-    let idx = text
-        .find(marker)
-        .expect("observed-upstream-contract must be recorded");
-    parse_pair(&text[idx + marker.len()..])
+    // ВАЖЛИВО: файли зливаються як `compatibility + "\n" + claim-authority`, і
+    // маркер є в обох. Пошук першого входження завжди повертав compatibility,
+    // тож застаріле значення в claim-authority було невидимим — саме так
+    // (observed-upstream-contract . (9 0)) прожило три minor-версії.
+    // Тепер читаємо ВСІ входження й вимагаємо згоди.
+    let mut pairs = Vec::new();
+    let mut cursor = 0usize;
+    while let Some(rel) = text[cursor..].find(marker) {
+        let at = cursor + rel + marker.len();
+        pairs.push(parse_pair(&text[at..]));
+        cursor = at;
+    }
+    assert!(
+        !pairs.is_empty(),
+        "observed-upstream-contract must be recorded"
+    );
+    let first = pairs[0];
+    for pair in &pairs {
+        assert_eq!(
+            *pair, first,
+            "observed-upstream-contract розійшовся між файлами: {pairs:?}.              Другорядний файл мусить називати те саме, що й основний."
+        );
+    }
+    first
 }
 
 #[test]
