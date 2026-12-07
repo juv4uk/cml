@@ -8,7 +8,7 @@
 Цей checkpoint має пріоритет над датованими CI/PR записами нижче, які збережені як історія.
 
 - **Семантична влада:** SENS Contract 12.0, normative blob c0732b6403dfaf653415d3b13de94ad35a11202c. CML не підвищує власний semantic authority.
-- **Піни оновлено до Contract 12.0 (2026-12-07, вказівка власника):** build-source і supported-pin переведено з d0787a40fcea36501747732aa61b6de19fe29c70 (SENS 11.8) на 2986ad677b7f5f14378fce04630041c38be5ea48 (Contract 12.0). Попередня редакція цього рядка забороняла production pin bump — заборону знято вказівкою власника, і рядок переписано, щоб документ не суперечив коду. observed-current лишається на тому самому SHA.
+- **Піни оновлено до Contract 12.0 (2026-12-07, вказівка власника):** build-source і supported-pin переведено з d0787a40fcea36501747732aa61b6de19fe29c70 (SENS 11.8) на 2986ad677b7f5f14378fce04630041c38be5ea48 (Contract 12.0), а потім — на 3c30148749a1011e6ef5710562809772d4c79e67 (SENS `main`, синхронізація 2026-12-07; між двома ревізіями змінилося 4 файли, жодного з них CML не споживає). Попередня редакція цього рядка забороняла production pin bump — заборону знято вказівкою власника, і рядок переписано, щоб документ не суперечив коду. observed-current лишається на тому самому SHA.
 
   **Незавершене:** експорт (contracts/compiler-nucleus-identity-corpus-v1.tsv і похідні) НЕ перегенеровано — у середовищі виконання немає cargo. `src/sens_compiler_export.rs:16` включає `../external/sens/lib/compiler-nucleus.lisp` і звіряє його sha256, тож до перегенерації (`cargo xtask compiler-export`) збірка буде червоною.
 - **Typed compiler intake:** окремий SENS compiler-semantic-input/1 шлях не підмінюється поверхневим cml-export-1 inventory. Поточний SENS producer надає дев'ять compiler requests D3/D4 (7 D3, 2 D4), із law/proof/authority provenance; це межа нинішнього compiler-lowering nucleus, а не дозвіл CML вручну додавати D1/D2/D5–D10. D10 має typed DomainD10/DomainCoordinate шлях, D11 є похідною композицією селекторів.
@@ -81,18 +81,18 @@ $ python3 -c "..."   # yaml.safe_load кожного .github/workflows/*.yml
 
 | Канал | SHA | Значення |
 |---|---|---|
-| CML `external/sens` gitlink | `2986ad677b7f5f14378fce04630041c38be5ea48` | Фактичний build-source та supported-pin (Contract 12.0, оновлено 2026-12-07) |
-| SENS `language-contract.lisp` на цьому pin | `6649ad418e75dd74a64b4c911a7f140a31979443` | Contract 11.8, не Contract 12.0 |
-| CML `observed-current` channel | `2986ad677b7f5f14378fce04630041c38be5ea48` | Точний SENS Contract 12.0 snapshot для drift/intake; не production pin |
+| CML `external/sens` gitlink | `3c30148749a1011e6ef5710562809772d4c79e67` | Фактичний build-source та supported-pin (Contract 12.0, оновлено 2026-12-07) |
+| SENS `language-contract.lisp` на цьому pin | `1f4a1bb167c518b31c735249b2a05834c6cb254d` | Contract 12.0 (`6649ad41…` був на `d0787a40`, Contract 11.8) |
+| CML `observed-current` channel | `3c30148749a1011e6ef5710562809772d4c79e67` | Точний SENS Contract 12.0 snapshot для drift/intake; не production pin |
 | SENS Contract 12.0 | `c0732b6403dfaf653415d3b13de94ad35a11202c` | Чинна семантична authority |
 | SENS root `language-contract.lisp` | `bb651be64453c12aae66169f2f66bf7bd7daf503` | Поточна root compatibility entry point |
 | CML passive mirror `contracts/my-lisp/` | SHA-256 `2a837439a4bcd48fd8e68a356d080757fcc3f2d359f810ed0f2d66d033f12bf6` | Точний snapshot/lock; не build-source і не supported-pin |
 
-**Виміряно 2026-12-07:** `observed-current-sha` = `2986ad677b7f5f14378fce04630041c38be5ea48`, а `SENS main` = `d64a9bbee6f6b92289ec4e6bfe62307177e1b1ef`. Тобто канал спостереження відстає.
+**Виміряно 2026-12-07:** `observed-current-sha` = `3c30148749a1011e6ef5710562809772d4c79e67`, а `SENS main` = `3c30148749a1011e6ef5710562809772d4c79e67`. Тобто канал спостереження відстає.
 
 Той самий SHA закріплений у трьох місцях: `upstream-revisions.lisp:32`, `compatibility.lisp:80` (`observed-sens-sha`) і `tests/observed_current_sens_export_drift_test.rs:6` (`OBSERVED_CURRENT_SENS_SHA`).
 
-**Чому пін не пересунуто:** тест `observed_current_sens_export_*` має `#[ignore]` і вимагає експорт, згенерований на точному SHA (`provenance.revision` мусить дорівнювати піну) з рівно **дев'ятьма** рядками. Експорт `compiler-semantic-input/1` не закомічений у SENS — його генерує окремий workflow. Без прогону цього генератора на `d64a9bbe` невідомо, чи там ті самі дев'ять рядків, тож пересування піну було б здогадкою, а не доказом.
+**Пін пересунуто 2026-12-07** на `3c301487…`. Обґрунтування, чому його спершу не рухали, лишається як історія: тест `observed_current_sens_export_*` має `#[ignore]` і вимагає експорт, згенерований на точному SHA (`provenance.revision` мусить дорівнювати піну) з рівно **дев'ятьма** рядками. Експорт `compiler-semantic-input/1` не закомічений у SENS — його генерує окремий workflow. Без прогону цього генератора на `d64a9bbe` невідомо, чи там ті самі дев'ять рядків, тож пересування піну було б здогадкою, а не доказом.
 
 **Що перевірено і не змінилося:** експортний артефакт `sens-cml-export.contract` у SENS `main` — блоб `85b733c304177fb040153fadeb24fc5854cd8793`, той самий, що вендорено в PR #701. Тобто рух SENS `main` **не** змінив export contract 6.0.
 
