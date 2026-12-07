@@ -118,7 +118,6 @@ impl std::error::Error for BridgeError {}
 mod tests {
     use super::*;
     use sens::{parse, parse_exact_domain_source, semantic_registry_export};
-    use std::rc::Rc;
 
     #[test]
     fn historical_sid_ast_is_rejected_not_reinterpreted_as_a_domain() {
@@ -138,8 +137,9 @@ mod tests {
     fn exact_domain_ast_preserves_domain_and_width() {
         let exprs = parse_exact_domain_source("00000101")
             .expect("the exact-domain reader must parse a D8 source word");
-        let sens::ExprKind::DomainIdentity(identity) = exprs[0].kind else {
-            panic!("exact reader must produce DomainIdentity, never a legacy Sid");
+        let identity = match &exprs[0].kind {
+            sens::ExprKind::DomainIdentity(identity) => *identity,
+            _ => panic!("exact reader must produce DomainIdentity, never a legacy Sid"),
         };
         let expr = sens::Expr {
             kind: sens::ExprKind::DomainIdentity(identity),
