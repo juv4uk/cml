@@ -60,6 +60,14 @@ $ python3 -c "..."   # yaml.safe_load кожного .github/workflows/*.yml
 | SENS root `language-contract.lisp` | `bb651be64453c12aae66169f2f66bf7bd7daf503` | Поточна root compatibility entry point |
 | CML passive mirror `contracts/my-lisp/` | SHA-256 `2a837439a4bcd48fd8e68a356d080757fcc3f2d359f810ed0f2d66d033f12bf6` | Точний snapshot/lock; не build-source і не supported-pin |
 
+**Виміряно 2026-12-07:** `observed-current-sha` = `2986ad677b7f5f14378fce04630041c38be5ea48`, а `SENS main` = `d64a9bbee6f6b92289ec4e6bfe62307177e1b1ef`. Тобто канал спостереження відстає.
+
+Той самий SHA закріплений у трьох місцях: `upstream-revisions.lisp:32`, `compatibility.lisp:80` (`observed-sens-sha`) і `tests/observed_current_sens_export_drift_test.rs:6` (`OBSERVED_CURRENT_SENS_SHA`).
+
+**Чому пін не пересунуто:** тест `observed_current_sens_export_*` має `#[ignore]` і вимагає експорт, згенерований на точному SHA (`provenance.revision` мусить дорівнювати піну) з рівно **дев'ятьма** рядками. Експорт `compiler-semantic-input/1` не закомічений у SENS — його генерує окремий workflow. Без прогону цього генератора на `d64a9bbe` невідомо, чи там ті самі дев'ять рядків, тож пересування піну було б здогадкою, а не доказом.
+
+**Що перевірено і не змінилося:** експортний артефакт `sens-cml-export.contract` у SENS `main` — блоб `85b733c304177fb040153fadeb24fc5854cd8793`, той самий, що вендорено в PR #701. Тобто рух SENS `main` **не** змінив export contract 6.0.
+
 SENS `main` рухається незалежно від pinned `observed-current`; цей manifest SHA є відтворюваним intake snapshot, не автоматичним branch-tip alias. Отже, root build CML і загальна supported-pin декларація поки спираються на SENS Contract 11.8. Це не скасовує окремих успішних Contract 12.0 witness-ів, але не дозволяє називати всю CML production-площину сумісною з Contract 12.0. Не пересувайте build-source/supported-pin лише заради актуального SHA: спочатку потрібні API-сумісність, повна збірка та parity-докази.
 
 ## 3. Поточна межа інтеграції
