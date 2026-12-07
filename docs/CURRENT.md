@@ -1,7 +1,7 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
 **Перевірено:** 2026-12-07  
-**Перевірений знімок CML `master`:** `1127e4694b23919a22fd98475387fc747b451ea6` (містить authority metadata parser fix, compiler-export container validation і узгоджений Contract 12 replay workflow)
+**Перевірений знімок CML `master` для цього зрізу:** `3c72f558d94599ad785137d5d078e2c18ba8c69b`
 **Статус:** підготовка переходу до SENS Contract 12.0; повне production-злиття ще не доведене.
 
 Цей документ є маршрутизатором до чинних вимог і доказів. Історичні плани та архіви зберігають походження, але не можуть змінювати актуальну семантичну владу.
@@ -30,13 +30,17 @@ exact binary word + exact domain + admitted/proved law
 |---|---|---|
 | CML `external/sens` gitlink | `d0787a40fcea36501747732aa61b6de19fe29c70` | Фактичний build-source та supported-pin |
 | SENS `language-contract.lisp` на цьому pin | `6649ad418e75dd74a64b4c911a7f140a31979443` | Contract 11.8, не Contract 12.0 |
-| CML `observed-current` channel | `463209a45d6a6f786063d77b714b0ae6cd34a165` | Точний SENS Contract 12.0 snapshot для drift/intake; не production pin |
+| CML `observed-current` channel | `2986ad677b7f5f14378fce04630041c38be5ea48` | Точний SENS Contract 12.0 snapshot для drift/intake; не production pin |
 | SENS Contract 12.0 | `c0732b6403dfaf653415d3b13de94ad35a11202c` | Чинна семантична authority |
+| SENS root `language-contract.lisp` | `bb651be64453c12aae66169f2f66bf7bd7daf503` | Поточна root compatibility entry point |
+| CML passive mirror `contracts/my-lisp/` | SHA-256 `2a837439a4bcd48fd8e68a356d080757fcc3f2d359f810ed0f2d66d033f12bf6` | Точний snapshot/lock; не build-source і не supported-pin |
 
 SENS `main` рухається незалежно від pinned `observed-current`; цей manifest SHA є відтворюваним intake snapshot, не автоматичним branch-tip alias. Отже, root build CML і загальна supported-pin декларація поки спираються на SENS Contract 11.8. Це не скасовує окремих успішних Contract 12.0 witness-ів, але не дозволяє називати всю CML production-площину сумісною з Contract 12.0. Не пересувайте build-source/supported-pin лише заради актуального SHA: спочатку потрібні API-сумісність, повна збірка та parity-докази.
 
 ## 3. Поточна межа інтеграції
 
+- **Точна межа compiler-lowering:** observed SENS producer `compiler_semantic_input_from_sens_with_sources` приймає SENS-owned `CoreDomainIdentity`; чинні compiler projection/proof assets охоплюють D3/D4, а ролі виводить сам SENS. Тому CML v1 consumer приймає саме D3/D4 compiler requests. Це не універсальний декодер D1–D10 і не свідчення, що всі домени мають callable compiler mechanisms. Не додавати D1/D2/D5–D10 у CML `match` без відповідних SENS-owned role/law/proof/mechanism inputs.
+- **D10/D11:** observed SENS має окремий typed `DomainD10/DomainCoordinate` шлях; D11 — derived-selector composition, не ще один прямий raw source-word token. CML має приймати новий typed export/API після появи upstream producer і доказів, а не виводити координати з ширини чи будувати SID→Dn таблицю.
 - `src/sens_compiler_export.rs` споживає `compiler-semantic-input/1` — не вигаданий `/2`. Поточний SENS producer передає канонічні контейнери `(ідентичність ...)` і `(походження ...)`; pinned producer використовує історичні `(identity ...)` і `(provenance ...)`. З коміту `ddbf171` CML приймає рівно одну повну пару одного покоління й відхиляє змішану, відсутню або дубльовану пару. П’ять регресійних тестів для цих випадків пройшли в повному бібліотечному прогоні, попри дві інші помилки цього прогону.
 - `src/sens_domain_bridge.rs` перевіряє authority/provenance та передає механізм CML. Цей шар не повинен ставати другою картою значень.
 - `src/sens_current_lowering.rs` — чинний окремий current-SENS шлях; його точні D3 COND та domain-call правила мають лишатися відокремленими від compatibility IR.
@@ -62,10 +66,21 @@ SENS `main` рухається незалежно від pinned `observed-curren
 Після цього, на точному CML commit `ddbf171429cd6496dc087cc206c4dc4e8a7809dd`:
 - [Issue 670 SENS width-authority focused workflow](https://github.com/juv4uk/cml/actions/runs/47724301827) — **success**.
 - [Issue 655 C1→C2 executable workflow](https://github.com/juv4uk/cml/actions/runs/47724301808) — **failure** в обох matrix jobs. Бібліотечний прогін: **195 passed / 2 failed**. Усі п’ять нових `sens_compiler_export` container-shape tests — **passed**.
-- Поточний merge-кандидат [PR #701](https://github.com/juv4uk/cml/pull/701), HEAD `7a9ad5f31f9a210a173313e3b8064f64270a1d0e`: [повторний Issue 655 workflow](https://github.com/juv4uk/cml/actions/runs/47724662470) — **failure**, `196 passed / 2 failed`. Усі нові container-shape та authority-version tests пройшли. PR оновлює окремий `cml-export-1` surface inventory (Contract 6.0), а не SENS `compiler-semantic-input/1`; експорт має лише бітове написання без explicit domain, law/proof і mechanism status. Отже він не може бути підставою для Contract 12 source admission або backend selection. Його base `ddbf171` відстає від current `master` `1127e469` на 20 комітів; потрібні перенесення на актуальну основу та новий exact-head review. **Не зливати як Contract 12 integration.**
-- Два блокери повного прогону: `runtime_abi::tests::trivial_emit_exports_runtime_abi_v0` — emitted C не містить `checked_long_add`, `checked_long_sub`, `checked_long_mul`; `x86_freestanding_metadata::tests::operations_metadata_records_canonical_identity_and_provenance` — тест подає історичні `Ir::Sid(sens::sid!(...))`, а backend правильно повертає `LegacyIdentityForbidden`. Другий guard не послаблювати: потрібна справжня міграція metadata на SENS-owned current identity та verified compiler mechanisms.
+- Поточний merge-кандидат [PR #701](https://github.com/juv4uk/cml/pull/701), HEAD `7a9ad5f31f9a210a173313e3b8064f64270a1d0e`: [повторний Issue 655 workflow](https://github.com/juv4uk/cml/actions/runs/47724662470) — **failure**, `196 passed / 2 failed`. Усі нові container-shape та authority-version tests пройшли. PR оновлює окремий `cml-export-1` surface inventory (Contract 6.0), а не SENS `compiler-semantic-input/1`; експорт має лише бітове написання без explicit domain, law/proof і mechanism status. Отже він не може бути підставою для Contract 12 source admission або backend selection. Його base `ddbf171` не дорівнює актуальній вершині `master` і branch наразі diverged; потрібне перенесення на актуальну основу та новий exact-head review. **Не зливати як Contract 12 integration.**
+- Попередні кодові блокери зняті паралельними змінами: `runtime_abi::tests::trivial_emit_exports_runtime_abi_v0` виправлено в `c775d1b`; x86 operation metadata більше не використовує retired SID8 — зміна `7b8a195`. У [run 47725229527](https://github.com/juv4uk/cml/actions/runs/47725229527) бібліотечний прогін дав **197 passed / 0 failed**. Сам job усе ж завершився failure, бо workflow мав зашитий точний рядок `189 passed`; це хибний лічильник, а не тестова регресія. У `452d1dd` guard виправлено: тепер він вимагає щонайменше 189 passed і рівно 0 failed. Потрібен новий run на цьому workflow commit; його результат ще не отримано.
 
-Отже, parser envelope fix має регресійні докази, але повний root CML/native compiler шлях залишається **BLOCKED**. Жодного production pin або глобального supported-contract claim не підвищено.
+- [Contract 12 D1 target v11 replay](https://github.com/juv4uk/cml/actions/runs/47725252248) на `5e47f0f` — **success**; [Issue 670 width-authority](https://github.com/juv4uk/cml/actions/runs/47725244399) — **success**. [Issue 655 C1→C2](https://github.com/juv4uk/cml/actions/runs/47725229527) після двох кодових виправлень показав 197/0 unit tests, але workflow завершився на застарілому точному лічильнику 189; новий динамічний guard закомічено в `452d1dd`, його повторний запуск ще не зафіксований.
+
+На останньому перевіреному зрізі `master` `91c637c`:
+- [Contract 12 D1 target v11 replay](https://github.com/juv4uk/cml/actions/runs/47725392778) — **success** на SHA `d1f07d2`; [Issue 670 width-authority](https://github.com/juv4uk/cml/actions/runs/47725244399) — **success** на SHA `f7b5b11`. Це positive focused witnesses, але не повний root CI exact-head.
+- [Issue 655 C1→C2 executable](https://github.com/juv4uk/cml/actions/runs/47725678231) на SHA `91c637c` завершився **failure**; GitHub повернув `total_count=0` jobs, тому першопричина цього workflow-level failure ще не встановлена. Попередній run `47725229527` мав 197 passed / 0 failed unit tests, але завершився на старому hard-coded порозі 189; нові спроби після guard update досі не дали підтвердженого green root run.
+- [GPU SENS compiler export consumer](https://github.com/juv4uk/cml/actions/runs/47725161813) стосується старішого SHA `b615838`, тому не є доказом для поточного HEAD.
+- PR #701 лишається відкритим і GitHub зараз позначає його `mergeable=false`. Це окремий `cml-export-1` surface/role projection (Contract 6.0), не SENS `compiler-semantic-input/1` authority input; його vendored digest `634e301e535641f9` уже відстає від observed producer digest `c016086d58cbd33b` на SENS SHA `2986ad6`. **Не зливати PR #701 у нинішньому вигляді.**
+
+**Статус IR/SID після останніх змін:** `src/ir.rs` тепер явно позначає `Ir::Sid(sens::Sid8)` як transitional pre-Contract-12 carrier, який не може довести поточну семантичну identity чи admission; Contract-12 backends мають відхиляти його. X86 зберігає `LegacyIdentityForbidden`. Отже попередній конфлікт документації IR з x86 guard виправлено; повна міграція ще потребує переведення всіх актуальних frontend/lowering шляхів на typed SENS-verified calls. Не повертати SID8 dispatch.
+- Найновіший [Issue 655 C1→C2 run](https://github.com/juv4uk/cml/actions/runs/47725763007) завершився **failure** на SHA `3c72f55`; API не повернув job records (`total_count=0`), тож першопричину саме цього workflow failure ще не встановлено. Тестовий прогін `197 passed / 0 failed` на попередньому SHA був позитивним, але не еквівалентний успішному exact-head workflow.
+
+Отже, compiler-export envelope, D1 replay та width-authority мають позитивні focused докази; ABI-невідповідність і контрактний текст для legacy SID8 виправлені, але повний Issue 655 C1→C2 gate досі не зелений на актуальному HEAD. Production pin і глобальний supported-contract claim залишаються без підвищення.
 
 ## 6. Правила підготовки злиття
 

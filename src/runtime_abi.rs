@@ -50,13 +50,12 @@ pub const ARITHMETIC: &[&str] = &[
     "v_rat_sub",
     "v_rat_mul",
     "v_rat_div",
-    // The emitted runtime spells these `checked_i64_*`; the ABI list used to
-    // say `checked_long_*`, which no emitter ever produced. The names here
-    // must be the ones actually present in c_backend's RUNTIME, otherwise the
-    // contract describes a runtime that does not exist.
+    // The current embedded RUNTIME uses checked i64 helpers and the
+    // rational multiply guard. The historical checked_long_* spellings
+    // are not emitted by this C runtime and must not be treated as ABI.
     "checked_i64_add",
     "checked_i64_sub",
-    "checked_i64_mul",
+    "rational_checked_mul",
 ];
 
 /// Call / arity / environment.

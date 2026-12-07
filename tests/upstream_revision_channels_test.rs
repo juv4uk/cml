@@ -132,14 +132,14 @@ fn ci_resolves_active_my_lisp_revisions_from_the_channel_manifest() {
         "#84 old frozen sibling SHA must not remain an active CI pin"
     );
 
-    let focused_export_workflow = fs::read_to_string(
-        ".github/workflows/issue-620-sens-export-consumer.yml",
-    )
-    .expect("focused SENS compiler-export workflow should be readable");
+    let focused_export_workflow =
+        fs::read_to_string(".github/workflows/issue-620-sens-export-consumer.yml")
+            .expect("focused SENS compiler-export workflow should be readable");
+
     assert!(
-        focused_export_workflow.contains("pin=\"$(git -C external/sens rev-parse HEAD)\"")
-            && focused_export_workflow.contains("(build-source-sha . \\\"$pin\\\")")
-            && focused_export_workflow.contains("(supported-pin-sha . \\\"$pin\\\")"),
+        focused_export_workflow.contains(r#"pin="$(git -C external/sens rev-parse HEAD)""#)
+            && focused_export_workflow.contains(r#"(build-source-sha . "$pin")"#)
+            && focused_export_workflow.contains(r#"(supported-pin-sha . "$pin")"#),
         "focused compiler-export gate must validate the exact build-source/supported gitlink",
     );
     assert!(

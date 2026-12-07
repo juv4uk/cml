@@ -622,37 +622,17 @@ mod tests {
     }
 
     #[test]
-    fn operations_metadata_records_canonical_identity_and_provenance() {
+    fn legacy_sid8_operation_metadata_is_rejected_before_projection() {
         let backend = X86FreestandingBackend::new();
-        let program = [
-            Ir::Quote(Quoted::Int(42)),
-            Ir::App {
-                func: Box::new(Ir::Sid(sens::sid!(00001100))),
-                args: vec![Ir::Int(1), Ir::Int(2)],
-            },
-            Ir::App {
-                func: Box::new(Ir::Sid(sens::sid!(00000100))),
-                args: vec![Ir::Int(1), Ir::Nil],
-            },
-        ];
-        let compiled = backend.compile_program_with_metadata(&program).unwrap();
-        assert!(compiled.validate_operation_metadata());
-        let op_ids: Vec<sens::Sid8> = compiled
-            .operations
-            .iter()
-            .map(|op| op.semantic_id)
-            .collect();
+        let legacy_program = [Ir::App {
+            func: Box::new(Ir::Sid(sens::sid!(00001100))),
+            args: vec![Ir::Int(1), Ir::Int(2)],
+        }];
+
         assert_eq!(
-            op_ids,
-            vec![
-                sens::sid!(00000001),
-                sens::sid!(00001100),
-                sens::sid!(00000100)
-            ],
-            "operation metadata must preserve first encounter order, not impose an ordering on opaque Sid8 identities"
+            backend.compile_program_with_metadata(&legacy_program),
+            Err(CompileError::LegacyIdentityForbidden),
+            "retired SID8 must fail before the compiler emits canonical-operation metadata"
         );
-        assert_eq!(compiled.operations[0].canonical_name, "quote");
-        assert_eq!(compiled.operations[1].canonical_name, "plus");
-        assert_eq!(compiled.operations[2].canonical_name, "cons");
     }
 }

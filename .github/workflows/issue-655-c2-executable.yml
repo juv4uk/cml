@@ -186,20 +186,26 @@ jobs:
         env:
           SENS_SELFHOST_ARTIFACT_DIR: ${{ runner.temp }}/nano-sens-selfhost-artifacts
         run: |
+          set -euo pipefail
+          test_log="$SENS_SELFHOST_ARTIFACT_DIR/cml-lib-test.stdout-stderr.txt"
           cargo test -j 2 -p cml --lib \
-            -- --nocapture --test-threads=1
+            -- --nocapture --test-threads=1 2>&1 | tee "$test_log"
           python3 scripts/nano-sens-rustc-dep-info-census.py \
             "$SENS_SELFHOST_ARTIFACT_DIR/rustc-dep-info-input-census.json"
-          runner="$(find target/debug/deps -maxdepth 1 -type f -executable -name 'cml-*' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)"
+          # Cargo may place this harness under target/debug/build/*/out rather
+          # than target/debug/deps; resolve the path from Cargo's own output.
+          runner="$(sed -nE 's/^[[:space:]]*Running unittests src\/lib\.rs \((.*)\)$/\1/p' "$test_log" | tail -n1)"
           test -n "$runner"
+          test -x "$runner"
           root="$SENS_SELFHOST_ARTIFACT_DIR"
           cp "$runner" "$root/seed-v0-c0-runner-unstripped.bin"
           cp "$runner" "$root/seed-v0-c0-runner.bin"
           # The Rust test harness ELF carries per-build GNU build-id and large
           # non-loadable DWARF/debug/symbol sections. Keep the raw build as
           # evidence, but measure/run a stripped candidate with no build-id.
-          # This must earn acceptance by re-running the complete 189-test
-          # corpus and by passing the two-clean-run byte-identical report gate.
+          # This must re-run the full native test corpus and pass the two-clean-run
+          # byte-identical report gate. Keep the historical 189-test floor, but
+          # allow new tests to increase the passing count.
           raw_bytes="$(stat -c '%s' "$root/seed-v0-c0-runner-unstripped.bin")"
           objcopy --strip-all --remove-section=.note.gnu.build-id "$root/seed-v0-c0-runner.bin"
           if readelf -n "$root/seed-v0-c0-runner.bin" | grep -q 'Build ID:'; then
@@ -211,17 +217,34 @@ jobs:
             echo "BLOCK: stripped seed candidate failed its full native runner corpus" >&2
             exit 1
           }
-          grep -q 'test result: ok. 189 passed; 0 failed' "$root/stripped-runner-smoke.stdout-stderr.txt" || {
-            tail -n 100 "$root/stripped-runner-smoke.stdout-stderr.txt"
-            echo "BLOCK: stripped seed candidate did not pass the complete 189-test corpus" >&2
-            exit 1
-          }
+          python3 - "$root/stripped-runner-smoke.stdout-stderr.txt" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+log = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
+matches = re.findall(r"test result: ok\. (\d+) passed; (\d+) failed", log)
+if not matches:
+    print("BLOCK: stripped seed candidate did not report a successful test summary", file=sys.stderr)
+    raise SystemExit(1)
+
+passed, failed = map(int, matches[-1])
+if passed < 189 or failed != 0:
+    print(
+        f"BLOCK: stripped seed candidate reported {passed} passed / {failed} failed; "
+        "requires at least 189 passed and zero failures",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+
+print(f"seed_runner_stripped_smoke=PASS ({passed} passed; {failed} failed; minimum=189)")
+PY
           {
             echo "seed_runner_strip_policy=objcopy --strip-all --remove-section=.note.gnu.build-id"
             echo "seed_runner_unstripped_file_bytes=$raw_bytes"
             echo "seed_runner_stripped_file_bytes=$(stat -c '%s' "$root/seed-v0-c0-runner.bin")"
             echo "seed_runner_role=measured stripped CML lib-test bootstrap runner; not a minimum-seed claim"
-            echo "seed_runner_stripped_smoke=PASS (189 passed; 0 failed)"
+            echo "seed_runner_stripped_smoke=PASS (test count parsed above; zero failures; minimum=189)"
             sha256sum "$root/seed-v0-c0-runner-unstripped.bin" "$root/seed-v0-c0-runner.bin"
             echo "external_runtime_shared_libraries:"
             ldd "$root/seed-v0-c0-runner.bin" || true
@@ -252,11 +275,22 @@ jobs:
             echo "BLOCK: traced runner did not pass" >&2
             exit "$code"
           fi
-          grep -q 'test result: ok. 189 passed; 0 failed' "$root/runtime-trace-runner.stdout-stderr.txt" || {
-            tail -n 100 "$root/runtime-trace-runner.stdout-stderr.txt"
-            echo "BLOCK: traced runner did not report the complete 189-test pass" >&2
-            exit 1
-          }
+          python3 - "$root/runtime-trace-runner.stdout-stderr.txt" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          text = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
+          matches = re.findall(r"test result: ok\. (\d+) passed; (\d+) failed", text)
+          if not matches:
+              raise SystemExit("BLOCK: traced runner did not report a successful test summary")
+          passed, failed = map(int, matches[-1])
+          if passed < 189 or failed != 0:
+              raise SystemExit(
+                  f"BLOCK: traced runner reported {passed} passed / {failed} failed; "
+                  "requires at least 189 passed and zero failures"
+              )
+          print(f"traced_runner_test_summary=PASS ({passed} passed; {failed} failed; minimum=189)")
+          PY
           python3 - "$root" "$trace_version" <<'PY'
           import hashlib
           import json
@@ -452,8 +486,12 @@ jobs:
           report["vendor_observation"]=vendor_report
           (root/"runtime-file-process-trace-index.json").write_text(json.dumps(report,indent=2)+"\n")
           print(json.dumps({k:v for k,v in report.items() if k not in ("runner_test_summary","scope_note")},indent=2))
-          if not summary or "189 passed; 0 failed" not in summary[-1]:
-            raise SystemExit("BLOCK: trace index has no complete test summary")
+          matches=re.findall(r"test result: ok\. (\d+) passed; (\d+) failed", "\n".join(summary))
+          if not matches:
+            raise SystemExit("BLOCK: trace index has no successful test summary")
+          passed,failed=map(int,matches[-1])
+          if passed < 189 or failed != 0:
+            raise SystemExit(f"BLOCK: trace index test summary is {passed} passed / {failed} failed; requires >=189 and zero failures")
           PY
 
       - name: Record the isolated Cargo-home footprint outside the seed-size metric
@@ -626,7 +664,7 @@ jobs:
           toolchain="$(rustc -Vv | tr '\n' ';') | cargo=$(cargo -V) | gcc=$(gcc -dumpfullversion -dumpversion) | ld=$(ld --version | head -n 1)"
           python3 nano-sens-measure-tools/scripts/measure-nano-sens-size.py \
             --seed "$root/seed-v0-c0-runner.bin" \
-            --seed-role "Operational seed-v0 candidate: pinned CML lib-test bootstrap runner, stripped of debug/symbol sections and GNU build-id; complete 189-test corpus re-run after stripping; not a minimum-size claim" \
+            --seed-role "Operational seed-v0 candidate: pinned CML lib-test bootstrap runner, stripped of debug/symbol sections and GNU build-id; complete current CML library test corpus re-run after stripping (minimum 189 tests); not a minimum-size claim" \
             --c1-executable "$root/c1-executable.bin" \
             --c2-executable "$root/c2-executable.bin" \
             --c1-static-executable "$root/c1-static-executable.bin" \
@@ -637,7 +675,7 @@ jobs:
             --toolchain "$toolchain" \
             --target "$(gcc -dumpmachine)" \
             --abi-profile "SW1+compiler-evidence-canonical/1" \
-            --build-command "CML test runner built by locked cargo test; seed candidate normalized with objcopy --strip-all --remove-section=.note.gnu.build-id; stripped runner must pass all 189 CML library tests; C1/C2 baseline GCC -Wl,--build-id=none -s; K1 static GCC -static -Wl,--build-id=none -s" \
+            --build-command "CML test runner built by locked cargo test; seed candidate normalized with objcopy --strip-all --remove-section=.note.gnu.build-id; stripped runner must pass the full current CML library test corpus (minimum 189); C1/C2 baseline GCC -Wl,--build-id=none -s; K1 static GCC -static -Wl,--build-id=none -s" \
             --out "$root/nano-sens-size-report.json"
 
       - name: Preserve selfhost lineage artifacts for 30 days
