@@ -532,10 +532,10 @@ mod tests {
             ExprKind::String(value) => sens::Value::String(value.clone()),
             ExprKind::Symbol(value) => sens::Value::Symbol(value.clone()),
             ExprKind::List(items) => sens::Value::list(items.iter().map(expr_program_data)),
-            ExprKind::Pair(head, tail) => sens::Value::Pair(
-                Rc::new(expr_program_data(head)),
-                Rc::new(expr_program_data(tail)),
-            ),
+            ExprKind::Pair(head, tail) => sens::Value::Pair(Rc::new(sens::PairNode {
+                head: expr_program_data(head),
+                tail: expr_program_data(tail),
+            })),
             ExprKind::DomainCall(identity, arguments) => {
                 let mut items = Vec::with_capacity(arguments.len() + 1);
                 items.push(sens::Value::DomainIdentity((*identity).into()));
