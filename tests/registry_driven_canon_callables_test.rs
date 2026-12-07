@@ -403,10 +403,17 @@ fn lookup_policy_vs_quoted_data_identity_separation() {
 
 #[test]
 fn unknown_canon_operations_fail_closed() {
-    assert_eq!(find_operation_by_id(cml::sid!(11111111)), None);
+    // Маркер «невідомої тотожності». Раніше це був плоский слот `11111111` —
+    // зарезервоване місце, якого немає в реєстрі. На Contract 12 плоских слотів
+    // немає, тому беремо `D8:11111111` — справжню поверхню SENS
+    // (`lib/domains/d8.lisp:267`, «довжина-вектора»), яку CML **не реєструє** як
+    // canon-операцію. Твердження лишається тим самим: невідома для CML тотожність
+    // мусить давати `None`, а не вигадану операцію.
+
+    assert_eq!(find_operation_by_id(sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11111111).unwrap()))), None);
     assert_eq!(find_operation_by_surface("nonexistent-function-xyz"), None);
     assert_eq!(
-        cml::canon::canonical_builtin_name(cml::sid!(11111111)),
+        cml::canon::canonical_builtin_name(sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11111111).unwrap()))),
         None
     );
     assert_eq!(cml::canon::callable_semantic_id("unknown-op"), None);
