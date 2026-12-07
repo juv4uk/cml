@@ -3,7 +3,7 @@ name: Issue 291 standard lowering SID8 guard
 on:
   pull_request:
     paths:
-      - tests/sid8_standard_lowering_guard_test.rs
+      - tests/sens8_standard_lowering_guard_test.rs
       - src/lower.rs
       - .github/workflows/issue-291-focused.yml
 
@@ -23,4 +23,4 @@ jobs:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
       - name: Standard lowering SID8 guard
-        run: cargo test --test sid8_standard_lowering_guard_test -- --nocapture
+        run: cargo test --test sens8_standard_lowering_guard_test -- --nocapture
