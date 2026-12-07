@@ -41,18 +41,19 @@ pub fn convert_lisp_expr(expr: &sens::Expr) -> Result<CExpr, BridgeError> {
     }
 }
 
-/// Render a `LegacyByteToken` as its canonical 8-bit ASCII address string.
+/// Подати тотожність її точним бітовим рядком.
+///
+/// `semantic_id_bits` приймає `CoreDomainIdentity` безпосередньо, тому
+/// жодного перетворення на спадковий 8-бітний слот тут немає. Ширина рядка
+/// дорівнює ширині домену — це і є адреса координати.
 pub fn address_of(sid: ::sens::CoreDomainIdentity) -> String {
-    semantic_id_bits(sid.packed_byte())
+    semantic_id_bits(sid)
 }
 
-/// Resolve a `LegacyByteToken` to its Lisp-owned canonical surface spelling: the first
-/// `en` (or fallback first) admitted surface row. This is registry-owned
-/// identity, never a CML hardcoded table.
+/// Розв'язати тотожність у її допущене написання: перший рядок `en`
+/// (або перший наявний). Це власність реєстру SENS, не таблиця CML.
 pub fn surface_of(sid: ::sens::CoreDomainIdentity) -> String {
-    // SENS explicitly supports the raw u8 argument for this historical
-    // projection-only API. It is never used to construct a semantic identity.
-    let rows = admitted_surfaces_for_semantic_id(sid.packed_byte());
+    let rows = admitted_surfaces_for_semantic_id(sid);
     rows.iter()
         .find(|r| r.namespace == "en")
         .or_else(|| rows.first())
@@ -197,10 +198,12 @@ mod tests {
     }
 
     #[test]
-    fn legacy_byte_projection_is_explicit_and_lossless_only_for_its_wire_width() {
-        let byte = crate::exact!(D9, 0b110011111);
-        assert_eq!(address_of(byte), "01011001");
-        assert!(surface_of(byte).len() > 0);
-        assert_eq!(byte.packed_byte(), 0b01011001);
+    fn address_carries_the_domain_width_not_a_legacy_slot() {
+        let identity = crate::exact!(D9, 0b110011111);
+        // Адреса — точні біти координати в її домені (9 бітів), а не
+        // спадковий 8-бітний номер слота.
+        assert_eq!(address_of(identity), "110011111");
+        assert_eq!(identity.width(), 9);
+        assert!(!surface_of(identity).is_empty());
     }
 }
