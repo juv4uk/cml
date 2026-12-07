@@ -74,7 +74,7 @@ fn top_level_definition_name(expr: &Expr) -> Option<String> {
     };
     let is_define_head = match head {
         Expr::Symbol(form) => is_canon_form(form, CANON_DEFINE_UPPER, CANON_DEFINE_EXACT),
-        Expr::Sid(sid) => *sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())) || *sid == crate::sens!(00001011),
+        Expr::Sid(sid) => *sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())),
         _ => false,
     };
     if !is_define_head {
@@ -103,7 +103,7 @@ fn sid_keyed_definition_name(expr: &Expr) -> Option<sens::DomainIdentity> {
     };
     let is_define_head = match head {
         Expr::Symbol(form) => is_canon_form(form, CANON_DEFINE_UPPER, CANON_DEFINE_EXACT),
-        Expr::Sid(sid) => *sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())) || *sid == crate::sens!(00001011),
+        Expr::Sid(sid) => *sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())),
         _ => false,
     };
     if !is_define_head {
@@ -386,7 +386,7 @@ fn lower_sid_head(
     if sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0010).unwrap())) && args.len() >= 2 {
         return lower_lambda(args, env);
     }
-    if (sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())) || sid == crate::sens!(00001011)) && args.len() == 2 {
+    if (sid == sens::DomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap()))) && args.len() == 2 {
         return lower_def(args, env);
     }
     if sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b001001).unwrap())) && args.len() == 2 {
