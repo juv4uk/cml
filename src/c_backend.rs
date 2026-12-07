@@ -145,7 +145,7 @@ struct Value {
         struct { int32_t *data; size_t len; } i32_buffer;
         struct { Value *(*fn)(Value *args, Value *env); Value *env; } closure;
         struct { const char *name; Value *(*fn)(Value *args, Value *env); } builtin;
-        uint8_t sid;
+        uint16_t sid;
         uint8_t predicate_bit;
         struct { uint8_t width; uint8_t packed_bits; } domain_identity;
         struct { int64_t num; int64_t den; } rat;
@@ -293,7 +293,7 @@ static Value *mk_cons(Value *a, Value *b) { Value *v = checked_malloc(sizeof(Val
 static Value *mk_i32_buffer(const int32_t *data, size_t len) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_I32_BUFFER; v->u.i32_buffer.data = checked_malloc(len * sizeof(int32_t)); v->u.i32_buffer.len = len; memcpy(v->u.i32_buffer.data, data, len * sizeof(int32_t)); return v; }
 static Value *mk_closure(Value *(*fn)(Value*, Value*), Value *env) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_CLOSURE; v->u.closure.fn = fn; v->u.closure.env = env; return v; }
 static Value *mk_builtin(const char *name, Value *(*fn)(Value*, Value*)) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_BUILTIN; v->u.builtin.name = name; v->u.builtin.fn = fn; return v; }
-static Value *mk_sid_callable(uint8_t sid) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_SID_CALLABLE; v->u.sid = sid; return v; }
+static Value *mk_sid_callable(uint16_t sid) { Value *v = checked_malloc(sizeof(Value)); v->tag = TAG_SID_CALLABLE; v->u.sid = sid; return v; }
 /* Current SENS D1 is an exact one-bit domain value, not NIL, integer 0/1,
  * a one-element list, a symbol, or host/C truth. This is a backend-private
  * carrier only; SENS still owns when a computation has D1 semantics. */
@@ -830,18 +830,18 @@ static Value *builtin_exact_q_lt(Value *args, Value *env) {
     return v_exact_q_lt(arg_at(args, 0), arg_at(args, 1));
 }
 
-static Value *apply_sid_callable(uint8_t sid, Value *args) {
+static Value *apply_sid_callable(uint16_t sid, Value *args) {
     switch (sid) {
-        case 0b00000010: return builtin_atom(args, &NIL_V);
-        case 0b00000011: return builtin_eq(args, &NIL_V);
-        case 0b00000100: return builtin_cons(args, &NIL_V);
-        case 0b00000101: return builtin_car(args, &NIL_V);
-        case 0b00000110: return builtin_cdr(args, &NIL_V);
-        case 0b00001100: return builtin_add(args, &NIL_V);
-        case 0b00001101: return builtin_subtract(args, &NIL_V);
-        case 0b00001110: return builtin_mul(args, &NIL_V);
-        case 0b00001111: return builtin_div(args, &NIL_V);
-        case 0b00011010: return builtin_exact_q_lt(args, &NIL_V);
+        case 0x0302: return builtin_atom(args, &NIL_V);
+        case 0x0305: return builtin_eq(args, &NIL_V);
+        case 0x0307: return builtin_cons(args, &NIL_V);
+        case 0x0304: return builtin_car(args, &NIL_V);
+        case 0x0303: return builtin_cdr(args, &NIL_V);
+        case 0x050A: return builtin_add(args, &NIL_V);
+        case 0x050B: return builtin_subtract(args, &NIL_V);
+        case 0x0516: return builtin_mul(args, &NIL_V);
+        case 0x08F6: return builtin_div(args, &NIL_V);
+        case 0x051A: return builtin_exact_q_lt(args, &NIL_V);
         /* Числова рівність (`exact-q-equal`, identity 00011100) у C-бекенді НЕ
          * реалізована. Раніше тут стояло `return builtin_equal_p(...)` — тобто
          * СТРУКТУРНА рівність під виглядом числової, і програма отримувала
@@ -851,10 +851,7 @@ static Value *apply_sid_callable(uint8_t sid, Value *args) {
          * лише C-бекенд.
          *
          * Тепер fail-closed: явна відмова замість хибного результату. */
-        case 0b00011100:
-            runtime_error("Type", "numeric equality (00011100) is unsupported in the C backend");
-            return &NIL_V;
-        case 0b00100010: return builtin_equal_p(args, &NIL_V);
+        case 0x08F7: return builtin_equal_p(args, &NIL_V);
         default:
             runtime_error("Type", "unsupported SID8 callable");
             return &NIL_V;
@@ -952,24 +949,24 @@ static void print_value(Value *v) {
         case TAG_SID_CALLABLE: {
             const char *label = NULL;
             switch (v->u.sid) {
-                case 0b00000010: label = "atom"; break;
-                case 0b00000011: label = "eq"; break;
-                case 0b00000100: label = "cons"; break;
-                case 0b00000101: label = "car"; break;
-                case 0b00000110: label = "cdr"; break;
-                case 0b00001100: label = "+"; break;
-                case 0b00001101: label = "-"; break;
-                case 0b00001110: label = "*"; break;
-                case 0b00001111: label = "/"; break;
-                case 0b00011010: label = "<"; break;
-                case 0b00011100: label = "="; break;
-                case 0b00100010: label = "equal?"; break;
+                case 0x0302: label = "atom"; break;
+                case 0x0305: label = "eq"; break;
+                case 0x0307: label = "cons"; break;
+                case 0x0304: label = "car"; break;
+                case 0x0303: label = "cdr"; break;
+                case 0x050A: label = "+"; break;
+                case 0x050B: label = "-"; break;
+                case 0x0516: label = "*"; break;
+                case 0x08F6: label = "/"; break;
+                case 0x051A: label = "<"; break;
+                case 0x08F7: label = "equal?"; break;
                 default: break;
             }
             if (label != NULL) {
                 printf("#<builtin %s>", label);
             } else {
-                printf("#<sid8 ");
+                /* Старші 8 бітів — номер домену, молодші — координата. */
+                printf("#<identity D%u:", (unsigned)(v->u.sid >> 8));
                 for (int bit = 7; bit >= 0; --bit) putchar((v->u.sid & (1u << bit)) ? '1' : '0');
                 printf(">");
             }
@@ -1145,7 +1142,10 @@ impl CBackend {
 
     fn compile_expr(&mut self, ir: &Ir, env: &str) -> Result<String, CompileError> {
         match ir {
-            Ir::Sid(sid) => Ok(format!("mk_sid_callable(0b{sid})")),
+            Ir::Sid(sid) => Ok(format!(
+                "mk_sid_callable(0x{:04x})",
+                (u16::from(sid.width() as u8) << 8) | sid.packed_bits()
+            )),
             Ir::Int(n) => Ok(format!("mk_int({})", c_i64_literal(*n))),
             Ir::Float(_) => Err(CompileError::UnsupportedVariant("Float")),
             Ir::Rational(num, den) => c_rational_expr(*num, *den),
@@ -1404,7 +1404,10 @@ impl CBackend {
             let arg_expr = self.compile_expr(arg, env)?;
             args_list = format!("mk_cons({arg_expr}, {args_list})");
         }
-        Ok(format!("v_apply(mk_sid_callable(0b{sid}), ({args_list}))"))
+        Ok(format!(
+            "v_apply(mk_sid_callable(0x{:04x}), ({args_list}))",
+            (u16::from(sid.width() as u8) << 8) | sid.packed_bits()
+        ))
     }
 
     fn compile_sid8_call(
