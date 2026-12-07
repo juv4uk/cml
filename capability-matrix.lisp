@@ -136,9 +136,9 @@
              (contract-2.1-matrix . "c_backend_conformance_test.rs: 3 selected, 3 supported")
              (rational . "tests/exact_rational_upstream_authority_test.rs: pinned Lisp-owned add/sub/mul/div/reduction/int-mix/unary-minus C-backend execution")
              (string . "tests/string_values_test.rs: literal, quoted string, eq, and string-in-cons; tests/core_values_test.rs")
-             (first-class-builtins . "c_backend_test.rs: builtin_value, builtin_shadowing, higher_order_builtin")
+             (first-class-builtins . "c_backend_test.rs: c_backend_calls_a_builtin_stored_as_a_value (:124), c_backend_lexically_shadows_an_ordinary_builtin (:132), c_backend_passes_a_builtin_as_a_higher_order_argument (:186)")
              (let . "c_backend_test.rs: compiles_let_to_c_and_runs_it")
-             (structural-equal? . "c_backend_test.rs: structural_equal_*")
+             (structural-equal? . "c_backend_test.rs: c_backend_current_predicates_return_upstream_record_domains (:178), кейс equal_structural_same (:179) — окремої функції structural_equal_* не існує")
              (defmacro . "tests/macro_pipeline_test.rs:35 — макрос розгортається у спільному frontend (src/build.rs:95 expand_macros) до C-емісії, і тест виконує C-бінарник")))))
 
      (x86-freestanding
