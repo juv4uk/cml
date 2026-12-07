@@ -85,8 +85,8 @@ jobs:
           actual="$(rustup run "$channel" rustc -V | awk '{print $2}')"
           test "$actual" = "$channel"
           installed="$(rustup component list --toolchain "$channel" --installed)"
-          grep -q "^clippy-${channel//./\\.}-" <<<"$installed"
-          grep -q "^rustfmt-${channel//./\\.}-" <<<"$installed"
+          grep -q "^clippy-" <<<"$installed"
+          grep -q "^rustfmt-" <<<"$installed"
           echo "SENS submodule Rust toolchain: $actual"
 
       - name: Install repository-pinned Zig 0.16.0 required by SENS build.rs
