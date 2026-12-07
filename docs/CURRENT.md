@@ -18,6 +18,17 @@
 - **C2 на PR #701:** run 47728759297 на head da97c14 — обидві matrix jobs ще in progress. Попередній C2 success на старішому PR head не замінює exact-head evidence. GitHub позначає PR mergeable, але перевірки ще не завершені.
 - **PR #703** — дубльований, простіший inventory candidate; не зливати замість #701. **PR #665** має заголовок /2, але це не підтверджує наявність producer/consumer schema /2; не зливати як v2.
 - **SID8:** current-SENS C0/C1 artifacts мають негативні guards проти mk_sid_callable, x86 відхиляє Ir::Sid; загальний legacy CBackend/compiler.rs усе ще містить SID8 dispatch. Це не глобальний Contract 12 cutover.
+- **Синхронізація артефакту не ділиться на частини (виміряно 2026-12-07).** Схема в артефакті й у парсері мусить збігатися, інакше `parse_export` падає з `MissingSchema`:
+
+  | | Схема |
+  | :--- | :--- |
+  | cml `master` — парсер (`src/semantic_export.rs`) | `cml-export/1` |
+  | cml `master` — артефакт (`contracts/mylisp-cml-export.lisp`) | `cml-export/1` |
+  | PR #701 — парсер | `cml-export-1` |
+  | SENS `main` — `sens-cml-export.contract` | `cml-export-1` |
+
+  Тобто `master` внутрішньо узгоджений, але на **старій** схемі; SENS уже на новій. **Синхронізувати сам лише артефакт неможливо** — це зламає парсер. Одиниця синхронізації атомарна: артефакт + парсер + тести, тобто рівно те, що містить PR #701.
+
 - **Поточне рішення:** merge preparation триває; production pin і глобальна compatibility claim не змінюються. Не зливати PR #701, доки exact-head C2 дві matrix jobs + clean-run comparison не завершаться успішно та не буде перевірено актуальний merge-base.
 
 
