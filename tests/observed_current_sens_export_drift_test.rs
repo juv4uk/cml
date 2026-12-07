@@ -2,7 +2,7 @@ use cml::sens_compiler_export::{parse_compiler_export, verify_exported_request};
 use std::collections::BTreeSet;
 use std::fs;
 
-const PINNED_SENS_SHA: &str = "a78e1e92db64d5c0e6920a7c0f86937beeed1c31";
+const PINNED_SENS_SHA: &str = "a1438816cd3fa4490e592a69dcc2b9084f68d960";
 
 #[test]
 #[ignore = "requires the exact pinned SENS compiler export supplied by its dedicated CI workflow"]
