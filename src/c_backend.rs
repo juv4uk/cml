@@ -125,7 +125,7 @@ pub struct CBackend {
 /// `width` бітів, тому після переходу на доменні тотожності `car` (D3:100)
 /// давав `0b100` = 4 і виконував `cons`. Тепер ширина й біти передаються
 /// окремо, і C-рантайм адресує за парою, а не за плоским байтом.
-fn legacy_dispatch_literal(identity: &sens::CoreDomainIdentity) -> String {
+fn callable_identity_literal(identity: &sens::CoreDomainIdentity) -> String {
     format!("{}, 0b{:b}", identity.width(), identity.packed_bits())
 }
 
@@ -1167,7 +1167,7 @@ impl CBackend {
 
     fn compile_expr(&mut self, ir: &Ir, env: &str) -> Result<String, CompileError> {
         match ir {
-            Ir::Sid(sid) => Ok(format!("mk_sid_callable({})", legacy_dispatch_literal(sid))),
+            Ir::Sid(sid) => Ok(format!("mk_sid_callable({})", callable_identity_literal(sid))),
             Ir::Int(n) => Ok(format!("mk_int({})", c_i64_literal(*n))),
             Ir::Float(_) => Err(CompileError::UnsupportedVariant("Float")),
             Ir::Rational(num, den) => c_rational_expr(*num, *den),
@@ -1428,7 +1428,7 @@ impl CBackend {
         }
         Ok(format!(
             "v_apply(mk_sid_callable({}), ({args_list}))",
-            legacy_dispatch_literal(sid)
+            callable_identity_literal(sid)
         ))
     }
 
