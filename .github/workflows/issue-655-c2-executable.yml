@@ -198,8 +198,9 @@ jobs:
           # The Rust test harness ELF carries per-build GNU build-id and large
           # non-loadable DWARF/debug/symbol sections. Keep the raw build as
           # evidence, but measure/run a stripped candidate with no build-id.
-          # This must earn acceptance by re-running the complete 189-test
-          # corpus and by passing the two-clean-run byte-identical report gate.
+          # This must re-run the full native test corpus and pass the two-clean-run
+          # byte-identical report gate. Keep the historical 189-test floor, but
+          # allow new tests to increase the passing count.
           raw_bytes="$(stat -c '%s' "$root/seed-v0-c0-runner-unstripped.bin")"
           objcopy --strip-all --remove-section=.note.gnu.build-id "$root/seed-v0-c0-runner.bin"
           if readelf -n "$root/seed-v0-c0-runner.bin" | grep -q 'Build ID:'; then
@@ -211,17 +212,34 @@ jobs:
             echo "BLOCK: stripped seed candidate failed its full native runner corpus" >&2
             exit 1
           }
-          grep -q 'test result: ok. 189 passed; 0 failed' "$root/stripped-runner-smoke.stdout-stderr.txt" || {
-            tail -n 100 "$root/stripped-runner-smoke.stdout-stderr.txt"
-            echo "BLOCK: stripped seed candidate did not pass the complete 189-test corpus" >&2
-            exit 1
-          }
+          python3 - "$root/stripped-runner-smoke.stdout-stderr.txt" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+log = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
+matches = re.findall(r"test result: ok\. (\d+) passed; (\d+) failed", log)
+if not matches:
+    print("BLOCK: stripped seed candidate did not report a successful test summary", file=sys.stderr)
+    raise SystemExit(1)
+
+passed, failed = map(int, matches[-1])
+if passed < 189 or failed != 0:
+    print(
+        f"BLOCK: stripped seed candidate reported {passed} passed / {failed} failed; "
+        "requires at least 189 passed and zero failures",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+
+print(f"seed_runner_stripped_smoke=PASS ({passed} passed; {failed} failed; minimum=189)")
+PY
           {
             echo "seed_runner_strip_policy=objcopy --strip-all --remove-section=.note.gnu.build-id"
             echo "seed_runner_unstripped_file_bytes=$raw_bytes"
             echo "seed_runner_stripped_file_bytes=$(stat -c '%s' "$root/seed-v0-c0-runner.bin")"
             echo "seed_runner_role=measured stripped CML lib-test bootstrap runner; not a minimum-seed claim"
-            echo "seed_runner_stripped_smoke=PASS (189 passed; 0 failed)"
+            echo "seed_runner_stripped_smoke=PASS (test count parsed above; zero failures; minimum=189)"
             sha256sum "$root/seed-v0-c0-runner-unstripped.bin" "$root/seed-v0-c0-runner.bin"
             echo "external_runtime_shared_libraries:"
             ldd "$root/seed-v0-c0-runner.bin" || true
