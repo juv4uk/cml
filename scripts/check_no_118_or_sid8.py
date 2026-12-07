@@ -79,6 +79,22 @@ def main() -> int:
             if sha in FORBIDDEN_REVISIONS:
                 problems.append(f"{name}: {field} = {sha[:8]} — ревізія Contract 11.8 заборонена")
 
+    # Узгодженість: усі канали мусять указувати на одну ревізію, і gitlink теж.
+    declared: dict[str, str] = {}
+    for name in ("upstream-revisions.lisp", "compatibility.lisp",
+                 "contracts/upstream-machine-form-bridge.lisp"):
+        path = ROOT / name
+        if not path.exists():
+            continue
+        for match in PIN_FIELDS.finditer(path.read_text(encoding="utf-8")):
+            declared[f"{name}:{match.group(1)}"] = match.group(2)
+    unique = set(declared.values())
+    if len(unique) > 1:
+        problems.append(
+            "піни розходяться між каналами: "
+            + ", ".join(f"{k}={v[:8]}" for k, v in sorted(declared.items()))
+        )
+
     counts = scan_carrier()
     for name, count in counts.items():
         base = BASELINE[name]
