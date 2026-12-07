@@ -12,7 +12,7 @@ fn assert_exact_q_le_surface(source: &str) {
     match node {
         Ir::App { func, args } => {
             assert!(
-                matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::sid!(00011101)),
+                matches!(func.as_ref(), Ir::Sid(sid) if *sid == crate::exact!(D6, 0b110100)),
                 "source: {source}"
             );
             assert_eq!(args, &[Ir::Int(128), Ir::Int(191)], "source: {source}");

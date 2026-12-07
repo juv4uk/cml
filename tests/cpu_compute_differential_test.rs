@@ -16,7 +16,7 @@ fn lower_one(source: &str) -> Ir {
 
 fn f32_map_ir(values: &[f32], body: Ir) -> Ir {
     Ir::App {
-        func: Box::new(Ir::Sid(sens::sid!(01011001))),
+        func: Box::new(Ir::Sid(crate::exact!(D9, 0b110011111))),
         args: vec![
             Ir::Lambda {
                 params: Params::Fixed(vec!["X".to_string()]),
@@ -31,7 +31,7 @@ fn f32_map_ir(values: &[f32], body: Ir) -> Ir {
 
 fn sid_add(lhs: Ir, rhs: Ir) -> Ir {
     Ir::App {
-        func: Box::new(Ir::Sid(sens::sid!(00001100))),
+        func: Box::new(Ir::Sid(crate::exact!(D5, 0b01010))),
         args: vec![lhs, rhs],
     }
 }

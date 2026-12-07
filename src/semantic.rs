@@ -114,19 +114,18 @@ pub fn analyze_program(exprs: &[Expr]) -> Result<(), SemanticError> {
 /// add 00001100 · sub 00001101 · mul 00001110 · div 00001111 ·
 /// mod 00010011 · quotient 00010100 · lt 00011010 · gt 00011011 ·
 /// le 00011101 · ge 00011110 · eq_numeric 00011100.
-fn is_math_operation(sid: sens::Sid8) -> bool {
-    const MATH_SIDS: [sens::Sid8; 11] = [
-        sens::sid!(00001100),
-        sens::sid!(00001101),
-        sens::sid!(00001110),
-        sens::sid!(00001111),
-        sens::sid!(00010011),
-        sens::sid!(00010100),
-        sens::sid!(00011010),
-        sens::sid!(00011011),
-        sens::sid!(00011100),
-        sens::sid!(00011101),
-        sens::sid!(00011110),
+fn is_math_operation(sid: sens::CoreDomainIdentity) -> bool {
+    const MATH_SIDS: [sens::CoreDomainIdentity; 11] = [
+        crate::exact!(D5, 0b01010),
+        crate::exact!(D5, 0b01011),
+        crate::exact!(D5, 0b10110),
+        crate::exact!(D8, 0b11110110),
+        crate::exact!(D6, 0b010100),
+        crate::exact!(D5, 0b10111),
+        crate::exact!(D5, 0b11010),
+        crate::exact!(D5, 0b11011),
+        crate::exact!(D6, 0b110100),
+        crate::exact!(D6, 0b110110),
     ];
     MATH_SIDS.iter().any(|&s| s == sid)
 }

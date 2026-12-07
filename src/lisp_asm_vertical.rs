@@ -74,16 +74,16 @@ pub fn select_arithmetic_slice(program: &[Ir]) -> Result<Vec<MachineItem>, Verti
         }
         Ir::App { func, args }
             if matches!(func.as_ref(), Ir::Sid(sid)
-                if *sid == sens::sid!(00001100) || *sid == sens::sid!(00001101)) =>
+                if *sid == crate::exact!(D5, 0b01010) || *sid == crate::exact!(D5, 0b01011)) =>
         {
-            let alu_op = if *func.as_ref() == Ir::Sid(sens::sid!(00001100)) {
+            let alu_op = if *func.as_ref() == Ir::Sid(crate::exact!(D5, 0b01010)) {
                 AluOp::Add
             } else {
                 AluOp::Sub
             };
             emit_literal_arithmetic(&mut items, alu_op, args, &prov)?;
         }
-        Ir::App { func, args } if matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::sid!(00010011)) =>
+        Ir::App { func, args } if matches!(func.as_ref(), Ir::Sid(sid) if *sid == crate::exact!(D6, 0b010100)) =>
         {
             if args.len() != 2 {
                 return Err(VerticalSliceError::InvalidArity {

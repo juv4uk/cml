@@ -71,25 +71,24 @@ impl std::error::Error for CompileError {}
 /// доходив до panic! у compile_sid_call. Тобто все, що ця перевірка тепер
 /// відхиляє, раніше валило процес — а на паніці не тримається жоден прохідний
 /// тест.
-fn validate_callable_sid(sid: &sens::Sid8) -> Result<(), CompileError> {
+fn validate_callable_sid(sid: &sens::CoreDomainIdentity) -> Result<(), CompileError> {
     // Порівняння тим самим способом, що й у compile_sid_call: через
     // sens::sid!(…), бо Sid8 — тип із зовнішнього крейта, і його внутрішнє
     // подання тут не є частиною контракту.
     let callable = [
-        sens::sid!(00000010),
-        sens::sid!(00000011),
-        sens::sid!(00000100),
-        sens::sid!(00000101),
-        sens::sid!(00000110),
-        sens::sid!(00001100),
-        sens::sid!(00001101),
-        sens::sid!(00011100),
-        sens::sid!(00100010),
-        sens::sid!(00100111),
-        sens::sid!(00110011),
-        sens::sid!(00110100),
-        sens::sid!(00110101),
-        sens::sid!(00110110),
+        crate::exact!(D3, 0b010),
+        crate::exact!(D3, 0b101),
+        crate::exact!(D3, 0b111),
+        crate::exact!(D3, 0b100),
+        crate::exact!(D3, 0b011),
+        crate::exact!(D5, 0b01010),
+        crate::exact!(D5, 0b01011),
+        crate::exact!(D8, 0b11110111),
+        crate::exact!(D4, 0b1110),
+        crate::exact!(D4, 0b1000),
+        crate::exact!(D4, 0b1001),
+        crate::exact!(D4, 0b0111),
+        crate::exact!(D6, 0b100111),
     ];
     if callable.iter().any(|c| c == sid) {
         Ok(())
@@ -527,37 +526,35 @@ impl Compiler {
         }
     }
 
-    fn compile_sid_call(&mut self, sid: sens::Sid8, args: &[Ir], target_reg: &str) {
+    fn compile_sid_call(&mut self, sid: sens::CoreDomainIdentity, args: &[Ir], target_reg: &str) {
         // Exact Sid8 is the callable identity. Dispatch directly from that
         // identity to the private fpga-lisp mechanism; do not translate it
         // through PrimOp or any surface/backend name.
-        if sid == sens::sid!(00000010) {
+        if sid == crate::exact!(D3, 0b010) {
             self.compile_atom_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00000011) {
+        } else if sid == crate::exact!(D3, 0b101) {
             self.compile_eq_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00011100) {
-            self.compile_numeric_eq_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00100010) {
+        } else if sid == crate::exact!(D8, 0b11110111) {
             self.compile_equal_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00000100) {
+        } else if sid == crate::exact!(D3, 0b111) {
             self.compile_cons_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00000101) {
+        } else if sid == crate::exact!(D3, 0b100) {
             self.compile_car_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00000110) {
+        } else if sid == crate::exact!(D3, 0b011) {
             self.compile_cdr_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00001100) {
+        } else if sid == crate::exact!(D5, 0b01010) {
             self.compile_add_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00001101) {
+        } else if sid == crate::exact!(D5, 0b01011) {
             self.compile_sub_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00100111) {
+        } else if sid == crate::exact!(D4, 0b1110) {
             self.compile_list_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00110011) {
+        } else if sid == crate::exact!(D4, 0b1000) {
             self.compile_caar_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00110100) {
+        } else if sid == crate::exact!(D4, 0b1001) {
             self.compile_cadr_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00110101) {
+        } else if sid == crate::exact!(D4, 0b0111) {
             self.compile_cddr_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00110110) {
+        } else if sid == crate::exact!(D6, 0b100111) {
             self.compile_cadddr_mechanism(args, target_reg);
         } else {
             panic!("unsupported SID8 call in fpga-lisp compiler: {sid:?}");

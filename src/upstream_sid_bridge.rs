@@ -15,7 +15,7 @@
 //! мовними семантичними ідентичностями.
 
 use crate::ast::Expr as CExpr;
-use sens::Sid8;
+use sens::CoreDomainIdentity;
 use sens::semantic_registry_export::semantic_id_bits;
 
 /// Convert one raw my-lisp S-expression into a CML `Expr`.
@@ -72,7 +72,7 @@ pub fn key_definition_by_sid(mut expr: CExpr) -> CExpr {
     if let CExpr::List(items) = &mut expr {
         let is_define_sid = matches!(
             items.first(),
-            Some(CExpr::Sid(sid)) if *sid == sens::sid!(00001001)
+            Some(CExpr::Sid(sid)) if *sid == crate::exact!(D4, 0b0011)
         );
         if is_define_sid {
             if let Some(CExpr::Symbol(name)) = items.get(1) {
@@ -113,7 +113,7 @@ mod tests {
     fn bare_sid_leaf_never_becomes_surface_name_or_bit_string_symbol() {
         let exprs = parse("00000101").expect("bare SID8 must parse upstream");
         let converted = convert_lisp_expr(&exprs[0]).expect("SID8 bridge conversion");
-        assert_eq!(converted, CExpr::Sid(sens::sid!(00000101)));
+        assert_eq!(converted, CExpr::Sid(crate::exact!(D3, 0b100)));
         assert_ne!(converted, CExpr::Symbol("car".to_string()));
         assert_ne!(converted, CExpr::Symbol("00000101".to_string()));
     }
@@ -134,12 +134,12 @@ mod tests {
         };
         assert_eq!(
             items[0],
-            CExpr::Sid(sens::sid!(00001001)),
+            CExpr::Sid(crate::exact!(D4, 0b0011)),
             "define identity must remain the exact typed SID8"
         );
         assert_eq!(
             items[1],
-            CExpr::Sid(sens::sid!(00100111)),
+            CExpr::Sid(crate::exact!(D4, 0b1110)),
             "registry-admitted name `list` must resolve once to exact typed SID8"
         );
     }

@@ -36,6 +36,8 @@ pub mod gpu_host;
 pub mod gpu_wgpu_runtime;
 pub mod gpu_wgsl;
 pub mod gpu_worker_client;
+// Точні доменні тотожності замість спадкового 8-бітного носія.
+pub mod identity;
 pub mod ir;
 pub mod lisp_asm_vertical;
 pub mod lisp_encoder_bridge;

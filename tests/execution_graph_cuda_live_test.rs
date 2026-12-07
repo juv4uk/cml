@@ -11,7 +11,7 @@ fn admitted_add_one() -> Ir {
     Ir::Lambda {
         params: Params::Fixed(vec!["X".to_string()]),
         body: Box::new(Ir::App {
-            func: Box::new(Ir::Sid(sens::sens!(00001100))),
+            func: Box::new(Ir::Sid(crate::exact!(D5, 0b01010))),
             args: vec![Ir::Var("X".to_string()), Ir::Int(1)],
         }),
     }

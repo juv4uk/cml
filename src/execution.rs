@@ -649,7 +649,7 @@ impl HeterogeneousGraphExecutor {
                     });
                 };
                 let ir = Ir::App {
-                    func: Box::new(Ir::Sid(sens::sens!(01011001))),
+                    func: Box::new(Ir::Sid(crate::exact!(D9, 0b110011111))),
                     args: vec![function.clone(), Ir::Buffer(buffer.clone())],
                 };
                 Ok(GraphValue::Buffer(self.execute_map(node, &ir)?))

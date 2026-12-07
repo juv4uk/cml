@@ -596,7 +596,7 @@ mod tests {
         let function = Ir::Lambda {
             params: Params::Fixed(vec!["X".into()]),
             body: Box::new(Ir::App {
-                func: Box::new(Ir::Sid(sens::sens!(00001100))),
+                func: Box::new(Ir::Sid(crate::exact!(D5, 0b01010))),
                 args: vec![Ir::Var("X".into()), Ir::Int(1)],
             }),
         };
@@ -606,7 +606,7 @@ mod tests {
             storage: StorageClass::ContiguousBuffer,
             numeric_domain: NumericDomain::FixedWidthInteger,
             region: Some(ComputeRegion {
-                identity: sens::sens!(01011001),
+                identity: crate::exact!(D9, 0b110011111),
                 operation: BulkOperation::Map,
                 function,
                 input: input_buffer,
@@ -658,7 +658,7 @@ mod tests {
             storage: StorageClass::ContiguousBuffer,
             numeric_domain: NumericDomain::FixedWidthInteger,
             region: Some(ComputeRegion {
-                identity: sens::sens!(00111001),
+                identity: crate::exact!(D6, 0b101110),
                 operation: BulkOperation::Reduce,
                 function,
                 input: input_buffer,

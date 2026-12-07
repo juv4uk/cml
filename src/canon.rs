@@ -74,15 +74,13 @@ pub fn canonical_builtin_name(semantic_id: Sid8) -> Option<&'static str> {
 pub fn find_operation_by_surface(name: &str) -> Option<&'static CanonOperation> {
     let id = callable_semantic_id(name).or_else(|| {
         if is_canon_form(name, CANON_QUOTE_UPPER, CANON_QUOTE_EXACT) {
-            Some(sens::sid!(00000001))
+            Some(crate::exact!(D3, 0b001))
         } else if is_canon_form(name, CANON_COND_UPPER, CANON_COND_EXACT) {
-            Some(sens::sid!(00000111))
+            Some(crate::exact!(D3, 0b110))
         } else if is_canon_form(name, CANON_LAMBDA_UPPER, CANON_LAMBDA_EXACT) {
-            Some(sens::sid!(00001000))
+            Some(crate::exact!(D4, 0b0010))
         } else if is_canon_form(name, CANON_DEFINE_UPPER, CANON_DEFINE_EXACT) {
-            Some(sens::sid!(00001001))
-        } else if is_canon_form(name, CANON_DEFMACRO_UPPER, CANON_DEFMACRO_EXACT) {
-            Some(sens::sid!(00001010))
+            Some(crate::exact!(D4, 0b0011))
         } else {
             None
         }
@@ -114,21 +112,21 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
     fn walk(ir: &Ir, ids: &mut Vec<Sid8>, seen: &mut HashSet<Sid8>) {
         match ir {
             Ir::Quote(_) => {
-                record(sens::sid!(00000001), ids, seen);
+                record(crate::exact!(D3, 0b001), ids, seen);
             }
             Ir::Cond { branches } => {
-                record(sens::sid!(00000111), ids, seen);
+                record(crate::exact!(D3, 0b110), ids, seen);
                 for (test, body) in branches {
                     walk(test, ids, seen);
                     walk(body, ids, seen);
                 }
             }
             Ir::Lambda { body, .. } => {
-                record(sens::sid!(00001000), ids, seen);
+                record(crate::exact!(D4, 0b0010), ids, seen);
                 walk(body, ids, seen);
             }
             Ir::Def { value, .. } => {
-                record(sens::sid!(00001001), ids, seen);
+                record(crate::exact!(D4, 0b0011), ids, seen);
                 walk(value, ids, seen);
             }
             Ir::Let { bindings, body } => {

@@ -241,8 +241,8 @@ fn extract_region(ir: &Ir) -> Option<ComputeRegion> {
         return None;
     };
     match (&**func, args.as_slice()) {
-        (Ir::Sid(sid), [function, input]) if *sid == sens::sid!(01011001) => Some(ComputeRegion {
-            identity: sens::sens!(01011001),
+        (Ir::Sid(sid), [function, input]) if *sid == crate::exact!(D9, 0b110011111) => Some(ComputeRegion {
+            identity: crate::exact!(D9, 0b110011111),
             operation: BulkOperation::Map,
             function: function.clone(),
             input: input.clone(),
@@ -255,10 +255,10 @@ fn extract_region(ir: &Ir) -> Option<ComputeRegion> {
         // numeric buffer can never reach the bulk path under the wrong exact
         // identity (cml#344). Without list evidence this fails closed.
         (Ir::Sid(sid), [function, input])
-            if *sid == sens::sid!(00110111) && has_linked_list_evidence(input) =>
+            if *sid == crate::exact!(D6, 0b101000) && has_linked_list_evidence(input) =>
         {
             Some(ComputeRegion {
-                identity: sens::sens!(00110111),
+                identity: crate::exact!(D6, 0b101000),
                 operation: BulkOperation::Map,
                 function: function.clone(),
                 input: input.clone(),
@@ -266,9 +266,9 @@ fn extract_region(ir: &Ir) -> Option<ComputeRegion> {
                 kernel: lower_kernel(function, 1),
             })
         }
-        (Ir::Sid(sid), [function, initial, input]) if *sid == sens::sid!(00111001) => {
+        (Ir::Sid(sid), [function, initial, input]) if *sid == crate::exact!(D6, 0b101110) => {
             Some(ComputeRegion {
-                identity: sens::sens!(00111001),
+                identity: crate::exact!(D6, 0b101110),
                 operation: BulkOperation::Reduce,
                 function: function.clone(),
                 input: input.clone(),
@@ -764,7 +764,7 @@ fn lower_kernel(function: &Ir, expected_parameters: usize) -> Option<ComputeKern
     if expected_parameters == 2 {
         let is_add = matches!(
             function,
-            Ir::Sid(sid) if *sid == sens::sid!(00001100)
+            Ir::Sid(sid) if *sid == crate::exact!(D5, 0b01010)
         );
         if is_add {
             return Some(ComputeKernel {
@@ -797,7 +797,7 @@ fn lower_kernel(function: &Ir, expected_parameters: usize) -> Option<ComputeKern
 /// semantic registry the lowering itself uses -- no invented SIDs. None
 /// means the surface is not an admitted callable, and the operation simply
 /// does not lower into the compute region. GPU-2 / #368 / #379.
-fn surface_sid(surface: &str) -> Option<sens::Sid8> {
+fn surface_sid(surface: &str) -> Option<sens::CoreDomainIdentity> {
     crate::canon::callable_semantic_id(surface)
 }
 
@@ -812,7 +812,7 @@ fn lower_scalar_expr(ir: &Ir, parameters: &[String]) -> Option<ScalarExpr> {
             .position(|parameter| parameter == name)
             .map(ScalarExpr::Parameter),
         Ir::App { func, args }
-            if matches!(&**func, Ir::Sid(sid) if *sid == sens::sid!(00001100))
+            if matches!(&**func, Ir::Sid(sid) if *sid == crate::exact!(D5, 0b01010))
                 && args.len() == 2 =>
         {
             Some(ScalarExpr::CheckedAdd(
@@ -909,7 +909,7 @@ fn effect_of(ir: &Ir) -> EffectClass {
         Ir::App { func, args } => {
             if matches!(
                 &**func,
-                Ir::Sid(sid) if *sid == sens::sid!(00000100)
+                Ir::Sid(sid) if *sid == crate::exact!(D3, 0b111)
             ) {
                 return EffectClass::Allocating;
             }
@@ -927,14 +927,14 @@ fn effect_of(ir: &Ir) -> EffectClass {
             let known_pure = matches!(
                 &**func,
                 Ir::Sid(sid)
-                    if *sid == sens::sid!(00001100)
-                        || *sid == sens::sid!(00001101)
-                        || *sid == sens::sid!(00001110)
-                        || *sid == sens::sid!(00001111)
-                        || *sid == sens::sid!(00010101)
-                        || *sid == sens::sid!(00110111)
-                        || *sid == sens::sid!(01011001)
-                        || *sid == sens::sid!(00111001)
+                    if *sid == crate::exact!(D5, 0b01010)
+                        || *sid == crate::exact!(D5, 0b01011)
+                        || *sid == crate::exact!(D5, 0b10110)
+                        || *sid == crate::exact!(D8, 0b11110110)
+                        || *sid == crate::exact!(D8, 0b00001110)
+                        || *sid == crate::exact!(D6, 0b101000)
+                        || *sid == crate::exact!(D9, 0b110011111)
+                        || *sid == crate::exact!(D6, 0b101110)
             );
             if known_pure {
                 join_effects(args.iter().map(effect_of))
@@ -1450,7 +1450,7 @@ mod resident_range_tests {
         Ir::Lambda {
             params: Params::Fixed(vec!["x".into()]),
             body: Box::new(Ir::App {
-                func: Box::new(Ir::Sid(sens::sens!(00001100))),
+                func: Box::new(Ir::Sid(crate::exact!(D5, 0b01010))),
                 args: vec![Ir::Var("x".into()), Ir::Int(offset)],
             }),
         }
@@ -1598,13 +1598,13 @@ mod f32_map_kernel_tests {
         assert_eq!(fused.to_bits(), 0x3979611e);
     }
 
-    fn surface(name: &str) -> sens::Sid8 {
+    fn surface(name: &str) -> sens::CoreDomainIdentity {
         surface_sid(name).unwrap_or_else(|| panic!("'{name}' must be an admitted surface"))
     }
 
     fn map_region(body: Ir, element_bits: u32) -> Ir {
         Ir::App {
-            func: Box::new(Ir::Sid(sens::sens!(01011001))),
+            func: Box::new(Ir::Sid(crate::exact!(D9, 0b110011111))),
             args: vec![
                 Ir::Lambda {
                     params: Params::Fixed(vec!["x".into()]),
@@ -1703,7 +1703,7 @@ mod f32_map_kernel_tests {
         // e3_add_pos0_neg0: (+ x -0.0) на #f32(0.0) → +0.0 (RNE).
         let region = map_region(
             Ir::App {
-                func: Box::new(Ir::Sid(sens::sens!(00001100))),
+                func: Box::new(Ir::Sid(crate::exact!(D5, 0b01010))),
                 args: vec![Ir::Var("x".into()), Ir::Float(-0.0)],
             },
             0x00000000,
@@ -1726,7 +1726,7 @@ mod f32_map_kernel_tests {
             panic!("'*' must remain an admitted callable surface");
         };
         let body = Ir::App {
-            func: Box::new(Ir::Sid(sens::sens!(00001100))),
+            func: Box::new(Ir::Sid(crate::exact!(D5, 0b01010))),
             args: vec![
                 Ir::App {
                     func: Box::new(Ir::Sid(mul)),
@@ -1736,7 +1736,7 @@ mod f32_map_kernel_tests {
             ],
         };
         let region = Ir::App {
-            func: Box::new(Ir::Sid(sens::sens!(01011001))),
+            func: Box::new(Ir::Sid(crate::exact!(D9, 0b110011111))),
             args: vec![
                 Ir::Lambda {
                     params: Params::Fixed(vec!["x".into()]),
