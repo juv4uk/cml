@@ -101,6 +101,22 @@ def main() -> int:
                 f"а compatibility заявляє `unsupported`"
             )
 
+    # 2c. observed-upstream-contract мусить бути однаковим у compatibility
+    #     і claim-authority: файли зливаються в один текст, і розбіжність
+    #     читається людьми, навіть коли тест її не бачить.
+    try:
+        authority = read("claim-authority.lisp")
+    except SystemExit:
+        authority = ""
+    if authority:
+        obs_compat = pair_after(compat, "(observed-upstream-contract . (", "compatibility.lisp")
+        obs_auth = pair_after(authority, "(observed-upstream-contract . (", "claim-authority.lisp")
+        if obs_compat != obs_auth:
+            failures.append(
+                f"observed-upstream-contract: compatibility {obs_compat}, "
+                f"claim-authority {obs_auth}"
+            )
+
     # 3. Кожна часткова заявка мусить містити `partial`, інакше вона
     #    мовчки піднімає авторитет (правило contract_claim_authority_test.rs).
     for label in (
