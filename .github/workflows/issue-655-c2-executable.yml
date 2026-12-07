@@ -73,6 +73,19 @@ jobs:
         with:
           components: rustfmt
 
+      - name: Install the exact SENS submodule Rust toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          channel="$(sed -nE 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"([^"]+)".*/\\1/p' external/sens/rust-toolchain.toml | head -n1)"
+          test -n "$channel"
+          # CML remains on the explicitly pinned 1.88.0 toolchain. Cargo commands
+          # executed from external/sens honor that submodule's own rust-toolchain.toml.
+          rustup toolchain install "$channel" --profile minimal
+          actual="$(rustup run "$channel" rustc -V | awk '{print $2}')"
+          test "$actual" = "$channel"
+          echo "SENS submodule Rust toolchain: $actual"
+
       - name: Install repository-pinned Zig 0.16.0 required by SENS build.rs
         shell: bash
         run: |
