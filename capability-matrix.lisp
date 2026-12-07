@@ -27,7 +27,7 @@
 ((kind . cml-capability-matrix)
  (version . (1 0))
  (global-contract . (2 0))
- (note . "Global contract remains 2.0 because fpga-lisp backend does not yet support contract 2.1 features (first-class builtins, rationals, strings, error kinds). C-backend's 2.1 slice is explicitly labelled per-backend below.")
+ (note . "Global contract remains 2.0 because NO backend reaches 2.1: fpga-lisp and x86-freestanding both lack first-class builtins. Contract 2.1 is defined as first-class builtins ALONE (compatibility.lisp:220-223: lowering reifies Prim as App(Var builtin, args); builtins bootstrap into global_env as ordinary callable values). Rationals and strings are separate capability keys, not 2.1 features; named error kinds belong to Contract 3.0. Попередня нотатка змішувала ці три речі — виправлено 2026-12-07.")
 
  (backends
   . ((fpga-lisp
