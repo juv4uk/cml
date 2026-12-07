@@ -190,8 +190,8 @@ source; this does not establish current Contract 12.0 source-lowering parity.
 ## Contract boundary
 
 CML's `observed-current` channel pins a SENS Contract 12.0 snapshot at
-`2986ad677b7f5f14378fce04630041c38be5ea48`. SENS `main` may advance independently. CML's build-source/supported pin
-remains SENS `2986ad677b7f5f14378fce04630041c38be5ea48` (Contract 11.8), and
+`4e21074fc18eeeb768191a50c4a3a41b6f5e7c9f`. SENS `main` may advance independently. CML's build-source/supported pin
+is now the same exact Contract 12.0 snapshot (`4e21074fc18eeeb768191a50c4a3a41b6f5e7c9f`);
 CML's global supported-language claim remains 2.0. Accordingly, this backend
 is an execution-target proof for the existing CML IR subset; it does **not**
 claim that the normal `cml wasi` parser/lowering path implements current SENS

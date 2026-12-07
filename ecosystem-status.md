@@ -275,3 +275,7 @@ Merge review:
 
 **Додатковий integrity finding**
 - Commit `e19fabba8291d5a34a85dff6d44544efac7ee86b` прибрав зайву `)` із `compatibility.lisp`. Перевірений поточний текст має одну top-level форму, кінцевий баланс дужок 0. Попередній текстовий test не виявляв синтаксичну невалідність; потрібен структурний parse gate для контрактних S-expression у CI.
+
+## SENS/CML compiler pin sync · 2026-12-07
+
+CML `master` now tracks SENS `main@4e21074fc18eeeb768191a50c4a3a41b6f5e7c9f` in `external/sens`, `upstream-revisions.lisp`, and the exact pinned-export test. Relative to the former pin `3c30148749a1011e6ef5710562809772d4c79e67`, the sole upstream commit adds 16 lines to `knowledge/agent-discoveries.lisp`; Contract 12.0, root authority, the surface inventory, compiler nucleus and machine-lowering source files are unchanged. The pinned compiler-export workflow must verify the nine D3/D4 requests and provenance on this exact SHA before treating the sync as CI-verified. CML's global claim remains `(2 0)` / `upgrade-required`; the regular CLI still has a legacy SID8 source path.

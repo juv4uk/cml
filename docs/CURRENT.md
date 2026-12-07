@@ -1,5 +1,16 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
+## Синхронізація SENS main → CML · 2026-12-07
+
+- SENS `main` і CML `external/sens` синхронізуються на `4e21074fc18eeeb768191a50c4a3a41b6f5e7c9f`.
+- Від попереднього pin `3c30148749a1011e6ef5710562809772d4c79e67` змінився тільки `knowledge/agent-discoveries.lisp`; це non-runtime discovery ledger.
+- Перевірені незмінні upstream blobs: Contract 12.0 `c0732b6403dfaf653415d3b13de94ad35a11202c`, root authority `1f4a1bb167c518b31c735249b2a05834c6cb254d`, `sens-cml-export.contract` `85b733c304177fb040153fadeb24fc5854cd8793`, compiler nucleus `1beb73e7bce4543cffeb047e79552a169be77a10`.
+- CML compiler consumer лишається на `compiler-semantic-input/1`: 9 запитів, D3/D4, SENS law/proof/authority та окремо перевірений CML mechanism. Це вузький compiler nucleus, не повна реалізація всіх доменів.
+- `compatibility.lisp` залишається `contract (2 0)`, `observed-upstream-contract (12 0)`, `upgrade-required`. Оновлення pin не є твердженням глобальної сумісності.
+- PR #701 злито як окремий `cml-export-1` inventory-only зріз; PR #703 є дублем і не є джерелом Contract 12 compiler admission.
+- Стандартні CLI/build шляхи ще використовують legacy parser/lowering; тільки `wasi-sens` проходить verified current-SENS intake. SID8 backend dispatch лишається окремою міграційною блокадою.
+
+
 **Перевірено:** 2026-12-07  
 **Перевірений знімок CML `master` для цього merge-prep зрізу:** `77f8c7091ea16b8e5507d5dc3b849a4fd9d8c03c`
 **Статус:** підготовка переходу до SENS Contract 12.0; повне production-злиття ще не доведене.
