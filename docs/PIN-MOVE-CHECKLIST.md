@@ -217,6 +217,52 @@ API немає.
 **Висновок:** моста в API 12.0 немає. Його треба або побудувати в CML (таблиця
 зворотного зіставлення), або прибрати потребу в ньому (перевести IR на домени).
 
+## A00. Точний перелік fail-closed місць — 22 сайти
+
+Після видалення носія SID8 лишились місця, де координата не визначена.
+Кожен упаде на компіляції — це навмисно. Ось вони всі, з файлом і рядком:
+
+### `00010011` — mod (7 сайтів)
+
+- `src/lisp_asm_vertical.rs:86`
+- `src/semantic.rs:123`
+- `tests/exact_q_mod_admission_test.rs:13`
+- `tests/exact_q_mod_admission_test.rs:18`
+- `tests/exact_q_mod_admission_test.rs:22`
+- `tests/exact_q_mod_admission_test.rs:38`
+- `tests/exact_q_mod_x86_vertical_test.rs:71`
+
+### `00011100` — equalp? (6 сайтів)
+
+- `src/c_backend.rs:1442`
+- `src/compiler.rs:86`
+- `src/compiler.rs:531`
+- `src/lower.rs:953`
+- `src/semantic.rs:127`
+- `tests/exact_q_compare_lowering_test.rs:13`
+
+### `00110111` — map (5 сайтів)
+
+- `src/compute.rs:258`
+- `src/compute.rs:261`
+- `src/compute.rs:935`
+- `tests/compute_analysis_test.rs:17`
+- `tests/compute_analysis_test.rs:93`
+
+### `00001010` — defmacro (2 сайтів)
+
+- `src/canon.rs:85`
+- `src/lower.rs:398`
+
+### `11111111` — (негативний маркер) (2 сайтів)
+
+- `tests/registry_driven_canon_callables_test.rs:347`
+- `tests/registry_driven_canon_callables_test.rs:350`
+
+**Щоб закрити:** дати координату для літерала, додати її в
+`docs/sid-domain-map.tsv` (генератор `scripts/sens_sid_domain_map.py`)
+і перегенерувати заміну. Один рядок у таблиці закриває всі сайти літерала.
+
 ## A. Механічне — не залежить від рішення власника
 
 | № | Що | Де | Стан |
