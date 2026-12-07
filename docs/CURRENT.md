@@ -1,7 +1,7 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
 **Перевірено:** 2026-12-07  
-**Перевірений знімок CML `master` до цього пакета:** `18c376bdd8a163643e5edcb8329e82f532dc9d15`
+**Перевірений знімок CML `master`:** `1127e4694b23919a22fd98475387fc747b451ea6` (містить authority metadata parser fix, compiler-export container validation і узгоджений Contract 12 replay workflow)
 **Статус:** підготовка переходу до SENS Contract 12.0; повне production-злиття ще не доведене.
 
 Цей документ є маршрутизатором до чинних вимог і доказів. Історичні плани та архіви зберігають походження, але не можуть змінювати актуальну семантичну владу.
@@ -62,6 +62,7 @@ SENS `main` рухається незалежно від pinned `observed-curren
 Після цього, на точному CML commit `ddbf171429cd6496dc087cc206c4dc4e8a7809dd`:
 - [Issue 670 SENS width-authority focused workflow](https://github.com/juv4uk/cml/actions/runs/47724301827) — **success**.
 - [Issue 655 C1→C2 executable workflow](https://github.com/juv4uk/cml/actions/runs/47724301808) — **failure** в обох matrix jobs. Бібліотечний прогін: **195 passed / 2 failed**. Усі п’ять нових `sens_compiler_export` container-shape tests — **passed**.
+- Поточний merge-кандидат [PR #701](https://github.com/juv4uk/cml/pull/701), HEAD `7a9ad5f31f9a210a173313e3b8064f64270a1d0e`: [повторний Issue 655 workflow](https://github.com/juv4uk/cml/actions/runs/47724662470) — **failure**, `196 passed / 2 failed`. Усі нові container-shape та authority-version tests пройшли. PR оновлює окремий `cml-export-1` surface inventory (Contract 6.0), а не SENS `compiler-semantic-input/1`; експорт має лише бітове написання без explicit domain, law/proof і mechanism status. Отже він не може бути підставою для Contract 12 source admission або backend selection. Його base `ddbf171` відстає від current `master` `1127e469` на 20 комітів; потрібні перенесення на актуальну основу та новий exact-head review. **Не зливати як Contract 12 integration.**
 - Два блокери повного прогону: `runtime_abi::tests::trivial_emit_exports_runtime_abi_v0` — emitted C не містить `checked_long_add`, `checked_long_sub`, `checked_long_mul`; `x86_freestanding_metadata::tests::operations_metadata_records_canonical_identity_and_provenance` — тест подає історичні `Ir::Sid(sens::sid!(...))`, а backend правильно повертає `LegacyIdentityForbidden`. Другий guard не послаблювати: потрібна справжня міграція metadata на SENS-owned current identity та verified compiler mechanisms.
 
 Отже, parser envelope fix має регресійні докази, але повний root CML/native compiler шлях залишається **BLOCKED**. Жодного production pin або глобального supported-contract claim не підвищено.
