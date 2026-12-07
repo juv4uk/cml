@@ -520,7 +520,12 @@ impl Compiler {
         }
     }
 
-    fn compile_sid_call(&mut self, sid: sens::DomainIdentity, args: &[Ir], target_reg: &str) {
+    fn compile_sid_call(
+        &mut self,
+        sid: sens::DomainIdentity,
+        args: &[Ir],
+        target_reg: &str,
+    ) {
         // Exact LegacyByteToken is the callable identity. Dispatch directly from that
         // identity to the private fpga-lisp mechanism; do not translate it
         // through PrimOp or any surface/backend name.
