@@ -95,6 +95,18 @@ fn test_cpu_profile_parsing_and_unavailable_features_fail_closed() {
 }
 
 #[test]
+fn test_contract_12_cpu_profile_root_form_matches_legacy_profile() {
+    let legacy_source = "(cpu-profile/1 (cpu intel-core-i5-6400) (microarchitecture skylake) (isa x86-64) (mode 64-bit) (supported-extension SSE2) (gated-extension AVX2 (gate cpuid-osxsave-xgetbv)))";
+    let contract_12_source = legacy_source.replacen("(cpu-profile/1", "(cpu-profile-1", 1);
+
+    let legacy = CpuProfile::parse(legacy_source).expect("parse Contract 11.8 CPU profile root");
+    let current =
+        CpuProfile::parse(&contract_12_source).expect("parse Contract 12.0 CPU profile root");
+
+    assert_eq!(current, legacy, "root spelling must not alter profile semantics");
+}
+
+#[test]
 fn test_capability_provenance_audit_records() {
     let profile = CpuProfile::load_skylake_i5_6400().expect("load i5-6400 profile");
 
