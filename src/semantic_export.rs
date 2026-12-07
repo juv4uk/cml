@@ -1,30 +1,29 @@
-//! Consumer for the producer's `cml-export-1` (CML-SEMANTIC-EXPORT-V1).
+//! Parser for the SENS `cml-export-1` surface/role inventory (export contract 6.0).
 //!
-//! my-lisp is the sole authority for program meaning. This module only
-//! parses the versioned export artifact and fails closed on drift — it does
-//! not invent semantic form identities or evaluation rules.
+//! This format is an auxiliary projection. It contains producer row
+//! codewords, surfaces, role labels, a callable flag, and a digest; it does
+//! NOT contain the explicit domain, admitted law, proof/authority chain, or
+//! execution-mechanism admission required by SENS Contract 12. Therefore a
+//! parsed `Form.id` is an opaque producer codeword, not a Contract 12
+//! `DomainIdentity`. This module MUST NOT be used for source admission,
+//! semantic callability decisions, IR/lowering, or backend dispatch.
 //!
-//! Design: my-lisp `docs/cml-semantic-export-v1-design.md`.
-//! Producer: sens `cml-export` binary. The header tag is `cml-export-1`
-//! (contract 6.0); the earlier `cml-export/1` spelling belonged to the
-//! 8-bit, 170-row export and is no longer produced.
+//! Current typed compiler intake is the separate
+//! `compiler-semantic-input/1` path consumed by
+//! `src/sens_compiler_export.rs` and its authority/domain bridge.
+//!
+//! Design history: SENS `docs/cml-semantic-export-v1-design.md`.
+//! Producer: SENS `cml-export` binary. The earlier `cml-export/1` spelling
+//! belonged to the legacy 8-bit, 170-row inventory and is no longer produced.
 
 use std::fmt;
 
 /// Schema tag expected at the root of the export file.
 pub const SCHEMA: &str = "cml-export-1";
 
-/// Semantic IDs required by vertical slice 1 (named def + recursion).
-///
-/// Identities are the producer's exact bit spellings from contract 6.0, not
-/// zero-padded 8-bit slots. Each was matched to its predecessor by surface,
-/// not by guessing a bit mapping:
-///   quote (sa svarūpa, sym ')      was 00000001 -> now 001
-///   eq?   (sa abheda, sym =?)      was 00000011 -> now 101
-///   cond  (sa anukrama, sym ?:)    was 00000111 -> now 110
-///   lambda                         was 00001000 -> now 0010
-///   define                         was 00001001 -> now 0011
-///   difference (sa viyoga, sym -)  was 00001101 -> now 01011
+/// Producer row codewords present in the first inventory slice.
+/// These strings are not domain-qualified identities and must not be used
+/// as a substitute for SENS Contract 12 DomainIdentity values.
 pub const SLICE_1_FORM_IDS: &[&str] = &["001", "101", "110", "0010", "0011", "01011"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -38,10 +37,14 @@ pub enum Role {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Form {
+    /// Opaque producer row codeword; this type carries no domain qualification.
     pub id: String,
+    /// Descriptive export label; not an admitted compiler mechanism.
     pub role: Role,
+    /// Producer-exported metadata only; not permission for source admission or execution.
     pub callable: bool,
-    pub surfaces: Vec<(String, String)>, // (namespace, name)
+    /// Source/UI projection aliases, paired as (namespace, name).
+    pub surfaces: Vec<(String, String)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -98,7 +101,7 @@ fn parse_role(s: &str) -> Role {
     }
 }
 
-/// Minimal structural parse of `cml-export-1` text (not a full sexpr parser).
+/// Minimal structural parse of the SENS surface/role inventory (not a full sexpr parser).
 pub fn parse_export(text: &str) -> Result<SemanticExport, ExportError> {
     if !text.contains(SCHEMA) {
         return Err(ExportError::MissingSchema);
@@ -113,11 +116,8 @@ pub fn parse_export(text: &str) -> Result<SemanticExport, ExportError> {
     let forms_region = &text[forms_start..];
 
     let mut forms = Vec::new();
-    // Parse every canonical row; the registry, not this consumer, decides
-    // which rows exist. Rows are one-per-line in cml-export-1 and carry the
-    // identity as a QUOTED bit string of the producer's own width — three
-    // bits for the primitives, four for lambda/define, five for difference.
-    // The width is the identity, so it must not be padded to a fixed 8.
+    // Parse every row in the producer inventory. The row codeword is retained
+    // exactly as written; it is not padded or interpreted as a domain key.
     for line in forms_region.lines() {
         let line = line.trim();
         let Some(rest) = line.strip_prefix('(') else {
@@ -195,7 +195,7 @@ fn extract_surfaces(row: &str) -> Vec<(String, String)> {
         .unwrap_or(region.len());
     let body = &region[..end];
     let mut out = Vec::new();
-    // (en quote) (uk ...) ...
+    // (en "quote") (ук "як-є") ... — names are retained without quotes.
     let mut rest = body;
     while let Some(open) = rest.find('(') {
         rest = &rest[open + 1..];
@@ -203,9 +203,6 @@ fn extract_surfaces(row: &str) -> Vec<(String, String)> {
         let pair = rest[..close].trim();
         let mut parts = pair.split_whitespace();
         if let (Some(ns), Some(name)) = (parts.next(), parts.next()) {
-            // Contract 6.0 quotes surface names ("quote", "як-є"); the earlier
-            // 8-bit export wrote them bare. Strip the quotes so consumers see
-            // the same surface spelling under both producers.
             let name = name.trim_matches('"');
             out.push((ns.to_string(), name.to_string()));
         }
@@ -214,7 +211,8 @@ fn extract_surfaces(row: &str) -> Vec<(String, String)> {
     out
 }
 
-/// Validate slice-1 requirements against a parsed export.
+/// Validate inventory-slice row presence and role/callable consistency.
+/// This is an inventory sanity check, not SENS source admission.
 pub fn validate_slice1(export: &SemanticExport) -> Result<(), ExportError> {
     for id in SLICE_1_FORM_IDS {
         if !export.forms.iter().any(|f| f.id == *id) {
@@ -235,13 +233,9 @@ pub fn validate_slice1(export: &SemanticExport) -> Result<(), ExportError> {
     Ok(())
 }
 
-/// Pin the vendored export's digest against the expected producer digest.
-/// Fail-closed: issue cml#3 item 2 removed the earlier soft bypass that
-/// treated `"pending-producer-byte-pin"` as an automatic match now that
-/// `contracts/mylisp-cml-export.lisp` vendors a real producer digest
-/// (`c016086d58cbd33b`, contract 6.0, ten exported forms). Any drift
-/// between the vendored file and the pin below must fail the build, not
-/// silently pass.
+/// Pin the vendored inventory digest against the expected producer digest.
+/// Fail-closed: any drift between the vendored inventory and its pinned
+/// producer snapshot must fail the build, not silently pass.
 pub fn check_digest(export: &SemanticExport, expected: &str) -> Result<(), ExportError> {
     if export.digest != expected {
         return Err(ExportError::DigestMismatch {
@@ -288,7 +282,7 @@ mod tests {
 
     #[test]
     fn exact_domain_widths_are_preserved_in_export_ids() {
-        let export = parse_export(VENDORED).expect("parse");
+        let export = parse_export(VENDORED).expect("parse export");
         let d3 = export.forms.iter().find(|f| f.id == "001").unwrap();
         let d4 = export.forms.iter().find(|f| f.id == "0010").unwrap();
         assert_eq!(d3.id.len(), 3);
