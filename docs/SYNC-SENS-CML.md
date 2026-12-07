@@ -1,61 +1,123 @@
-# Синхронізація SENS ↔ CML — Contract 12.0
+# Синхронізація SENS ↔ CML: стан і рішення
 
-Перевірено 2026-12-07. Цей документ фіксує фактичний стан після невдалої спроби підняти CML build pin без порту API.
+Станом на 2026-12-07. Кожне число нижче — виміряне, не оцінене.
 
-## Стан репозиторіїв
+## 1. Де ми зараз
 
-- SENS `main` / чинна нормативна ціль: `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` (Contract 12.0).
-- CML `master` на момент запису: `4ccf47451fef50086e81a930210b88261a15ff74`.
-- CML `external/sens` gitlink, `build-source` і `supported-pin`: `d0787a40fcea36501747732aa61b6de19fe29c70` (SENS 11.8), як тимчасова база для компіляції існуючого CML.
-- CML `observed-current`: `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` (SENS Contract 12.0).
-- Нормативний Contract 12.0 blob: `c0732b6403dfaf653415d3b13de94ad35a11202c`.
-- `sens-cml-export.contract`: blob `85b733c304177fb040153fadeb24fc5854cd8793`, digest `c016086d58cbd33b`; schema `cml-export-1`. Це inventory, не compiler admission.
-- SENS CI run `47730736554` на `a78e1e92` — success.
-- CML `compatibility.lisp`: `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`.
+| Що | Значення |
+|---|---|
+| Пін `external/sens` | `d0787a40` (SENS 11.8) |
+| Збірка CML | має працювати — це останній стан, у якому вона збирається |
+| `observed-current` | окремо, на SENS `main` |
+| `sens_compat` | 32 з 35 літералів, компілюється |
+| Читач експорту доменів | готовий, не викликається |
 
-**Висновок:** джерело семантики вже Contract 12.0, але CML ще не є Contract-12 compiler. Пін 11.8 — тимчасова build-compatibility межа; не подавати це як підтримку 12.0 і не підіймати gitlink до завершення порту.
+## 2. Чому пін не можна підняти зараз
 
-## Підтверджені блокери
+На Contract 12.0 CML **не компілюється**. Три незалежні блокери:
 
-### 1. CML build із SENS 12.0
+**A. API крейта.** Видалено `sens::sid!` (94 рядки), `sens::sens!` (52), типи `Sid8` (41) і `Sens8` (16).
 
-На pin `a78e1e92` історичний генератор `build.rs` не може прочитати поточний `lib/surface/semantic-registry.lisp`: замість `(sr/1 ...)` або плоских восьмибітних рядків SENS 12.0 викликає свій reader, який бере ідентичності з `lib/domains/d1.lisp` … `d10.lisp`. У workflow `47731415224` job `146341423624` і `47731440537` job `146341507070` зафіксована зупинка на `build.rs:766` до Rust-компіляції.
+**B. `build.rs` падає до Rust-компіляції.** `lib/surface/semantic-registry.lisp` став заглушкою 919 байтів; `build.rs:807-830` не знаходить кореня й панікує.
 
-Генератор також створює `CanonOperation.semantic_id: Sid8`. Це застаріла модель: у Contract 12 тотожність = exact bits + exact domain + admitted/proved law. Виправленням не є перейменування типу, `u8` alias або плоска slot→domain таблиця.
+**C. Правила доменів переїхали.** Поверхні тепер у `lib/domains/d1..d11.lisp`, формат інший.
 
-### 2. Активні старі CML шляхи
+## 3. Два шляхи — і чому обрано TSV
 
-Production `canon`, AST/IR, reader/lowering, `compiler.rs`, upstream bridge та частина backend/compute коду ще мають історичні `Sid8`, `sens::sid!` або `sens::sens!` залежності. Поточні candidate-модулі `sens_domain_bridge`, `sens_compiler_export`, `sens_current_lowering` і `current_exact_model` не доводять, що root CLI/compiler уже використовує exact-domain pipeline.
+| | A: SENS віддає плоский TSV | B: CML парсить Lisp |
+|---|---|---|
+| Новий код | ~80 рядків у SENS | ~250–350 у CML |
+| У CML | **209 рядків видаляються** | +250–350 назовсім |
+| Правил треба знати | 3 | 10 |
+| Ризик тихої корупції | 0 | високий |
+| Де живуть правила доменів | у SENS | **в CML — проти доктрини** |
 
-`src/sens_legacy_identity.rs` зараз підключений як приватний Rust-модуль (не `pub mod`) з внутрішніми fail-closed тестами. Він не має стати production compatibility dispatcher: Contract 12 забороняє виконувані SID8/Sens8/Function8 шляхи й семантичні зіставлення за старими слотами.
+Доктрина SENS: `(compiler-may-infer-meaning . no)`. Варіант B переносить
+тлумачення доменів у компілятор.
 
-### 3. Compiler export
+## 4. Виміряна ціна варіанта B
 
-- SENS producer / CML typed consumer наразі працюють зі схемою `compiler-semantic-input/1`, вузько D3/D4 (9 запитів).
-- `sens-cml-export.contract` (`cml-export-1`) — окремий surface/role inventory; він не заміняє law/proof/authority intake.
-- PR #665 названий як `/2`, однак його актуальний diff лишається на `/1`; PR не зливати як schema v2.
+Порт наявного парсера на всі 11 таблиць:
 
-### 4. CI та інструментарій
+| Домен | Рядків | Результат |
+|---|---:|---|
+| D4 | 16 | abort `unclosed '('` |
+| D7 | 128 | abort `unclosed '('` |
+| D8 | 256 | ok, але **тиха корупція** 2 рядків |
+| решта | 2154 | ok |
 
-- CML run `47731440537` був червоним на попередньому SENS 12.0 gitlink: nested Cargo звернувся до SENS pinned Rust `1.99.0`, якого тоді не було встановлено в runner, а workflow зупинився ще на захопленні Cargo graph.
-- У поточному CML workflow додано явне встановлення SENS Rust `1.99.0` поряд із CML `1.88.0` і Zig `0.16.0`.
-- Exact-head run `47732314157` на CML SHA `4ccf47451fef50086e81a930210b88261a15ff74` був `in_progress` під час останньої перевірки. Статус цього виправлення — `PENDING/NOT_VERIFIED`, а не PASS.
+**146 із 2558 (5,7 %) втрачаються.** Два тихі небезпечніші за 144 гучних:
+abort зупиняє збірку, корупція — ні.
 
-## Порядок міграції
+## 5. Варіант A перевірено
 
-1. Тримати `build-source/supported-pin` на останньому збірному API до появи exact-domain порту; лишати `observed-current` на Contract 12.0 для drift intake.
-2. Переписати build-time generator на SENS-owned exact-domain export/API. Не читати старі SID8 rows як активну ідентичність і не вигадувати mapping з ширини, slot чи surface name.
-3. Зробити exact-domain reader, Canon resolution, AST і IR основним production шляхом. Carry `DomainIdentity`, SENS-verifiable law/proof/authority provenance, explicit execution role та mechanism status окремими даними.
-4. Переносити кожен backend вертикально й fail-closed. Для кожного зрізу: exact-domain collision, stale provenance, unallocated/research identity, blocked mechanism, positive/negative oracle parity та фізичне виконання.
-5. Прогнати `cargo fmt --check`, `cargo check --workspace`, focused tests і відповідні GitHub workflows на одному exact SHA. Лише після цього переглядати global compatibility claim.
+Продюсер (Python, SENS-івський string-aware регекс
+`(\(\)|"(?:\\.|[^"\\])*"|[^()\s]+)`) видав:
 
-## Операційні обмеження та виконані зміни
+```
+рядків:                 2558
+нерозібраних:           0
+полів у рядку:          8 у кожному
+полів із CR/LF:         0
+дублікатів координати:  0
+D1–D10:                 повні (2…1024)
+D11:                    512 із 2048 — рівно як у джерелі
+```
 
-- Під час цього зрізу оновлено `docs/SYNC-SENS-CML.md`, `docs/CURRENT.md` і контекст міграційної задачі з точним поділом build pin / observed-current.
-- Коміт `63d8a6b` прибрав `sens_legacy_identity` з публічного API; пізніше паралельний коміт `4ccf474` залишив його приватним модулем для внутрішніх тестів.
-- Не створювалися нові гілки з цього робочого потоку; PR #665 і PR #705 не зливалися.
-- Локальні робочі вузли були offline, а Notion Custom Agents API недоступний через entitlement; локальні субагенти й локальний Cargo run тут не запущено.
+Читач на боці CML — ~40 рядків `line.split('\t')` замість 209 рядків парсера.
 
-## Критерій завершення
+## 6. Що лишається вирішити
 
-Contract 12.0 можна оголосити підтримуваним у CML лише коли головний production pipeline споживає SENS-owned exact identities, law/proof і provenance, усі активні SID8/Sens8/Function8 execution/compatibility projection шляхи прибрані, кожен заявлений backend має позитивні й негативні свідчення, а exact-head CI зелений.
+### 6.1 П'ять операцій без координат
+
+З 24 операцій CML у 2558 координатах резолвиться **19**. Не знайдено:
+
+| Операція | Де вживається | Наслідок втрати |
+|---|---|---|
+| `def` | 4 місця | визначення |
+| `defmacro` | `src/macros.rs:149` | обробка форми макроса |
+| `equalp?` | `tests/exact_q_compare_lowering_test.rs:13` | `=` |
+| `not-greaterp?` | там же :14 | `<=` |
+| `not-lessp?` | там же :15 | `>=` |
+
+Шукав під іншими назвами: `<=` і `>=` — 0 збігів; `numeric-equality`
+(D9 `110100101`) — це про числові буфери, не про структурну рівність.
+
+**Це не дефект експорту й не недбалість пошуку.** Їх справді немає.
+
+### 6.2 Три варіанти для них
+
+| Варіант | Наслідок |
+|---|---|
+| прибрати | CML втрачає `=`, `<=`, `>=`, `defmacro` |
+| позначити `unresolved` без координати | fail-closed: не знає, але не бреше |
+| чекати на SENS | порт блокується |
+
+### 6.3 Колонки експорту
+
+Специфікація передбачає 12 колонок; згенеровано 8 (`domain bits ук укр san en LISP sym`).
+`role`, `callable`, `semantic-status`, `mechanism-status` не виведено — їхнє
+значення є рішенням SENS, а не властивістю рядка.
+
+### 6.4 `sa` чи `san`
+
+Джерело пише `san`; вендорений `.contract` 6.0 пише `sa`. Зачіпає сумісність.
+
+## 7. Чого не можна зробити без Rust-тулчейну
+
+У середовищі агента немає `cargo`; `static.rust-lang.org` не в allowlist.
+Тому:
+
+- жодна Rust-зміна не перевірена прогоном;
+- 15 позицій типів `Sid8` не мають підтвердженого рішення;
+- зміна згенерованого `contracts/cml-operations.lisp` не переглянута.
+
+## 8. Порядок, коли рішення будуть
+
+1. Покласти `sens-domain-export-v1.tsv` у репозиторій, піном SHA-256.
+2. Викликати `read_domain_export_tsv` у `main()`.
+3. Позначити 5 операцій `unresolved`.
+4. Підняти пін на 12.0.
+5. Замінити 203 імпорти на `crate::sens_compat::*`.
+6. **Переглянути диф `cml-operations.lisp` очима** — тиха підміна тестами не ловиться.
+7. Прогнати `cargo test --lib`.
