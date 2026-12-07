@@ -81,9 +81,12 @@ jobs:
           test -n "$channel"
           # CML remains on the explicitly pinned 1.88.0 toolchain. Cargo commands
           # executed from external/sens honor that submodule's own rust-toolchain.toml.
-          rustup toolchain install "$channel" --profile minimal
+          rustup toolchain install "$channel" --profile minimal --component clippy --component rustfmt
           actual="$(rustup run "$channel" rustc -V | awk '{print $2}')"
           test "$actual" = "$channel"
+          installed="$(rustup component list --toolchain "$channel" --installed)"
+          grep -q "^clippy-${channel//./\\.}-" <<<"$installed"
+          grep -q "^rustfmt-${channel//./\\.}-" <<<"$installed"
           echo "SENS submodule Rust toolchain: $actual"
 
       - name: Install repository-pinned Zig 0.16.0 required by SENS build.rs
