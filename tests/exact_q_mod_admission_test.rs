@@ -10,17 +10,23 @@ fn exact_q_mod_is_admitted_by_upstream_semantic_identity_1007() {
     // operation rather than a free variable or an alias of /, quotient, or %.
     assert_eq!(
         canon::callable_semantic_id("mod"),
-        Some(sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b00101100).unwrap()))),
+        Some(sens::DomainIdentity::D8(sens::CoreD8::from_word(
+            sens::Bit8::new(0b00101100).unwrap(),
+        ))),
         "stable upstream `mod` must resolve through semantic identity 1007"
     );
     assert_eq!(
         canon::callable_semantic_id("остача"),
-        Some(sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b00101100).unwrap()))),
+        Some(sens::DomainIdentity::D8(sens::CoreD8::from_word(
+            sens::Bit8::new(0b00101100).unwrap(),
+        ))),
         "Ukrainian peer surface must resolve to the same semantic identity"
     );
 
-    let operation = canon::find_operation_by_id(sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b00101100).unwrap())))
-        .expect("admitted semantic 1007 must have compiler operation metadata");
+    let operation = canon::find_operation_by_id(sens::DomainIdentity::D8(sens::CoreD8::from_word(
+        sens::Bit8::new(0b00101100).unwrap(),
+    )))
+    .expect("admitted semantic 1007 must have compiler operation metadata");
     assert_eq!(operation.canonical_name, "mod");
     assert_eq!(operation.cml_ir_projection, "Ir::App(Sid(00010011))");
     assert_eq!(operation.status, "partial");
@@ -35,7 +41,9 @@ fn exact_q_mod_is_admitted_by_upstream_semantic_identity_1007() {
 
     match node {
         Ir::App { func, args } => {
-            assert!(matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b00101100).unwrap()))));
+            assert!(
+                matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b00101100).unwrap())))
+            );
             assert_eq!(args, &[Ir::Int(7), Ir::Int(3)]);
         }
         other => panic!("semantic 1007 must lower as SID8 App, got {other:?}"),
