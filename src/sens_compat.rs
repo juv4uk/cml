@@ -23,7 +23,5 @@ macro_rules! sid {
 /// Preserve the exact eight source bits. This is not a Contract-12 identity constructor.
 #[macro_export]
 macro_rules! sens {
-    ($bits:literal) => {{
-        sens::sens!($bits)
-    }};
+    ($bits:literal) => {{ sens::sens!($bits) }};
 }
