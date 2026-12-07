@@ -144,12 +144,16 @@ jobs:
           set -euo pipefail
           cargo tree --manifest-path Cargo.toml -p cml --edges normal,build,dev --prefix none > "$RUNNER_TEMP/cml-resolved-tree.txt"
           sha256sum Cargo.lock "$RUNNER_TEMP/cml-resolved-tree.txt"
+          git diff -- Cargo.lock > Cargo.lock.generated.diff
+          sha256sum Cargo.lock.generated.diff
       - name: Preserve Cargo-generated lockfile for exact review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: cml-cargo-lock-sens-0.42.3-${{ matrix.clean_run }}
-          path: Cargo.lock
+          name: cml-cargo-lock-diff-sens-0.42.3-${{ matrix.clean_run }}
+          path: |
+            Cargo.lock
+            Cargo.lock.generated.diff
           if-no-files-found: error
           retention-days: 3
 
