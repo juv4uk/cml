@@ -1,0 +1,36 @@
+name: One-time Contract 12 final Rust formatting pass 2
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - ".github/workflows/format-contract12-final-pass-2.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: master
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d
+        with:
+          toolchain: 1.88.0
+          components: rustfmt
+      - name: Apply canonical Rust formatting
+        run: cargo fmt -p cml
+      - name: Commit formatted tree and remove this one-time workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rm .github/workflows/format-contract12-final-pass-2.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          git commit -m "style(cml): format latest Contract 12 domain identity migration"
+          git push origin HEAD:master
