@@ -7,7 +7,7 @@ license-file = "LICENSE"
 
 [features]
 default = []
-# Opt-in proof on a separately pinned 11.8 candidate, never the production SENS gitlink.
+# Opt-in proof on a separately pinned Contract 12 SENS candidate; never moves the production gitlink.
 core1-t5-candidate = []
 gpu-wgpu = ["dep:pollster", "dep:wgpu"]
 gpu-cuda = ["dep:cudarc"]
