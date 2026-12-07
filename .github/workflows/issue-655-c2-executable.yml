@@ -243,7 +243,7 @@ jobs:
         run: |
           set -euo pipefail
           test_log="$SENS_SELFHOST_ARTIFACT_DIR/cml-lib-test.stdout-stderr.txt"
-          cargo test -j 2 -p cml --lib \
+          CARGO_TERM_COLOR=never cargo test -j 2 -p cml --lib \
             -- --nocapture --test-threads=1 2>&1 | tee "$test_log"
           python3 scripts/nano-sens-rustc-dep-info-census.py \
             "$SENS_SELFHOST_ARTIFACT_DIR/rustc-dep-info-input-census.json"
