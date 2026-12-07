@@ -888,13 +888,15 @@ fn main() {
     }) {
         root
     } else if !forms.is_empty()
-        && forms.iter().all(|form| matches!(
-            form,
-            // Contract-12 flat projection: one complete row per top-level form.
-            Sexp::List(items)
-                if !items.is_empty()
-                    && matches!(&items[0], Sexp::Atom(id) if is_semantic_id(id))
-        ))
+        && forms.iter().all(|form| {
+            matches!(
+                form,
+                // Contract-12 flat projection: one complete row per top-level form.
+                Sexp::List(items)
+                    if !items.is_empty()
+                        && matches!(&items[0], Sexp::Atom(id) if is_semantic_id(id))
+            )
+        })
     {
         forms.as_slice()
     } else {
