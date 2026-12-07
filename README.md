@@ -1,12 +1,14 @@
 # cml
 
-**Heterogeneous AOT compiler middle-end for my-lisp**
+**Heterogeneous AOT compiler middle-end for SENS (historically my-lisp)**
 
 [Українська](#українська) · [English](#english) · [Deutsch](#deutsch) · [Документація / CURRENT.md](docs/CURRENT.md) · [Архів](docs/archive/README.md)
 
 ## Українська
 
-`cml` — це heterogeneous middle-end і Ahead-of-Time (AOT) компілятор для `my-lisp`. Він знижує єдиний semantic IR до CPU/C, GPU compute backends, виконання `fpga-lisp`, вузького freestanding x86_64 assembly target для `wsm-os` та експериментальної WASI Preview 1 цілі, залишаючи можливості backend'ів явними й fail-closed.
+`cml` — це heterogeneous middle-end і Ahead-of-Time (AOT) компілятор для SENS (історична назва напряму — `my-lisp`). Він знижує єдиний semantic IR до CPU/C, GPU compute backends, виконання `fpga-lisp`, вузького freestanding x86_64 assembly target для `wsm-os` та експериментальної WASI Preview 1 цілі, залишаючи можливості backend'ів явними й fail-closed.
+
+Семантична влада належить SENS: CML споживає точні доменно-кваліфіковані ідентичності, закони, докази та статуси, а власні AST/IR, lowering і backend-механізми залишаються відповідальністю CML. CML ще не заявляє повну production-сумісність з Contract 12.0; поточний supported pin і спостережувана upstream authority відстежуються окремо в [`docs/CURRENT.md`](docs/CURRENT.md) та [`compatibility.lisp`](compatibility.lisp).
 
 Цей підхід відділяє семантику мови від фізичного виконання. Поточний graph має live CPU, CUDA і FPGA шляхи, включно з host-staged typed-buffer→FPGA-register edge; прямий GPU→FPGA transfer не заявляється.
 
@@ -36,7 +38,7 @@ Freestanding x86_64 backend залежить від `wsm-os-target`, зафік�
 старий циклічний зв'язок репозиторіїв і не є заявою, що поточний рантайм чи
 boot-шлях `wsm-os` уже покритий.
 
-[`compatibility.lisp`](compatibility.lisp) фіксує точний language contract my-lisp, ISA contract fpga-lisp, перевірені SHA, підтриману поверхню й відомі прогалини цієї ревізії компілятора.
+[`compatibility.lisp`](compatibility.lisp) фіксує підтриману версію SENS language contract, ISA contract fpga-lisp, перевірені SHA, підтриману поверхню й відомі прогалини цієї ревізії компілятора.
 
 Freestanding x86_64 зріз окремо описаний у
 [`docs/x86-freestanding-backend.md`](docs/x86-freestanding-backend.md). Наразі
@@ -50,8 +52,8 @@ Freestanding x86_64 зріз окремо описаний у
 
 [Переглянути результати тестів](test_results.md) · [Тестування](docs/testing.md)
 
-### Пов'язані репозиторії (мовна лінія my-lisp)
-- [my-lisp](https://github.com/juv4uk/sens): Мова Lisp та еталонний семантичний контракт.
+### Пов'язані репозиторії екосистеми SENS
+- [SENS](https://github.com/juv4uk/sens): Мова та єдине джерело семантичної влади.
 - [cml](https://github.com/juv4uk/cml): Цей гетерогенний middle-end компілятор.
 - [fpga-lisp](https://github.com/juv4uk/fpga-lisp): Апаратна Lisp-машина та асемблер.
 *(Примітка: фундаментальні проєкти на кшталт `wsm` (`() -> математика`) є окремими незалежними напрямами дослідження і не є споживачами CML IR).*
@@ -69,7 +71,9 @@ cargo run -- wasi path/to/source.lisp out.wasm
 
 ## English
 
-`cml` is an Ahead-of-Time (AOT) compiler middle-end for `my-lisp`. It lowers one semantic IR toward CPU/C, GPU compute backends, `fpga-lisp` execution, a bounded freestanding x86_64 assembly target for `wsm-os`, and an experimental WASI Preview 1 target. Backend capabilities remain explicit and fail-closed.
+`cml` is an Ahead-of-Time (AOT) compiler middle-end for SENS (historically named `my-lisp`). It lowers one semantic IR toward CPU/C, GPU compute backends, `fpga-lisp` execution, a bounded freestanding x86_64 assembly target for `wsm-os`, and an experimental WASI Preview 1 target. Backend capabilities remain explicit and fail-closed.
+
+Semantic authority belongs to SENS: CML consumes exact domain-qualified identities, laws, proofs, and statuses, while CML owns its AST/IR, lowering, and backend mechanisms. CML does not yet claim full production compatibility with Contract 12.0; the supported pin and observed upstream authority are tracked separately in [`docs/CURRENT.md`](docs/CURRENT.md) and [`compatibility.lisp`](compatibility.lisp).
 
 This approach separates language semantics from physical execution. The current graph has live CPU, CUDA, and FPGA paths, including a host-staged typed-buffer-to-FPGA-register edge; direct GPU-to-FPGA transfer is not claimed.
 
@@ -97,7 +101,7 @@ CML emits code against it; `wsm-os-lisp` supplies its runtime and platform
 evidence. This replaces the legacy repository cycle and does not claim that
 the current `wsm-os` runtime or boot path is already covered.
 
-[`compatibility.lisp`](compatibility.lisp) records the exact my-lisp language contract, fpga-lisp ISA contract, tested SHAs, supported surface, and known gaps for this compiler revision.
+[`compatibility.lisp`](compatibility.lisp) records the supported SENS language-contract version, fpga-lisp ISA contract, tested SHAs, supported surface, and known gaps for this compiler revision.
 
 The freestanding x86_64 slice is documented separately in
 [`docs/x86-freestanding-backend.md`](docs/x86-freestanding-backend.md). It
@@ -111,8 +115,8 @@ support for current SENS Contract 12.0 source semantics.
 
 [View Test Results](test_results.md) · [Testing](docs/testing.md)
 
-### Related Repositories (my-lisp language line)
-- [my-lisp](https://github.com/juv4uk/sens): The Lisp dialect and reference semantic contract.
+### Related Repositories (SENS ecosystem)
+- [SENS](https://github.com/juv4uk/sens): The language and sole source of semantic authority.
 - [cml](https://github.com/juv4uk/cml): This heterogeneous compiler middle-end.
 - [fpga-lisp](https://github.com/juv4uk/fpga-lisp): The hardware Lisp machine and assembler.
 *(Note: independent foundational research projects like `wsm` (`() -> mathematics`) are separate research tracks and do not consume CML IR).*
@@ -130,7 +134,7 @@ compatible WASI runtime.
 
 ## Deutsch
 
-`cml` ist ein heterogenes AOT-Compiler-Middle-End für `my-lisp`. Es senkt eine gemeinsame semantische IR zu CPU/C-, GPU-Compute-Backends, `fpga-lisp` sowie experimentellen WASI- und freistehenden x86_64-Zielen ab; Backend-Fähigkeiten bleiben explizit und fail-closed.
+`cml` ist ein heterogenes AOT-Compiler-Middle-End für SENS (historisch `my-lisp` genannt). Es senkt eine gemeinsame semantische IR zu CPU/C-, GPU-Compute-Backends, `fpga-lisp` sowie experimentellen WASI- und freistehenden x86_64-Zielen ab; Backend-Fähigkeiten bleiben explizit und fail-closed.
 
 Dieser Ansatz trennt Sprachsemantik von physischer Ausführung. Der aktuelle Graph hat live CPU-, CUDA- und FPGA-Pfade einschließlich eines host-gestagten Typed-Buffer→FPGA-Register-Pfads; direkter GPU→FPGA-Transfer wird nicht behauptet.
 
@@ -150,7 +154,7 @@ Der Compiler verarbeitet:
 - Quell-Strings werden zu `Ir::String` (separater IR-Variant) abgesenkt; fpga-lisp besitzt noch kein eigenes Laufzeit-String-Tag.
 - Inexakte Zahlen und exakte rationale Zahlen werden von der Zieldarstellung nicht unterstützt.
 
-[`compatibility.lisp`](compatibility.lisp) hält den genauen my-lisp-Sprachvertrag, fpga-lisp-ISA-Vertrag, geprüfte SHAs, die unterstützte Oberfläche und bekannte Lücken dieser Compilerrevision fest.
+[`compatibility.lisp`](compatibility.lisp) hält die unterstützte SENS-Sprachvertragsversion, den fpga-lisp-ISA-Vertrag, geprüfte SHAs, die unterstützte Oberfläche und bekannte Lücken dieser Compilerrevision fest.
 
 Das experimentelle WASI-Preview-1-Ziel ist in
 [`docs/wasi-backend.md`](docs/wasi-backend.md) beschrieben; es ändert weder
@@ -166,7 +170,7 @@ dies ist kein Anspruch auf vollständige Sprach-oder Boot-Parität.
 
 ### Verwandte Repositories
 - [fpga-lisp](https://github.com/juv4uk/fpga-lisp): Die Hardwarearchitektur und Assembler.
-- [my-lisp](https://github.com/juv4uk/sens): Der Lisp-Dialekt.
+- [SENS](https://github.com/juv4uk/sens): Die Sprache und einzige semantische Autorität.
 - [cml](https://github.com/juv4uk/cml): Dieser Compiler.
 
 ### Erstellen und Ausführen
