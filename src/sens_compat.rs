@@ -65,7 +65,10 @@ mod tests {
         let sens = crate::sens!(01011001);
         assert_eq!(sid.packed_byte(), 0b01011001);
         assert_eq!(sid, sens);
-        assert_eq!(LegacyByteToken::from_binary_literal("00000001").packed_byte(), 1);
+        assert_eq!(
+            LegacyByteToken::from_binary_literal("00000001").packed_byte(),
+            1
+        );
     }
 
     #[test]
