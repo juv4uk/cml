@@ -1,170 +1,48 @@
-# Міграція CML на SENS Contract 12.0: обсяг і правило відображення
+# Міграція CML на SENS Contract 12.0
 
-<!-- SPDX-License-Identifier: SEE LICENSE IN LICENSE -->
+**Статус:** план і межі міграції; повна підтримка не реалізована. Перевірено 2026-12-07.
 
-**Статус:** план, не виконано. Складено 2026-12-07 за вимірами, не за
-припущеннями.
+## Канонічні факти
 
-## 1. Що змінив Contract 12
+- SENS `main` / нормативна ціль: `a78e1e92db64d5c0e6920a7c0f86937beeed1c31`, Contract 12.0.
+- CML `external/sens`, `build-source` і `supported-pin`: `d0787a40fcea36501747732aa61b6de19fe29c70` (SENS 11.8), тимчасова збірна база старого root pipeline.
+- CML `observed-current`: `a78e1e92db64d5c0e6920a7c0f86937beeed1c31`.
+- Contract 12.0 authority blob: `c0732b6403dfaf653415d3b13de94ad35a11202c`.
+- `sens-cml-export.contract` — окремий inventory поверхонь/ролей; він не є compiler semantic admission.
 
-Шапка `crates/sens/src/sens.rs` на 12.0:
+## Чому не можна зробити масову заміну SID8
 
-> The `sens!` macro belonged to the historical exact-eight carrier. **It is
-> removed**: the canonical semantic identity is the exact-domain carrier
-> `CoreDomainIdentity` (D1–D9). No historical eight-bit carrier remains in the
-> runtime.
+Історичний `Sid8` — плоский слот старого реєстру, а не пара `(domain, bits)`. Його довжина не доводить належність до D8, а числове значення не можна інтерпретувати як координату домену. Тому:
 
-| Що | 11.8 (`d0787a40`) | 12.0 (`a78e1e92`) |
-| :--- | ---: | ---: |
-| `crates/sens/src/sens.rs` | 5 335 Б, `macro_rules! sens`, `Sens8` | **338 Б**, лише `pub use CoreDomainIdentity` |
-| `crates/sens/src/sid.rs` | існує (`Sid8`, `sid!`) | **відсутній** |
-| `semantic_id_for_admitted_surface` | `-> Option<Sens8>` | `-> Option<CoreDomainIdentity>` |
-| `lib/surface/semantic-registry.lisp` | 26 904 Б, headerless-рядки | **919 Б**, вказівник на `lib/domains/*.lisp` |
-| закон `compiler-lowering-role-from-laws` | є | **немає** |
+- Заборонено перетворювати `sens::sid!(XXXXXXXX)` на `D8(XXXXXXXX)` або на інший домен за таблицею legacy slot → domain.
+- `CoreDomainIdentity` — обмежена callable-підмножина, а не універсальний контейнер D1–D11. Його не можна розширити через alias або трактувати як `DomainIdentity`.
+- `DomainIdentity` має зберігати точну ширину, payload і домен. Додатково потрібні SENS-owned law/proof/authority provenance і окремий CML mechanism status.
+- `defmacro` та `equalp?` не мають підтверджених актуальних координат у SENS 12.0; це видалені/неадмісовані ідентичності, не завдання для вигадування координат.
 
-## 2. Правило відображення — і чому механічне хибне
+Експериментальні `src/sens_compat.rs`, `src/sens_legacy_identity.rs`, `src/contract12.rs` і `scripts/migrate_contract12_identity.py` прибрані: вони створювали або могли повторно створити активний compatibility crosswalk. Не відновлювати їх як спосіб зробити збірку зеленою.
 
-**Попередня редакція цього документа містила неправильне правило.** Я припустив,
-що всі літерали 8-бітні, отже належать D8, отже заміна механічна. **Це хибно.**
+## Поточна межа
 
-Восьмибітний `Sid8` був **плоским номером слота 0…255**, а не адресою в драбині
-доменів. Числа збігаються випадково: `car` = слот 5, але D3 `100` = 4. Механічна
-заміна `sid!(X)` → тотожність D8 дала б код, який **компілюється й бреше**.
+- Root CML AST/IR, parser, lowering, compiler і бекенди поки використовують `sens::Sid8`/`sens::sid!`/`sens::sens!` від тимчасового SENS 11.8 build pin. Це історичний підтримуваний build path, а не Contract 12 support.
+- Окремий proof-carrying exact-domain candidate (наприклад, gated `current_exact_model`) не робить root CLI/compiler сумісним, доки не доведено, що production entrypoint реально його використовує.
+- `build.rs` вже розширено для розпізнавання бітових токенів змінної довжини 1–11, але генератор Canon усе ще має legacy SID8 output/consumer. Парсер токенів сам по собі не є міграцією semantic authority.
+- Поточний typed producer/consumer contract — `compiler-semantic-input/1`; не називати PR #665 реалізацією `/2`.
+- `compatibility.lisp` лишається `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`.
 
-**Правильний шлях уже в репозиторії** — `src/sens_compat.rs`. Він дає ті самі імена
-поверх нової API, і кожна гілка в ньому є явним твердженням про координату,
-звіреним із `lib/domains/dN.lisp` на піні 12.0. Наприклад: `sid!(00001100)` →
-`CoreDomainIdentity::D5(01010)`.
+## Послідовність міграції
 
-Тому міграція місць виклику — це **заміна шляху**, а семантику власнює шар:
+1. Додати/зафіксувати SENS-owned machine-readable exact-domain export із точним `DomainIdentity`, law, proof, authority і provenance. Не будувати його з legacy rows.
+2. Зробити CML reader споживачем цього export та розділити `DomainIdentity`, callable core role і admitted execution mechanism у типах, не через aliases.
+3. Провести exact identity крізь AST і IR. Legacy `Sid8` залишати лише в явно окремому 11.8 compatibility lane до видалення цього lane; не конвертувати legacy slots у нові ідентичності.
+4. Портувати кожен backend вертикально. Тести мають охоплювати collision між доменами з однаковим payload, stale provenance, unsupported/research identity, blocked mechanism і фізичне виконання.
+5. Перемістити production build pin на SENS 12 лише після того, як root parser/lowerer/compiler/backend споживають exact-domain шлях і exact-head CI проходить.
+6. Лише після цих свідчень переглядати global compatibility claim.
 
-| Було | Стало |
-| :--- | :--- |
-| `sens::sid!(X)` | `crate::sens_compat::sid!(X)` |
-| `sens::sens!(X)` | `crate::sens_compat::sens!(X)` |
-| `sens::Sid8` | `crate::sens_compat::Sid8` |
-| `sens::Sens8` | `crate::sens_compat::Sens8` |
+## Операційні застереження
 
-**Навмисно не вкрито** (fail-closed): `00011100` (equalp?) і `00001010` (defmacro).
-Їхні координати на 12.0 не встановлені — виклик мусить відмовити на компіляції, а
-не отримати вигадану тотожність.
+- Не створювати нові гілки, не force-push і не робити mass merge.
+- Не зливати PR #665 як schema `/2`; не зливати PR #705 без повної перевірки.
+- Жоден CI audit із назвою diagnostic/non-release не є доказом release build.
+- Не підміняти відсутній локальний Cargo run заявою про локальну перевірку; використовувати exact-head GitHub Actions.
 
-## 3. Обсяг
-
-| Що | Кількість |
-| :--- | ---: |
-| Літеральні `sid!`/`sens!` з бітами | **146** |
-| Згадки типу `Sid8`/`Sens8` | **58** |
-| Файлів | **12** |
-
-Найбільше: `lower.rs` (40), `compiler.rs` (32), `c_backend.rs` (29),
-`compute.rs` (26), `canon.rs` (16), `semantic.rs` (15), `upstream_sid_bridge.rs` (11).
-
-## 3.1 Стратегія, яка робить міграцію перевірюваною вже зараз
-
-**Ключовий факт:** `CoreDomainIdentity` і `domain_identity.rs` існують **і на
-11.8, і на 12.0**. Тобто CML може перейти на точну доменну тотожність, **не
-рухаючи пін**.
-
-Це змінює порядок:
-
-1. Міграція типів і літералів виконується на **поточному** піні (11.8).
-2. CI на 11.8 **компілює** її — тобто дає справжню перевірку, якої локально
-   немає (`static.rust-lang.org` не в allowlist, `cargo` відсутній).
-3. Лише після зеленого CI пін рухається на 12.0, де лишаються два інші
-   блокери (`build.rs` під реєстр-вказівник і закон у `compiler-nucleus.lisp`).
-
-**Що вже перевірено без компілятора:** перетворення не ламає синтаксис. Скрипт
-застосовано до копії, усі **77** `.rs` розібрано `tree-sitter-rust` —
-**0 синтаксичних помилок**.
-
-**Що це не доводить:** що код збирається. Типи, наявність `sens::d8` і
-`const`-контекст перевірить лише `cargo`.
-
-## 3.2 Що лишилось червоним: два літерали без координати
-
-Після міграції місць виклику на `crate::sens_compat::*` звірив покриття шару
-проти фактичного вжитку:
-
-| Показник | Значення |
-| :--- | ---: |
-| Різних літералів у місцях виклику | **33** |
-| Гілок у шарі | **32** |
-| **Не покрито** | **2** |
-
-Не покрито — і це **навмисно**, так записано в самому шарі:
-
-| Літерал | Що це | Входжень | Файли |
-| :--- | :--- | ---: | :--- |
-| `00001010` | `defmacro` | 2 | `canon.rs`, `lower.rs` |
-| `00011100` | `equalp?` | 5 | `c_backend.rs`, `compiler.rs`, `semantic.rs` |
-
-**Ці 7 викликів не скомпілюються — і мусять.**
-
-### Що це за поверхні насправді (виправлено 2026-12-07)
-
-**Попередня редакція цього розділу містила хибне твердження:** ніби `equalp?`
-був у `core.lisp` ×4 і `core4.lisp` ×4. Перевірка дає **0** в обох файлах.
-`equalp?` жив лише в плоскому реєстрі: `lib/surface/semantic-registry.lisp:30`,
-`lib/generated/function-table.lisp:38`.
-
-**Головне:** `00011100` і `00001010` — адреси **плоского восьмибітного реєстру**,
-а не драбини доменів. У самих доменних таблицях ті самі бітові слова означають
-інше (`lib/domains/d8.lisp:22` = `repeat`, `:40` = `destructure-bind`).
-
-| Поверхня | На 12.0 | Документована ціль проєкції | Резидент? |
-| :--- | :--- | :--- | :--- |
-| `equalp?` (`00011100`) | плоский реєстр виведено; у `lib/` — 0 входжень | `D8:11110111 EQUAL` (`d8.lisp:259`) | `ratified_resident: false`, `coordinate: null` |
-| `defmacro` (`00001010`) | лише `linter.lisp`, `uk-sa-coverage.lisp` | `D5:00011 MACRO` (`d5.lisp:12`) + `D4:0011 DEFINE` (`d4.lisp:12`) | `ratified_resident: false` |
-
-Джерела цілей: `knowledge/sens8-current-coverage-v1.json:393-397` (equalp?) і
-`:163-167` (defmacro), `knowledge/d9-registry-tail-v1.json:94,102`,
-`knowledge/d10-recovery-v1.json:200-214`.
-
-### Чому ціль проєкції ≠ тотожність
-
-`contracts/language-contract-12.lisp:111-125` (`K12.6 flat-eight-retirement`)
-прямо забороняє те, що здавалося очевидним:
-
-- `retired-identities: (SID8 Sens8 Function8)`;
-- `flat8-to-current-domain-implicit-conversion: forbidden`;
-- `projection-name-as-call-admission: forbidden` (`:96-99`);
-- `old-corpus-migration: explicit-with-source-and-target-and-negative-witness`;
-- `unmigrated-execution: fail-closed`.
-
-Тобто **взяти `D8:11110111` замість `00011100` не можна без окремого
-ратифікованого рішення** — це було б саме неявним перетворенням.
-
-### Три варіанти, які бачать джерела (вибір — власника)
-
-| Варіант | Наслідок |
-| :--- | :--- |
-| (а) `00011100` → `D8:11110111` за проєкцією SENS | числова `=` і структурна `equal?` стають **одним резидентом** — зміна поведінки |
-| (б) `00011100` → `D9:110100101 NUMERIC-EQUALITY` (`d9.lisp:432`, owner-ratified #4008) | відповідає фактичній семантиці CML, але **такого зіставлення в SENS немає** |
-| (в) лишити fail-closed | компіляція падає на 7 викликах, поведінка не змінюється |
-
-`defmacro` має чистішу відповідь — CML уже блокує його в lowering
-(`lower.rs:394-398`), а SENS каже, що окремий резидент не потрібен. Але
-`canon.rs:85` усе одно мусить видати тотожність, а SENS дає **дві**.
-
-## 4. Чому не виконано
-
-1. **Немає `cargo`** у середовищі — 146 правок у 12 файлах без компілятора це
-   гарантована поломка, а не міграція.
-2. **Конструктор не перевірений.** Шлях існує (`DomainIdentity::from_source_word`
-   const, `BinarySourceWord`), але чи складається він у `const`-контексті замість
-   макроса — покаже лише компілятор.
-3. **Два інші блокери** (`build.rs` під реєстр-вказівник, відсутній закон у
-   `compiler-nucleus.lisp`) теж потребують прогону.
-
-## 5. Порядок роботи, коли буде тулчейн
-
-1. Додати в CML один `const fn d8(bits: u16) -> CoreDomainIdentity` як заміну
-   макроса — одна точка правди для 146 входжень.
-2. Замінити `Sid8`/`Sens8` на `CoreDomainIdentity` (58 місць).
-3. Переписати `build.rs` під реєстр-вказівник: він мусить читати
-   `lib/domains/*.lisp`, а не headerless-рядки.
-4. Відновити або замінити закон `compiler-lowering-role-from-laws`.
-5. Перегенерувати `compiler-nucleus-identity-corpus-v1.tsv`.
-6. Кожен крок — `cargo test`, і лише після зеленого наступний.
-7. Аж потім піднімати `build-source`/`supported-pin` на 12.0.
+**Критерій готовності:** CML root production pipeline приймає SENS-owned exact-domain identities, law/proof/authority та provenance; немає активних SID8 compatibility projections у Contract 12 execution path; кожен заявлений backend має позитивні й негативні свідчення; exact-head CI зелений.
