@@ -218,7 +218,7 @@
       (formal-action . "library:numeric-buffer-map")
       (surfaces . ((en . "numeric-buffer-map") (укр . "відобразити-числовий-буфер")))
       (cml-ir-projection . "Ir::App(Sid(01011001))")
-      (backend-projections . ((fpga-lisp . "unsupported") (c . "unsupported") (x86_freestanding . "unsupported")))
+      (backend-projections . ((fpga-lisp . "unsupported") (c . "v_map_i32_buffer") (x86_freestanding . "unsupported")))
       (status . supported)
       (authority-owner . "sens:language-core cml:compiler-middle-end")
       (provenance-witness . "lib/surface/semantic-registry.lisp tests/c_backend_test.rs"))))

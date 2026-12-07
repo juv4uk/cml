@@ -369,7 +369,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::App(Sid(01011001))",
         backend_projections: &[
             ("fpga-lisp", "unsupported"),
-            ("c", "unsupported"),
+            ("c", "v_map_i32_buffer"),
             ("x86_freestanding", "unsupported"),
         ],
         status: "supported",
