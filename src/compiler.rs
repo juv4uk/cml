@@ -71,25 +71,25 @@ impl std::error::Error for CompileError {}
 /// доходив до panic! у compile_sid_call. Тобто все, що ця перевірка тепер
 /// відхиляє, раніше валило процес — а на паніці не тримається жоден прохідний
 /// тест.
-fn validate_callable_sid(sid: &sens::Sid8) -> Result<(), CompileError> {
+fn validate_callable_sid(sid: &crate::sens_compat::Sid8) -> Result<(), CompileError> {
     // Порівняння тим самим способом, що й у compile_sid_call: через
-    // sens::sid!(…), бо Sid8 — тип із зовнішнього крейта, і його внутрішнє
+    // crate::sens_compat::sid!(…), бо Sid8 — тип із зовнішнього крейта, і його внутрішнє
     // подання тут не є частиною контракту.
     let callable = [
-        sens::sid!(00000010),
-        sens::sid!(00000011),
-        sens::sid!(00000100),
-        sens::sid!(00000101),
-        sens::sid!(00000110),
-        sens::sid!(00001100),
-        sens::sid!(00001101),
-        sens::sid!(00011100),
-        sens::sid!(00100010),
-        sens::sid!(00100111),
-        sens::sid!(00110011),
-        sens::sid!(00110100),
-        sens::sid!(00110101),
-        sens::sid!(00110110),
+        crate::sens_compat::sid!(00000010),
+        crate::sens_compat::sid!(00000011),
+        crate::sens_compat::sid!(00000100),
+        crate::sens_compat::sid!(00000101),
+        crate::sens_compat::sid!(00000110),
+        crate::sens_compat::sid!(00001100),
+        crate::sens_compat::sid!(00001101),
+        crate::sens_compat::sid!(00011100),
+        crate::sens_compat::sid!(00100010),
+        crate::sens_compat::sid!(00100111),
+        crate::sens_compat::sid!(00110011),
+        crate::sens_compat::sid!(00110100),
+        crate::sens_compat::sid!(00110101),
+        crate::sens_compat::sid!(00110110),
     ];
     if callable.iter().any(|c| c == sid) {
         Ok(())
@@ -527,37 +527,37 @@ impl Compiler {
         }
     }
 
-    fn compile_sid_call(&mut self, sid: sens::Sid8, args: &[Ir], target_reg: &str) {
+    fn compile_sid_call(&mut self, sid: crate::sens_compat::Sid8, args: &[Ir], target_reg: &str) {
         // Exact Sid8 is the callable identity. Dispatch directly from that
         // identity to the private fpga-lisp mechanism; do not translate it
         // through PrimOp or any surface/backend name.
-        if sid == sens::sid!(00000010) {
+        if sid == crate::sens_compat::sid!(00000010) {
             self.compile_atom_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00000011) {
+        } else if sid == crate::sens_compat::sid!(00000011) {
             self.compile_eq_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00011100) {
+        } else if sid == crate::sens_compat::sid!(00011100) {
             self.compile_numeric_eq_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00100010) {
+        } else if sid == crate::sens_compat::sid!(00100010) {
             self.compile_equal_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00000100) {
+        } else if sid == crate::sens_compat::sid!(00000100) {
             self.compile_cons_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00000101) {
+        } else if sid == crate::sens_compat::sid!(00000101) {
             self.compile_car_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00000110) {
+        } else if sid == crate::sens_compat::sid!(00000110) {
             self.compile_cdr_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00001100) {
+        } else if sid == crate::sens_compat::sid!(00001100) {
             self.compile_add_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00001101) {
+        } else if sid == crate::sens_compat::sid!(00001101) {
             self.compile_sub_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00100111) {
+        } else if sid == crate::sens_compat::sid!(00100111) {
             self.compile_list_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00110011) {
+        } else if sid == crate::sens_compat::sid!(00110011) {
             self.compile_caar_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00110100) {
+        } else if sid == crate::sens_compat::sid!(00110100) {
             self.compile_cadr_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00110101) {
+        } else if sid == crate::sens_compat::sid!(00110101) {
             self.compile_cddr_mechanism(args, target_reg);
-        } else if sid == sens::sid!(00110110) {
+        } else if sid == crate::sens_compat::sid!(00110110) {
             self.compile_cadddr_mechanism(args, target_reg);
         } else {
             panic!("unsupported SID8 call in fpga-lisp compiler: {sid:?}");
