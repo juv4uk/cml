@@ -1,48 +1,49 @@
 # Синхронізація SENS ↔ CML — Contract 12.0
 
-## Актуальний handoff · 2026-12-07 · перевірка GitHub на 03:07 UTC
+## Актуальний handoff · 2026-12-07 · перевірка GitHub на 03:10 UTC
 
-Цей блок має пріоритет над нижчими історичними checkpoint-записами. Це snapshot GitHub-стану на 03:07 UTC; статус `in_progress` ніколи не означає PASS. Кодова сумісність CML із Contract 12.0 не оголошена.
+Цей блок має пріоритет над нижчими історичними checkpoint-записами. Це snapshot GitHub-стану на 03:10 UTC; статус `in_progress` ніколи не означає PASS. Повна кодова сумісність CML із Contract 12.0 не оголошена.
 
 ### Канон і revision channels
 
 - **Семантична влада:** SENS Contract 12.0; нормативний файл `contracts/language-contract-12.lisp`, blob `c0732b6403dfaf653415d3b13de94ad35a11202c`. SENS володіє exact-domain identity, law, proof та правом виклику; CML — AST/IR/lowering і backend mechanisms.
 - **Build/source + support pins:** CML `external/sens`, `build-source` і `supported-pin` залишаються на `a1438816cd3fa4490e592a69dcc2b9084f68d960`. Це контрольований Contract-12 snapshot; зміна цих каналів не виконується автоматично.
-- **Observed-current оновлено:** `upstream-revisions.lisp` тепер окремо фіксує `observed-current-sha=229ebbe06e8ea04b2d2bca485eda1b680c331f1b` — поточний `juv4uk/sens:main` після merge PR #6514 і #6515. Це drift/intake reference, не зміна build pin і не доказ підтримки.
-- **SENS exact-domain export:** `sens-exact-domain-export-v1.tsv`, blob `105940ed128f7e29ff270dea972fff8fdf295673`, містить 1 022 рядки даних і 14 колонок; це каталог domain/bits/width/surfaces/authority metadata/provenance. Сам по собі він не задає callable role, law/proof admission або CML mechanism permission.
-- **Cargo graph:** lockfile містить `sens 0.42.3`; це підтверджує резолюцію пакета, але не компіляцію всього CML root compiler.
-- **Compatibility claim лишається чесним:** `compatibility.lisp` = `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`. Заборонено повертати 11.8 або додавати alias/crosswalk для старого SID8 лише заради зеленого CI.
+- **Observed-current:** `upstream-revisions.lisp` фіксує `observed-current-sha=229ebbe06e8ea04b2d2bca485eda1b680c331f1b` — поточний `juv4uk/sens:main` після merge PR #6514 і #6515. Це drift/intake reference, не зміна build pin і не доказ підтримки.
+- **SENS exact-domain export:** `sens-exact-domain-export-v1.tsv`, blob `105940ed128f7e29ff270dea972fff8fdf295673`, містить 1 022 рядки даних і 14 колонок. Це каталог domain/bits/width/surfaces/authority metadata/provenance, але не повний compiler-role/law/proof admission і не CML mechanism permission.
+- **Cargo graph:** lockfile містить `sens 0.42.3`; resolution пакета не доводить компіляцію CML root compiler.
+- **Compatibility claim:** `compatibility.lisp` = `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`. Заборонено повертати 11.8 або додавати alias/crosswalk для старого SID8 заради зеленого CI.
 
 ### CI: фактичні результати на перевірених SHA
 
-- **SENS main:** HEAD `229ebbe06e8ea04b2d2bca485eda1b680c331f1b`. Lisp → SENS run #211 — success; SENS CI #27839 — `in_progress` на момент перевірки. Попередній SENS CI #27838 на батьківському SHA `c77f454a633961736703f88f743ff62996e53f04` — success, але він уже не є HEAD.
-- **CML D1:** останній завершений replay #130, run `47740058682`, SHA `a540bc8cbb510fd3807f019fca9a8ff7647cb536` — failure на кроці `Target ABI v11 and SENS width authority`. До нього Format проходив. Компіляція показала відсутній `sens::sid!` у `src/canon.rs`, відсутні вимоги `Display/ToString` для CML-local `LegacyByteToken`, невідповідність `ProjectionSidInput` та type mismatches між `LegacyByteToken` і `CoreDomainIdentity`. Це жива root API/IR migration проблема, не форматування.
-- **CML D1 latest:** replay #131 на SHA `3472e962c42279c0c6c566aa7e75279d6f2b4269` та #132 на SHA `06beeea652f52f5f0e72cf6a50b3e88fadaf4a84` — `in_progress`; PASS ще не встановлено.
-- **CML C1 → C2:** run #312 на SHA `3472e962c42279c0c6c566aa7e75279d6f2b4269` — `in_progress`; окремий PR consumer run #311 також `in_progress`. Попередні C1→C2 прогони #306/#309 завершилися failure на старіших SHA; їх не трактувати як результат поточного HEAD.
-- **CML x86 bridge:** workflow #80 на SHA `e566b69e2595b91e31db1ba65d580e24ff6c84c6` створено після виправлення встановлення pinned Zig; на момент цієї перевірки ще не було підтвердженого PASS.
-- **Інтерпретація червоного:** branch-policy runs #14–#16 завершилися failure через навмисну заборону створення нових гілок. Це окремий процесний gate, не тест мови чи компілятора; вимкнення gate не є виправленням Contract 12.
+- **SENS main:** HEAD `229ebbe06e8ea04b2d2bca485eda1b680c331f1b`. Lisp → SENS run #211 — success; SENS CI #27839 — `in_progress` на момент перевірки. Попередній CI #27838 на батьківському SHA `c77f454a633961736703f88f743ff62996e53f04` — success, але він уже не є HEAD.
+- **CML master:** HEAD `51d5ad142c7e2202585b7c6a3739ea846248331c`. Документний handoff цього файлу вже присутній у його історії (commit `0dd77708f8c0a2377d50cdd31d2abe48010ea51e`).
+- **CML D1:** latest replay #135 на SHA `51d5ad142c7e2202585b7c6a3739ea846248331c` — `in_progress`; PASS не встановлено. Попередній replay #132 на `06beeea652f52f5f0e72cf6a50b3e88fadaf4a84` завершився failure.
+- **CML C1 → C2:** latest run #313 на SHA `51d5ad142c7e2202585b7c6a3739ea846248331c` — `in_progress`; PASS не встановлено. Попередній run #312 на `3472e962c42279c0c6c566aa7e75279d6f2b4269` завершився failure: 24 compile errors, серед них legacy macro/byte-token, `ProjectionSidInput` і несумісність із `CoreDomainIdentity`.
+- **CML x86 bridge:** workflow #80 на SHA `e566b69e2595b91e31db1ba65d580e24ff6c84c6` завершився failure після встановлення pinned Zig; логи все ще містять старі SENS SID API та identity type mismatches. Цей запуск передує останнім комітам master і не є результатом HEAD `51d5ad1`.
+- **Branch-policy gate:** run #17 — failure на створенні `fix/d1-current-rustfmt-import-order` (GitHub actor `juv4uk`). Це окрема заборона створення гілок, не тест компіляції. Саму політику не вимикати.
+- **Останній compatibility transport change:** commit `51d5ad1` додає `Display` для `LegacyByteToken`, лише щоб відтворювати 8-бітний wire spelling. Це не DomainIdentity і не семантичний crosswalk.
 
 ### Межа безпечної міграції
 
-- **Legacy carrier не є identity:** перейменований `LegacyByteToken` зберігає байти для ізольованого legacy transport. Він не має автоматично отримувати `Display`, `ProjectionSidInput`, domain mapping чи backend lowering, які приховають розрив API.
-- **Рішення власника в #713 чинне:** AST/IR/Canon мають нести повний SENS `DomainIdentity`; callable role, proof/law/authority provenance та CML mechanism admission — окремі дані. Не зводити `DomainIdentity` до `CoreDomainIdentity`, бо останній є обмеженою callable/core проєкцією.
-- **Root port ще не завершений:** наявність `Expr::DomainIdentity` або exact-domain TSV reader не прибирає активні `Expr::Sid`/`Ir::Sid` маршрути. Перенесення мусить зберігати domain + точні bits/width і fail-closed поведінку в кожному backend.
-- **Не відновлювати старий макрос:** заміна `sens::sid!` на CML-local макрос без перенесення семантичної тотожності тільки приховає compile error і порушить Contract 12.
+- **Legacy carrier не є identity:** `LegacyByteToken` зберігає байти для ізольованого legacy transport. `Display` не надає domain meaning, callable role, law/proof, authority, `ProjectionSidInput` чи backend admission.
+- **Рішення власника в #713 чинне:** AST/IR/Canon мають нести повний SENS `DomainIdentity`; callable role, proof/law/authority provenance та CML mechanism admission — окремі дані. `CoreDomainIdentity` є обмеженою callable/core проєкцією і не заміняє повний identity.
+- **Root port ще не завершений:** на поточному master `src/ir.rs` досі має `Ir::Sid(crate::sens_compat::Sid8)`; `src/ast.rs` зберігає `Expr::Sid` поряд із `Expr::DomainIdentity`; `src/lower.rs` досі маршрутизує legacy SID і відхиляє exact identity, доки немає verified role/mechanism admission. Exact-domain TSV reader не прибирає цей маршрут сам по собі.
+- **Не відновлювати старий макрос:** заміна `sens::sid!` на локальний `crate::sid!` або додавання форматувальних trait-ів — лише транспорт/збірна сумісність; не можна видавати їх за завершення Contract 12.
 - **Відкриті семантичні блокери:** `mod` неоднозначний між D6/D8; `equalp?` не має ратифікованої доменної координати; `defmacro` не має підтвердженої callable/admission координати. Жодних crosswalk або координат за здогадкою.
-- **Fixtures:** зміна corpus 239→42 і арифметичних форм вимагає окремих conformance witnesses; збіг кількості тестів не доводить еквівалентність.
+- **Fixtures:** зміна corpus 239→42 і арифметичних форм вимагає окремих conformance witnesses; збіг очікуваних чисел не доводить еквівалентність.
 
 ### Робота й координація
 
-- Ревізійні канали вже розділені коректно: `observed-current` рухається окремо, build/support pins не рухались. Цей handoff синхронізує документацію з фактичними каналами та run-ами.
-- У цій сесії прямого інструмента запуску субагентів немає; Notion Custom Agents недоступні за поточним entitlement, а віддалені робочі станції offline. Субагентів цією сесією фактично не запущено. Паралельні коміти в GitHub не приписуються цій сесії.
-- Не виконувалися force-push, merge або обхід branch policy.
+- Revision channels синхронізовано без пересування build/support pins: `observed-current` рухається окремо, а підтримувана збірна база залишається зафіксованою.
+- У цій сесії прямого інструмента запуску субагентів немає; Notion Custom Agents недоступні за поточним entitlement, а віддалені робочі станції offline. Субагентів цією сесією фактично не запущено. Паралельні GitHub-коміти не приписуються цій сесії.
+- Не виконувалися force-push або merge. Нові feature-гілки з цієї сесії не створювалися.
 
 ### Наступні безпечні кроки
 
 1. Довести D1 build на exact HEAD без повернення `sens::sid!`, `Sid8` або семантичного `LegacyByteToken` fallback.
-2. Почати root reader/AST/IR вертикальним зрізом, де `DomainIdentity` проходить без втрати domain/width/bits; backend має відмовляти для identity без окремого механізму.
+2. Виконати root reader/AST/IR вертикальним зрізом, де `DomainIdentity` проходить без втрати domain/width/bits; backend відмовляє для identity без окремого допуску механізму.
 3. Додати негативні свідки для однакових payload між доменами, неправильної ширини, stale provenance, non-admitted identity і blocked backend mechanism.
-4. Отримати потрібні власницькі свідки/рішення для `mod`, `equalp?`, `defmacro` і змін fixture corpus.
+4. Отримати власницькі свідки/рішення для `mod`, `equalp?`, `defmacro` і змін fixture corpus.
 5. Лише після exact-head D1/C1→C2 та повного SENS CI PASS розглядати зміну `upgrade-required`.
 
 ---
