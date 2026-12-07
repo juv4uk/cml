@@ -99,6 +99,38 @@ $ python3 -c "..."   # yaml.safe_load кожного .github/workflows/*.yml
 `ci.yml` виконує `cargo test --verbose --no-fail-fast` (усі тести, включно з
 `tests/`), тоді як C2 — лише `cargo test -p cml --lib`.
 
+## 1.2 Чому Contract 12 не можна закріпити негайно (виміряно 2026-12-07)
+
+Перехід `d0787a40` (11.8) → `a78e1e92` (12.0) — це **11 891 файл**, не один. Три
+місця ламають збірку CML:
+
+| Що | 11.8 | 12.0 |
+| :--- | :--- | :--- |
+| `crates/sens/src/sens.rs` | 5 335 Б, `macro_rules! sens`, `Sens8` | **338 Б**, API видалено |
+| `crates/sens/src/sid.rs` | існує (shim `Sid8`/`sid!`) | **відсутній** |
+| `lib/surface/semantic-registry.lisp` | 26 904 Б, headerless-рядки | **919 Б**, заголовок-вказівник на `lib/domains/*.lisp` |
+| закон `compiler-lowering-role-from-laws` у `compiler-nucleus.lisp` | є | **немає** |
+
+**Це не недогляд SENS, а свідоме рішення.** Шапка `sens.rs` на 12.0 каже прямо:
+«The `sens!` macro belonged to the historical exact-eight carrier. It is
+removed: the canonical semantic identity is the exact-domain carrier
+`CoreDomainIdentity` (D1-D9). No historical eight-bit carrier remains.»
+
+Тобто CML мусить перейти з 8-бітної коробки `Sid8`/`sens!` на точну доменну
+тотожність `CoreDomainIdentity`. Це **семантична міграція, а не перейменування**:
+94 входження `sens::sid!` і 49 `sens::sens!` у 22 файлах не мають механічного
+відповідника.
+
+**Тому піни розділено:** `build-source`/`supported-pin`/gitlink лишаються на
+`d0787a40` (11.8) — на чому CML реально збирається; `observed-current` — на
+`a78e1e92` (12.0), щоб рух уперед було видно.
+
+**Для справжнього переходу потрібно:** спроєктувати відображення кожного
+виклику на `CoreDomainIdentity`, переписати `build.rs` під реєстр-вказівник,
+відновити або замінити закон у `compiler-nucleus.lisp`, перегенерувати корпус
+ідентичностей. Усе це потребує `cargo` і рішень про семантику — не механічна
+робота.
+
 ## 2. Перевірені upstream pins
 
 | Канал | SHA | Значення |
