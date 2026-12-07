@@ -69,8 +69,8 @@ jobs:
         working-directory: external/sens
         run: |
           pin="$(git rev-parse HEAD)"
-          grep -Fq "(build-source-sha . \"$pin\")" ../upstream-revisions.lisp
-          grep -Fq "(supported-pin-sha . \"$pin\")" ../upstream-revisions.lisp
+          grep -Fq "(build-source-sha . \"$pin\")" ../../upstream-revisions.lisp
+          grep -Fq "(supported-pin-sha . \"$pin\")" ../../upstream-revisions.lisp
           cargo fetch --locked
           cargo run --quiet --locked -p xtask -- compiler-export > "$RUNNER_TEMP/pinned-sens-compiler-export.lisp"
           test -s "$RUNNER_TEMP/pinned-sens-compiler-export.lisp"
