@@ -58,7 +58,20 @@ fn upstream_machine_form_bridge_pin_and_blob_fail_closed_on_drift() {
     let lowering = fs::read_to_string(upstream.join("lib/machine/lowering/semantic-x86-64.lisp"))
         .expect("pinned upstream lowering contract must be readable");
 
-    assert!(lowering.contains("(00001001 x86-lower-add-u64-forms"));
+    // Форма ADD-lowering мусить бути визначена в пінованому файлі. Назва залежить
+    // від піна: 11.8 — `(00001001 x86-lower-add-u64-forms` (SID-ключ + латинський
+    // символ), 12.0 — `(визначити машина-знизити-додавання-беззнакових-64-до-форм`
+    // (SID-синтаксис прибрано, символ українською).
+    //
+    // Приймаємо обидві форми: перевіряється наявність визначення, а не синтаксис
+    // ключа, який на 12.0 зник за рішенням контракту. Паритет «форма → машинні
+    // елементи» стереже `upstream_machine_form_bridge_test` — він порівнює
+    // результат обчислення, тож ця асерція його не дублює.
+    assert!(
+        lowering.contains("x86-lower-add-u64-forms")
+            || lowering.contains("машина-знизити-додавання-беззнакових-64-до-форм"),
+        "pinned upstream lowering must define the ADD lowering form (either pinned symbol name)"
+    );
     assert!(
         !lowering.contains("(x86-encode-program\n"),
         "semantic lowering must expose forms, not regain a byte-level bypass"
