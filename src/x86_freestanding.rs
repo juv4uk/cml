@@ -2900,12 +2900,6 @@ impl Emitter {
         }
     }
 
-
-
-
-
-
-
     /// Emit IR in a tail-call context where `TailSelfCall` is lowered to a
     /// register reload and `jmp` to the loop entry label.
     fn emit_tail_body(
