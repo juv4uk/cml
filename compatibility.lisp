@@ -75,7 +75,7 @@
                                             (contract-12-source-parity . not-claimed)))
                   (verified-by . "tests/wasi_backend_test.rs")
                   (semantic-scope . ((cml-supported-contract . (2 0))
-                                     (sens-build-source-sha . "4e21074fc18eeeb768191a50c4a3a41b6f5e7c9f")
+                                     (sens-build-source-sha . "d0787a40fcea36501747732aa61b6de19fe29c70")
                                      (observed-sens-contract . (12 0))
                                      (observed-sens-sha . "4e21074fc18eeeb768191a50c4a3a41b6f5e7c9f")
                                      (contract-12-source-lowering . not-claimed)))))
