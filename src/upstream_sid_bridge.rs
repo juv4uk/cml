@@ -12,7 +12,6 @@
 
 use crate::ast::Expr as CExpr;
 use sens::DomainIdentity;
-use sens::semantic_registry_export::{admitted_surfaces_for_semantic_id, semantic_id_bits};
 
 /// Convert one raw my-lisp S-expression into a CML `Expr`.
 ///
@@ -39,25 +38,6 @@ pub fn convert_lisp_expr(expr: &sens::Expr) -> Result<CExpr, BridgeError> {
         )),
         other => Err(BridgeError::UnsupportedAst(format!("{other:?}"))),
     }
-}
-
-/// Render a `DomainIdentity` as its canonical 8-bit ASCII address string.
-pub fn address_of(sid: sens::DomainIdentity) -> String {
-    semantic_id_bits(sid.packed_byte())
-}
-
-/// Resolve a `DomainIdentity` to its Lisp-owned canonical surface spelling: the first
-/// `en` (or fallback first) admitted surface row. This is registry-owned
-/// identity, never a CML hardcoded table.
-pub fn surface_of(sid: sens::DomainIdentity) -> String {
-    // SENS explicitly supports the raw u8 argument for this historical
-    // projection-only API. It is never used to construct a semantic identity.
-    let rows = admitted_surfaces_for_semantic_id(sid.packed_byte());
-    rows.iter()
-        .find(|r| r.namespace == "en")
-        .or_else(|| rows.first())
-        .map(|r| r.name.to_string())
-        .unwrap_or_else(|| address_of(sid))
 }
 
 /// Transitional helper for a legacy byte-form DEFINE fixture. The byte head
@@ -200,13 +180,5 @@ mod tests {
         assert_eq!(items[1], CExpr::Symbol("reverse-onto".to_string()));
     }
 
-    #[test]
-    fn legacy_byte_projection_is_explicit_and_lossless_only_for_its_wire_width() {
-        let byte = sens::DomainIdentity::D9(sens::CoreD9::from_word(
-            sens::Bit9::new(0b110011111).unwrap(),
-        ));
-        assert_eq!(address_of(byte), "01011001");
-        assert!(surface_of(byte).len() > 0);
-        assert_eq!(byte.packed_byte(), 0b01011001);
-    }
+
 }
