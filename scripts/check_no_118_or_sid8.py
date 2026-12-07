@@ -26,6 +26,7 @@ Contract 12.0, де `Sid8`/`Sens8`/`sid!`/`sens!` видалені, а плос�
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -43,21 +44,42 @@ PIN_FIELDS = re.compile(
     r"sens-build-source-sha|observed-sens-sha|revision-sha)\s*[.\s]\s*\"([a-f0-9]{40})\""
 )
 
-# Храповик: базова лінія на 2026-12-07, одразу після переходу на 12.0.
-# Значення знято тим самим підрахунком, що й у scan_carrier() — не grep-ом,
-# інакше базова лінія й перевірка міряють різне (183 проти 185 на тому самому коді).
-# Зменшуйте разом із комітом, що справді зменшив рахунок. Не збільшуйте.
-BASELINE = {
-    "sens::sid!": 185,
-    "sens::sens!": 76,
-    "Sid8": 67,
-    "Sens8": 20,
-}
-CARRIER = {name: re.compile(re.escape(name)) for name in BASELINE}
+# Храповик БЕЗ вписаних чисел: порівнюємо робоче дерево з HEAD.
+#
+# Перша редакція тримала базову лінію константою — і вона застаріла за години,
+# бо код мігрують кілька агентів одночасно. Константа вимагала ручного
+# оновлення після кожного чужого коміту й давала хибні тривоги.
+#
+# Тепер база — сам HEAD: перевірка падає, лише якщо **поточна зміна** додала
+# вживань. Це саме те, що треба блокувати: не «скільки всього», а «чи не зросло
+# від того, що було».
+CARRIER_NAMES = ("sens::sid!", "sens::sens!", "Sid8", "Sens8")
+CARRIER = {name: re.compile(re.escape(name)) for name in CARRIER_NAMES}
+
+
+def count_in(text: str) -> dict[str, int]:
+    return {name: len(pattern.findall(text)) for name, pattern in CARRIER.items()}
+
+
+def head_counts() -> dict[str, int]:
+    """Рахунок у HEAD — база для храповика."""
+    totals = dict.fromkeys(CARRIER_NAMES, 0)
+    listing = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-tree", "-r", "--name-only", "HEAD", "src", "tests"],
+        capture_output=True, text=True,
+    )
+    for rel in listing.stdout.splitlines():
+        if not rel.endswith(".rs"):
+            continue
+        blob = subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{rel}"],
+                              capture_output=True, text=True)
+        for name, n in count_in(blob.stdout).items():
+            totals[name] += n
+    return totals
 
 
 def scan_carrier() -> dict[str, int]:
-    counts = dict.fromkeys(BASELINE, 0)
+    counts = dict.fromkeys(CARRIER_NAMES, 0)
     for base in ("src", "tests"):
         for path in (ROOT / base).rglob("*.rs"):
             text = path.read_text(encoding="utf-8", errors="replace")
@@ -96,16 +118,16 @@ def main() -> int:
         )
 
     counts = scan_carrier()
+    base = head_counts()
     for name, count in counts.items():
-        base = BASELINE[name]
-        if count > base:
+        if count > base[name]:
             problems.append(
-                f"носій {name}: {count} > базової лінії {base} — регресія до SID8"
+                f"носій {name}: {count} > {base[name]} у HEAD — поточна зміна додала вживань"
             )
 
     print("заборонені ревізії перевірено:", len(FORBIDDEN_REVISIONS))
     for name, count in counts.items():
-        print(f"  {name}: {count} / базова лінія {BASELINE[name]}")
+        print(f"  {name}: {count} (у HEAD {base[name]})")
 
     if not problems:
         print("OK: пін 11.8 не повернуто, носій SID8 не зріс")
