@@ -1,32 +1,30 @@
-//! Upstream SID bridge: consume byte-SID machine rows from the pinned
-//! my-lisp core and rewrite the real decoder closure so that every admitted
-//! named callable is addressed by its Lisp-owned semantic ID, never by a
-//! human-facing spelling.
+//! SENS AST bridge. Exact DomainIdentity nodes retain their complete domain
+//! width; historical CoreDomainIdentity/Sid nodes are rejected rather than
+//! being collapsed into a CML legacy byte or promoted into a current identity.
 //!
 //! # Авторитет (Authority)
 //!
-//! Згідно з контрактом CML: `my-lisp` володіє семантикою мови та SID-таблицею
-//! (`lib/surface/semantic-registry.lisp`). CML не винаходить власних імен
-//! функцій: для registry-admitted поверхонь (`list`, `reverse`, `not`, ...)
-//! ідентичність у IR — це саме бітовий ключ `Sid8`, отриманий через
-//! `sens::semantic_registry_export::semantic_id_for_admitted_surface`.
-//! Локальні/модульні функції без registry-запису (напр. `reverse-onto`,
-//! `utf8-continuation-byte?`) лишаються під своїми спейлінгами — вони не є
-//! мовними семантичними ідентичностями.
+//! SENS володіє exact-domain identity та законами; CML не відновлює домен
+//! з байта, slot або surface-імені. Історичний `ExprKind::Sid` є
+//! compatibility/wire вузлом і не входить до Contract-12 execution path.
+//! Точний `ExprKind::DomainIdentity` переноситься без втрати ширини, але
+//! сам по собі ще не означає callable/admitted backend mechanism.
 
 use crate::ast::Expr as CExpr;
 use crate::sens_compat::Sid8;
-use sens::semantic_registry_export::semantic_id_bits;
+use sens::semantic_registry_export::{admitted_surfaces_for_semantic_id, semantic_id_bits};
 
 /// Convert one raw my-lisp S-expression into a CML `Expr`.
 ///
-/// `Sid` leaves remain typed exact `Sid8` values. They are never converted
-/// to surface names, strings, symbols, integers, or other aliases; symbols
-/// survive verbatim; numbers/rationals/strings pass through; lists recurse.
+/// Exact identities preserve their domain-qualified payload. Historical
+/// `ExprKind::Sid` is rejected: its compatibility status is not permission
+/// to reinterpret it as either a CML byte token or a current DomainIdentity.
+/// Symbols, numbers, strings and container structure otherwise pass through.
 pub fn convert_lisp_expr(expr: &sens::Expr) -> Result<CExpr, BridgeError> {
     use sens::ExprKind;
     match &expr.kind {
-        ExprKind::Sid(sid) => Ok(CExpr::Sid(*sid)),
+        ExprKind::Sid(_) => Err(BridgeError::LegacyCompatibilityIdentity),
+        ExprKind::DomainIdentity(identity) => Ok(CExpr::DomainIdentity(*identity)),
         ExprKind::Symbol(s) => Ok(CExpr::Symbol(s.to_string())),
         ExprKind::Number(n, _) => Ok(CExpr::Integer(*n as i64)),
         ExprKind::String(s) => Ok(CExpr::String(s.to_string())),
@@ -45,15 +43,16 @@ pub fn convert_lisp_expr(expr: &sens::Expr) -> Result<CExpr, BridgeError> {
 
 /// Render a `Sid8` as its canonical 8-bit ASCII address string.
 pub fn address_of(sid: Sid8) -> String {
-    semantic_id_bits(sid)
+    semantic_id_bits(sid.packed_byte())
 }
 
 /// Resolve a `Sid8` to its Lisp-owned canonical surface spelling: the first
 /// `en` (or fallback first) admitted surface row. This is registry-owned
 /// identity, never a CML hardcoded table.
 pub fn surface_of(sid: Sid8) -> String {
-    use sens::semantic_registry_export::admitted_surfaces_for_semantic_id;
-    let rows = admitted_surfaces_for_semantic_id(sid);
+    // SENS explicitly supports the raw u8 argument for this historical
+    // projection-only API. It is never used to construct a semantic identity.
+    let rows = admitted_surfaces_for_semantic_id(sid.packed_byte());
     rows.iter()
         .find(|r| r.namespace == "en")
         .or_else(|| rows.first())
@@ -61,25 +60,30 @@ pub fn surface_of(sid: Sid8) -> String {
         .unwrap_or_else(|| address_of(sid))
 }
 
-/// Rewrites a decoded top-level byte-SID `define` row `(define name ...)`
-/// so that the definition is keyed by `name`'s Lisp-owned semantic ID when
-/// the spelling is registry-admitted, leaving `name` unchanged otherwise.
-///
-/// Input must already be a CML list whose head symbol is `define` (as
-/// produced by `convert_lisp_expr` on a `(00001001 ...)` machine row). The
-/// returned form keeps the same shape; only the definition name changes.
+/// Transitional helper for a legacy byte-form DEFINE fixture. The byte head
+/// is only a historical syntax marker; the target is upgraded through SENS's
+/// own admitted-surface projection to a width-qualified DomainIdentity.
+/// Non-callable or unknown names remain unchanged. The result is still
+/// fail-closed at CML lowering until a verified role/mechanism is supplied.
 pub fn key_definition_by_sid(mut expr: CExpr) -> CExpr {
     if let CExpr::List(items) = &mut expr {
-        let is_define_sid = matches!(
+        let is_legacy_define_marker = matches!(
             items.first(),
             Some(CExpr::Sid(sid)) if *sid == crate::sid!(00001001)
         );
-        if is_define_sid {
+        if is_legacy_define_marker {
             if let Some(CExpr::Symbol(name)) = items.get(1) {
-                if let Some(sid) =
+                if let Some(identity) =
                     sens::semantic_registry_export::semantic_id_for_admitted_surface(name)
                 {
-                    items[1] = CExpr::Sid(sid);
+                    let is_callable_role = matches!(
+                        sens::semantic_registry_export::function_role(identity),
+                        Some("library" | "primitive")
+                    );
+                    if is_callable_role {
+                        items[1] =
+                            CExpr::DomainIdentity(sens::DomainIdentity::from(identity));
+                    }
                 }
             }
         }
@@ -90,6 +94,8 @@ pub fn key_definition_by_sid(mut expr: CExpr) -> CExpr {
 /// Bridge conversion error.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BridgeError {
+    /// Historical SENS Sid/FASL/wire node is not a Contract-12 source identity.
+    LegacyCompatibilityIdentity,
     /// A my-lisp AST node without a CML projection (e.g. rationals).
     UnsupportedAst(String),
 }
@@ -97,6 +103,10 @@ pub enum BridgeError {
 impl std::fmt::Display for BridgeError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::LegacyCompatibilityIdentity => write!(
+                f,
+                "historical SENS Sid compatibility node cannot enter the Contract-12 CML bridge"
+            ),
             Self::UnsupportedAst(msg) => write!(f, "unsupported my-lisp AST node: {msg}"),
         }
     }
@@ -107,60 +117,91 @@ impl std::error::Error for BridgeError {}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sens::parse;
+    use sens::{parse, parse_exact_domain_source, semantic_registry_export};
+    use std::rc::Rc;
 
     #[test]
-    fn bare_sid_leaf_never_becomes_surface_name_or_bit_string_symbol() {
-        let exprs = parse("00000101").expect("bare SID8 must parse upstream");
-        let converted = convert_lisp_expr(&exprs[0]).expect("SID8 bridge conversion");
-        assert_eq!(converted, CExpr::Sid(crate::sid!(00000101)));
-        assert_ne!(converted, CExpr::Symbol("car".to_string()));
-        assert_ne!(converted, CExpr::Symbol("00000101".to_string()));
+    fn historical_sid_ast_is_rejected_not_reinterpreted_as_a_domain() {
+        let legacy = semantic_registry_export::semantic_id_for_admitted_surface("car")
+            .expect("SENS compatibility projection should know the historical car item");
+        let expr = sens::Expr {
+            kind: sens::ExprKind::Sid(legacy),
+            span: sens::Span::default(),
+        };
+        assert_eq!(
+            convert_lisp_expr(&expr),
+            Err(BridgeError::LegacyCompatibilityIdentity)
+        );
     }
 
     #[test]
-    fn byte_sid_define_row_converts_and_keeps_registry_sid_key() {
-        let row = "(00001001 list (00001000 args args))";
-        let exprs = parse(row).expect("my-lisp must parse the pinned byte-SID row");
-        let mut forms: Vec<CExpr> = exprs
-            .iter()
-            .map(convert_lisp_expr)
-            .collect::<Result<_, _>>()
-            .expect("byte-SID row must project to CML");
-        assert_eq!(forms.len(), 1);
-        let form = key_definition_by_sid(forms.remove(0));
-        let CExpr::List(items) = form else {
-            panic!("expected a list form");
+    fn exact_domain_ast_preserves_domain_and_width() {
+        let exprs = parse_exact_domain_source("00000101")
+            .expect("the exact-domain reader must parse a D8 source word");
+        let sens::ExprKind::DomainIdentity(identity) = exprs[0].kind else {
+            panic!("exact reader must produce DomainIdentity, never a legacy Sid");
+        };
+        let expr = sens::Expr {
+            kind: sens::ExprKind::DomainIdentity(identity),
+            span: sens::Span::default(),
         };
         assert_eq!(
-            items[0],
-            CExpr::Sid(crate::sid!(00001001)),
-            "define identity must remain the exact typed SID8"
+            convert_lisp_expr(&expr).expect("exact identity bridge"),
+            CExpr::DomainIdentity(identity)
         );
-        assert_eq!(
-            items[1],
-            CExpr::Sid(crate::sid!(00100111)),
-            "registry-admitted name `list` must resolve once to exact typed SID8"
-        );
+    }
+
+    #[test]
+    fn ordinary_legacy_eight_bit_text_stays_inert() {
+        let exprs = parse("00000101").expect("legacy-compatible reader accepts inert text");
+        assert!(matches!(exprs[0].kind, sens::ExprKind::Symbol(_)));
+        let converted = convert_lisp_expr(&exprs[0]).expect("symbol bridge");
+        assert_eq!(converted, CExpr::Symbol("00000101".to_string()));
+    }
+
+    #[test]
+    fn define_fixture_keys_only_sens_admitted_callable_domains() {
+        let define_marker = CExpr::Sid(crate::sid!(00001001));
+        let form = CExpr::List(vec![
+            define_marker,
+            CExpr::Symbol("list".to_string()),
+            CExpr::List(vec![]),
+        ]);
+        let keyed = key_definition_by_sid(form);
+        let CExpr::List(items) = keyed else {
+            panic!("expected a list form");
+        };
+        let expected = semantic_registry_export::semantic_id_for_admitted_surface("list")
+            .filter(|identity| {
+                matches!(
+                    semantic_registry_export::function_role(*identity),
+                    Some("library" | "primitive")
+                )
+            })
+            .map(sens::DomainIdentity::from)
+            .expect("list must be a SENS-admitted callable target");
+        assert_eq!(items[1], CExpr::DomainIdentity(expected));
     }
 
     #[test]
     fn non_registry_definition_keeps_local_spelling() {
-        let row = "(00001001 reverse-onto (00001000 (values acc) (00000111)))";
-        let exprs = parse(row).expect("my-lisp must parse the pinned byte-SID row");
-        let mut forms: Vec<CExpr> = exprs
-            .iter()
-            .map(convert_lisp_expr)
-            .collect::<Result<_, _>>()
-            .expect("row must project");
-        let form = key_definition_by_sid(forms.remove(0));
-        let CExpr::List(items) = form else {
+        let form = CExpr::List(vec![
+            CExpr::Sid(crate::sid!(00001001)),
+            CExpr::Symbol("reverse-onto".to_string()),
+            CExpr::List(vec![]),
+        ]);
+        let keyed = key_definition_by_sid(form);
+        let CExpr::List(items) = keyed else {
             panic!("expected a list form");
         };
-        assert_eq!(
-            items[1],
-            CExpr::Symbol("reverse-onto".to_string()),
-            "non-registry local function must keep its spelling"
-        );
+        assert_eq!(items[1], CExpr::Symbol("reverse-onto".to_string()));
+    }
+
+    #[test]
+    fn legacy_byte_projection_is_explicit_and_lossless_only_for_its_wire_width() {
+        let byte = crate::sid!(01011001);
+        assert_eq!(address_of(byte), "01011001");
+        assert!(surface_of(byte).len() > 0);
+        assert_eq!(byte.packed_byte(), 0b01011001);
     }
 }
