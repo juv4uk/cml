@@ -607,6 +607,7 @@ fn resolve_operation_semantic_ids(root: &[Sexp]) -> HashMap<String, u8> {
 
         let mut en_name: Option<String> = None;
         let mut sym_name: Option<String> = None;
+        let mut fallback_name: Option<String> = None;
         for field in fields {
             let Sexp::List(parts) = field else { continue };
             if parts.len() < 2 {
@@ -627,9 +628,17 @@ fn resolve_operation_semantic_ids(root: &[Sexp]) -> HashMap<String, u8> {
                 if let Sexp::Atom(word) = value {
                     sym_name = Some(word.clone());
                 }
+            } else if marker == "LISP" || marker == "san" {
+                // Contract 12.0 додає колонки `LISP` і перейменовує `sa` на
+                // `san`. Приймаємо їх як ЗАПАСНІ ключі — після `en` і `sym`,
+                // щоб на поточному реєстрі (де кожен рядок має `en` або `sym`)
+                // вихід не змінився.
+                if let Sexp::Atom(word) = value {
+                    fallback_name.get_or_insert_with(|| word.clone());
+                }
             }
         }
-        if let Some(name) = en_name.or(sym_name) {
+        if let Some(name) = en_name.or(sym_name).or(fallback_name) {
             map.insert(name, id);
         }
     }
@@ -645,7 +654,11 @@ fn collect_surfaces(root: &[Sexp], ids: &[&str]) -> (Vec<String>, Vec<String>) {
         for (lang, word) in surfaces {
             match lang.as_str() {
                 "en" | "sym" => upper_surfaces.push(word.to_uppercase()),
-                "uk" | "ук" | "ukr" | "укр" | "sa" => exact_surfaces.push(word),
+                // Contract 12.0 перейменовує `sa` на `san` і додає `LISP`.
+                // Приймаємо обидві форми: на поточному реєстрі трапляється
+                // лише `sa`, на 12.0 — лише `san`.
+                "uk" | "ук" | "ukr" | "укр" | "sa" | "san" => exact_surfaces.push(word),
+                "LISP" => upper_surfaces.push(word.to_uppercase()),
                 other => panic!("cml#14: unknown surface language {other:?} for id {id}"),
             }
         }
