@@ -83,6 +83,20 @@ jobs:
           rustup toolchain install 1.99.0 --profile minimal --component clippy --component rustfmt --no-self-update
           rustup toolchain list
 
+      - name: Install the exact SENS submodule Rust toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          channel="$(awk -F '"' '/^[[:space:]]*channel[[:space:]]*=/ { print $2; exit }' external/sens/rust-toolchain.toml)"
+          test -n "$channel"
+          # CML remains on 1.88.0; Cargo invoked from external/sens uses its own pinned toolchain.
+          rustup toolchain install "$channel" --profile minimal --component clippy --component rustfmt
+          actual="$(rustup run "$channel" rustc -V | awk '{print $2}')"
+          test "$actual" = "$channel"
+          installed="$(rustup component list --toolchain "$channel" --installed)"
+          grep -q "^clippy-" <<<"$installed"
+          grep -q "^rustfmt-" <<<"$installed"
+          echo "SENS submodule Rust toolchain: $actual"
       - name: Install repository-pinned Zig 0.16.0 required by SENS build.rs
         shell: bash
         run: |
@@ -176,9 +190,7 @@ jobs:
           sens_committed_lock_blob="$(git -C external/sens rev-parse HEAD:Cargo.lock)"
           # Cargo.lock now includes the SENS serde dependency closure; require exact pinning.
           cargo tree --locked --manifest-path Cargo.toml -p cml --edges normal,build,dev --prefix none > "$root/cml-active-cargo-tree.txt"
-          # Cargo tree only inspects the dependency graph; it does not compile SENS xtask.
-# Use the already-installed CI toolchain instead of selecting SENS source-build 1.99.0.
-(cd external/sens && cargo +1.88.0 tree --locked -p xtask --edges normal,build --prefix none) > "$root/sens-xtask-active-cargo-tree.txt"
+          (cd external/sens && cargo tree --locked -p xtask --edges normal,build --prefix none) > "$root/sens-xtask-active-cargo-tree.txt"
           cml_resolved_lock_blob="$(git hash-object Cargo.lock)"
           sens_resolved_lock_blob="$(git -C external/sens hash-object Cargo.lock)"
           git diff -- Cargo.lock > "$root/cml-cargo-lock-resolution.diff"
