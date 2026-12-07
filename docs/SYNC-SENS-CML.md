@@ -60,7 +60,8 @@
 
 - Перевірений SENS Contract 12.0 snapshot / `observed-current`: `a1438816cd3fa4490e592a69dcc2b9084f68d960` (окремо від build pin).
 - Канонічний `contracts/language-contract-12.lisp`: blob `c0732b6403dfaf653415d3b13de94ad35a11202c`.
-- CML `external/sens`, `build-source`, `supported-pin`: `a1438816cd3fa4490e592a69dcc2b9084f68d960` (SENS Contract 12.0) — підтримку 11.8 заблоковано рішенням власника 2026-12-07. Історичне: `d0787a40` (11.8) — тимчасова збірна база старого root pipeline.
+- CML `external/sens`, `build-source`, `supported-pin`: `a1438816cd3fa4490e592a69dcc2b9084f68d960` (SENS **Contract 12.0**). Проміжну позицію на 11.8 `d0787a40` знято 2026-12-07.
+- `observed-current`: окремий канал (джерело — `upstream-revisions.lisp:32`).
 - CML `observed-current`: `a1438816cd3fa4490e592a69dcc2b9084f68d960` (SENS Contract 12.0; точний перевірений знімок, не рухає build pin).
 - `sens-cml-export.contract`: blob `85b733c304177fb040153fadeb24fc5854cd8793`, digest `c016086d58cbd33b`; це inventory поверхонь/ролей, не compiler semantic admission.
 - `compatibility.lisp`: `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`.
