@@ -435,11 +435,11 @@ mod tests {
         assert_eq!(authority.revision.len(), 40);
         assert_eq!(authority.authority_path, "language-contract.lisp");
         assert_eq!(authority.authority_sha256.len(), 64);
-        // Пін стоїть на SENS 11.8, і language-contract.lisp там має
-        // (major . #d11) (minor . 8). Після відкату піна асерція "12.0"
-        // стала б червоною; вона мусить відповідати ФАКТИЧНОМУ піну, а не
-        // цільовому контракту.
-        assert_eq!(authority.language_contract_version, "11.8");
+        // Пін стоїть на SENS 12.0, і language-contract.lisp там має
+        // (major . "12") (minor . "0"). Асерція мусить відповідати
+        // ФАКТИЧНОМУ піну, а не цільовому контракту: якщо пін відкотиться
+        // на 11.8, цей рядок стане червоним — і це правильно.
+        assert_eq!(authority.language_contract_version, "12.0");
     }
 
     #[test]
