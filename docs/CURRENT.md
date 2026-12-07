@@ -135,11 +135,11 @@ removed: the canonical semantic identity is the exact-domain carrier
 
 | Канал | SHA | Значення |
 |---|---|---|
-| CML `external/sens` gitlink | `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` | Фактичний build-source та supported-pin (SENS Contract 12.0; відкат 2026-12-07) |
-| SENS `language-contract.lisp` на цьому pin | `1f4a1bb167c518b31c735249b2a05834c6cb254d` | Contract 12.0 (`6649ad41…` був на `d0787a40`, Contract 11.8) |
-| CML `observed-current` channel | `3c30148749a1011e6ef5710562809772d4c79e67` | Точний SENS Contract 12.0 snapshot для drift/intake; не production pin |
+| CML `external/sens` gitlink | `d0787a40fcea36501747732aa61b6de19fe29c70` | Фактичний build-source та supported-pin (SENS Contract 11.8; відкат 2026-12-07) |
+| SENS `language-contract.lisp` на цьому pin | `6649ad418e75dd74a64b4c911a7f140a31979443` | Contract 11.8 — відповідає gitlink |
+| CML `observed-current` channel | `a1438816cd3fa4490e592a69dcc2b9084f68d960` | Точний SENS Contract 12.0 snapshot для drift/intake; не production pin |
 | SENS Contract 12.0 | `c0732b6403dfaf653415d3b13de94ad35a11202c` | Чинна семантична authority |
-| SENS root `language-contract.lisp` | `bb651be64453c12aae66169f2f66bf7bd7daf503` | Поточна root compatibility entry point |
+| SENS root `language-contract.lisp` на observed | `1f4a1bb167c518b31c735249b2a05834c6cb254d` | Поточна root compatibility entry point |
 | CML passive mirror `contracts/my-lisp/` | SHA-256 `2a837439a4bcd48fd8e68a356d080757fcc3f2d359f810ed0f2d66d033f12bf6` | Точний snapshot/lock; не build-source і не supported-pin |
 
 **Виміряно 2026-12-07:** `observed-current-sha` = `3c30148749a1011e6ef5710562809772d4c79e67`, а `SENS main` = `3c30148749a1011e6ef5710562809772d4c79e67`. Тобто канал спостереження відстає.
