@@ -46,17 +46,13 @@ pub type Sens8 = LegacySid8;
 /// Parse a historical byte token without assigning it domain meaning.
 #[macro_export]
 macro_rules! sid {
-    ($bits:literal) => {{
-        $crate::sens_compat::LegacySid8::from_binary_literal(stringify!($bits))
-    }};
+    ($bits:literal) => {{ $crate::sens_compat::LegacySid8::from_binary_literal(stringify!($bits)) }};
 }
 
 /// Historical spelling for the same CML-local byte carrier.
 #[macro_export]
 macro_rules! sens {
-    ($bits:literal) => {{
-        $crate::sens_compat::LegacySid8::from_binary_literal(stringify!($bits))
-    }};
+    ($bits:literal) => {{ $crate::sens_compat::LegacySid8::from_binary_literal(stringify!($bits)) }};
 }
 
 #[cfg(test)]
