@@ -105,7 +105,11 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
     let mut ids = Vec::new();
     let mut seen = HashSet::new();
 
-    fn record(sid: LegacyByteToken, ids: &mut Vec<LegacyByteToken>, seen: &mut HashSet<LegacyByteToken>) {
+    fn record(
+        sid: LegacyByteToken,
+        ids: &mut Vec<LegacyByteToken>,
+        seen: &mut HashSet<LegacyByteToken>,
+    ) {
         if seen.insert(sid) {
             ids.push(sid);
         }
