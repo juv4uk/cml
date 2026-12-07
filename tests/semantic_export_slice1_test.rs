@@ -1,4 +1,4 @@
-//! End-to-end: my-lisp semantic export slice-1 program shape through CML C path.
+//! End-to-end: SENS semantic export slice-1 program shape through CML C path.
 //!
 //! Fixture #69 mechanism shape (named def + recursion), replayed through
 //! the current predicate surface with an explicit YES fallback.
@@ -9,11 +9,15 @@ use cml::semantic_export::{check_digest, parse_export, validate_slice1};
 
 const EXPORT: &str = include_str!("../contracts/mylisp-cml-export.lisp");
 
-/// Real producer digest (my-lisp `cml-export` binary output), vendored into
-/// `contracts/mylisp-cml-export.wsm` -- issue cml#3 item 1. This is a
-/// separate constant, not read off the file itself, so a drifted vendor
-/// copy actually fails this test instead of trivially agreeing with itself.
-const EXPECTED_PRODUCER_DIGEST: &str = "22f673f2d2bc3d28";
+/// Real producer digest (`juv4uk/sens` `cml-export` binary output), vendored
+/// verbatim as `contracts/mylisp-cml-export.lisp`. Kept as a separate constant
+/// rather than read off the file, so a drifted vendor copy fails this test
+/// instead of trivially agreeing with itself.
+///
+/// FNV-1a 64 over the producer's `(forms …)` block. Regenerate by copying
+/// `sens-cml-export.contract` from the producer repo; the producer's own
+/// `scripts/check-cml-export-contract.sh` proves the digest matches its body.
+const EXPECTED_PRODUCER_DIGEST: &str = "c016086d58cbd33b";
 
 #[test]
 fn export_slice1_validates() {

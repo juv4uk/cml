@@ -1,21 +1,24 @@
-//! Consumer for my-lisp `cml-export/1` (CML-SEMANTIC-EXPORT-V1).
+//! Consumer for the SENS `cml-export-1` contract (CML-SEMANTIC-EXPORT-V1).
 //!
 //! my-lisp is the sole authority for program meaning. This module only
 //! parses the versioned export artifact and fails closed on drift — it does
 //! not invent semantic form identities or evaluation rules.
 //!
 //! Design: my-lisp `docs/cml-semantic-export-v1-design.md`.
-//! Producer: my-lisp `cml-export` binary (commit f142e55+).
+//! Producer: `juv4uk/sens` `cml-export` binary; artifact vendored verbatim
+//! from the producer repo as `sens-cml-export.contract`.
 
 use std::fmt;
 
 /// Schema tag expected at the root of the export file.
-pub const SCHEMA: &str = "cml-export/1";
+pub const SCHEMA: &str = "cml-export-1";
 
 /// Semantic IDs required by vertical slice 1 (named def + recursion).
-pub const SLICE_1_FORM_IDS: &[&str] = &[
-    "00000001", "00000011", "00000111", "00001000", "00001001", "00001101",
-];
+/// Exact bit words of the forms the first vertical slice needs, spelled as the
+/// producer spells them: width is part of the identity, so `001` (D3) and
+/// `0001` (D4) are different forms. `001` quote, `101` eq?, `110` cond,
+/// `0010` lambda, `0011` define, `01011` difference.
+pub const SLICE_1_FORM_IDS: &[&str] = &["001", "101", "110", "0010", "0011", "01011"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Role {
@@ -88,7 +91,7 @@ fn parse_role(s: &str) -> Role {
     }
 }
 
-/// Minimal structural parse of `cml-export/1` text (not a full sexpr parser).
+/// Minimal structural parse of `cml-export-1` text (not a full sexpr parser).
 pub fn parse_export(text: &str) -> Result<SemanticExport, ExportError> {
     if !text.contains(SCHEMA) {
         return Err(ExportError::MissingSchema);
@@ -103,22 +106,30 @@ pub fn parse_export(text: &str) -> Result<SemanticExport, ExportError> {
     let forms_region = &text[forms_start..];
 
     let mut forms = Vec::new();
-    // Parse every canonical 8-bit row; the registry, not this consumer,
-    // decides which rows exist. Rows are one-per-line in cml-export/1.
+    // Rows are one-per-line in `cml-export-1`. The identifier is a QUOTED bit
+    // string of the form's own domain width (3, 4, 5, ... bits), not a fixed
+    // 8-bit slot: the producer renders `CoreDomainIdentity` as
+    // `{:0width$b}`, and width is part of the identity.
     for line in forms_region.lines() {
         let line = line.trim();
         let Some(rest) = line.strip_prefix('(') else {
             continue;
         };
-        let Some(id) = rest
-            .get(..8)
-            .filter(|s| s.chars().all(|c| c == '0' || c == '1'))
-        else {
+        let Some(after_quote) = rest.strip_prefix('"') else {
             continue;
         };
-        if !rest.as_bytes().get(8).is_some_and(|b| *b == b' ') {
+        let Some(close) = after_quote.find('"') else {
+            continue;
+        };
+        let id = &after_quote[..close];
+        if id.is_empty() || !id.chars().all(|c| c == '0' || c == '1') {
             continue;
         }
+        // The closing quote must be followed by whitespace before `(surfaces`.
+        if !after_quote.as_bytes().get(close + 1).is_some_and(|b| *b == b' ') {
+            continue;
+        }
+        let rest = &after_quote[close + 1..];
         let role = extract_symbol_field(rest, "role")
             .map(|s| parse_role(&s))
             .unwrap_or(Role::Other("?".into()));
@@ -166,6 +177,15 @@ fn extract_symbol_field(text: &str, field: &str) -> Option<String> {
     Some(text[start..end].to_string())
 }
 
+/// Strip one layer of surrounding double quotes, if present.
+fn unquote(value: &str) -> String {
+    value
+        .strip_prefix('"')
+        .and_then(|v| v.strip_suffix('"'))
+        .unwrap_or(value)
+        .to_string()
+}
+
 fn extract_surfaces(row: &str) -> Vec<(String, String)> {
     let Some(start) = row.find("(surfaces ") else {
         return Vec::new();
@@ -185,7 +205,11 @@ fn extract_surfaces(row: &str) -> Vec<(String, String)> {
         let pair = rest[..close].trim();
         let mut parts = pair.split_whitespace();
         if let (Some(ns), Some(name)) = (parts.next(), parts.next()) {
-            out.push((ns.to_string(), name.to_string()));
+            // Names are quoted string literals in `cml-export-1`
+            // (`(ук "як-є")`), unlike the older bare-symbol form. The quoting
+            // exists because a bare `'` (quote's own `sym` surface) does not
+            // parse when it is the last token before a closing paren.
+            out.push((unquote(ns), unquote(name)));
         }
         rest = &rest[close + 1..];
     }
@@ -217,7 +241,8 @@ pub fn validate_slice1(export: &SemanticExport) -> Result<(), ExportError> {
 /// Fail-closed: issue cml#3 item 2 removed the earlier soft bypass that
 /// treated `"pending-producer-byte-pin"` as an automatic match now that
 /// `contracts/mylisp-cml-export.lisp` vendors a real producer digest
-/// (`22f673f2d2bc3d28`, from the complete registry export). Any drift
+/// (`c016086d58cbd33b`, the FNV-1a 64 of the producer's `(forms …)` block).
+/// Any drift
 /// between the vendored file and the pin below must fail the build, not
 /// silently pass.
 pub fn check_digest(export: &SemanticExport, expected: &str) -> Result<(), ExportError> {
@@ -240,15 +265,15 @@ mod tests {
     fn parses_vendored_export() {
         let export = parse_export(VENDORED).expect("parse");
         assert_eq!(export.contract_major, 6);
-        assert_eq!(export.forms.len(), 170);
-        assert!(export.forms.iter().any(|f| f.id == "00000000"));
+        assert_eq!(export.forms.len(), 10);
+        assert!(export.forms.iter().any(|f| f.id == "001"));
         validate_slice1(&export).expect("slice1");
     }
 
     #[test]
     fn syntax_forms_are_not_callable() {
         let export = parse_export(VENDORED).unwrap();
-        for id in ["00000001", "00000111", "00001000", "00001001"] {
+        for id in ["001", "110", "0010", "0011"] {
             let f = export.forms.iter().find(|f| f.id == id).unwrap();
             assert!(!f.callable, "{id} must not be callable");
             assert_eq!(f.role, Role::Syntax);
@@ -258,10 +283,37 @@ mod tests {
     #[test]
     fn eq_and_sub_are_callable() {
         let export = parse_export(VENDORED).unwrap();
-        let eq = export.forms.iter().find(|f| f.id == "00000011").unwrap();
+        let eq = export.forms.iter().find(|f| f.id == "101").unwrap();
         assert!(eq.callable);
-        let sub = export.forms.iter().find(|f| f.id == "00001101").unwrap();
+        let sub = export.forms.iter().find(|f| f.id == "01011").unwrap();
         assert!(sub.callable);
+    }
+
+    #[test]
+    fn surface_names_are_unquoted() {
+        let export = parse_export(VENDORED).unwrap();
+        let quote = export.forms.iter().find(|f| f.id == "001").unwrap();
+        let en = quote
+            .surfaces
+            .iter()
+            .find(|(ns, _)| ns == "en")
+            .map(|(_, name)| name.as_str());
+        assert_eq!(en, Some("quote"));
+        let ukr = quote
+            .surfaces
+            .iter()
+            .find(|(ns, _)| ns == "укр")
+            .map(|(_, name)| name.as_str());
+        assert_eq!(ukr, Some("як-є"));
+    }
+
+    #[test]
+    fn width_is_part_of_the_identity() {
+        let export = parse_export(VENDORED).unwrap();
+        // `001` (D3 quote) and `0010` (D4 lambda) differ only by width.
+        assert!(export.forms.iter().any(|f| f.id == "001"));
+        assert!(export.forms.iter().any(|f| f.id == "0010"));
+        assert!(export.forms.iter().all(|f| f.id != "0001"));
     }
 
     #[test]

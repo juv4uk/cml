@@ -10,13 +10,13 @@
  (status . consuming-slice-1)
  (producer . ((repository . juv4uk/sens)
               (task . MYLISP-CML-SEMANTIC-EXPORT-V1)
-              (commit . f142e55)
+              (commit . d64a9bb)
               (binary . cml-export)
               (authority . language-core)))
  (consumer . ((repository . juv4uk/cml)
               (path . contracts/semantic-export-consumer.my)
               (module . src/semantic_export.rs)
-              (vendored-artifact . contracts/mylisp-cml-export.wsm)
+              (vendored-artifact . contracts/mylisp-cml-export.lisp)
               (authority . compiler-middle-end)))
  (required-fields
   . (contract-identity
@@ -27,7 +27,7 @@
      content-digest))
  (first-vertical-slice
   . ((program-shape . named-def-plus-recursion)
-     (form-ids . (0001 0003 0007 0010 0011 1001))
+     (form-ids . (001 101 110 0010 0011 01011))
      (forms . (quote eq cond lambda define subtraction))
      (evidence . (tests/semantic_export_slice1_test.rs))
      (note . "count-down through C path; digest soft-pinned until producer file is byte-vendored from a live cml-export run")))
