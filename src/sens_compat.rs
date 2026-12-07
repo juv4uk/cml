@@ -7,9 +7,9 @@
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[repr(transparent)]
-pub struct LegacySid8(u8);
+pub struct LegacyByteToken(u8);
 
-impl LegacySid8 {
+impl LegacyByteToken {
     /// Construct the old transport byte from exactly eight source bits.
     /// This preserves bytes for legacy serialization only; it grants no role.
     pub const fn from_binary_literal(bits: &str) -> Self {
@@ -39,25 +39,25 @@ impl LegacySid8 {
 }
 
 /// Legacy internal spelling. Not re-exported by SENS.
-pub type Sid8 = LegacySid8;
+pub type Sid8 = LegacyByteToken;
 /// Legacy internal spelling. Not re-exported by SENS.
-pub type Sens8 = LegacySid8;
+pub type Sens8 = LegacyByteToken;
 
 /// Parse a historical byte token without assigning it domain meaning.
 #[macro_export]
 macro_rules! sid {
-    ($bits:literal) => {{ $crate::sens_compat::LegacySid8::from_binary_literal(stringify!($bits)) }};
+    ($bits:literal) => {{ $crate::sens_compat::LegacyByteToken::from_binary_literal(stringify!($bits)) }};
 }
 
 /// Historical spelling for the same CML-local byte carrier.
 #[macro_export]
 macro_rules! sens {
-    ($bits:literal) => {{ $crate::sens_compat::LegacySid8::from_binary_literal(stringify!($bits)) }};
+    ($bits:literal) => {{ $crate::sens_compat::LegacyByteToken::from_binary_literal(stringify!($bits)) }};
 }
 
 #[cfg(test)]
 mod tests {
-    use super::LegacySid8;
+    use super::LegacyByteToken;
 
     #[test]
     fn historical_macros_preserve_exact_bits_without_domain_promotion() {
@@ -65,18 +65,18 @@ mod tests {
         let sens = crate::sens!(01011001);
         assert_eq!(sid.packed_byte(), 0b01011001);
         assert_eq!(sid, sens);
-        assert_eq!(LegacySid8::from_binary_literal("00000001").packed_byte(), 1);
+        assert_eq!(LegacyByteToken::from_binary_literal("00000001").packed_byte(), 1);
     }
 
     #[test]
     #[should_panic(expected = "exactly eight bits")]
     fn rejects_wrong_width_in_legacy_literal() {
-        let _ = LegacySid8::from_binary_literal("001");
+        let _ = LegacyByteToken::from_binary_literal("001");
     }
 
     #[test]
     #[should_panic(expected = "only 0 or 1")]
     fn rejects_non_binary_legacy_literal() {
-        let _ = LegacySid8::from_binary_literal("0000000x");
+        let _ = LegacyByteToken::from_binary_literal("0000000x");
     }
 }
