@@ -30,7 +30,7 @@ exact binary word + exact domain + admitted/proved law
 |---|---|---|
 | CML `external/sens` gitlink | `d0787a40fcea36501747732aa61b6de19fe29c70` | Фактичний build-source та supported-pin |
 | SENS `language-contract.lisp` на цьому pin | `6649ad418e75dd74a64b4c911a7f140a31979443` | Contract 11.8, не Contract 12.0 |
-| SENS `main` на 2026-12-07 | `dd33aaef44e1a045b118de802796f10ac4915bf2` | Поточний upstream snapshot для перевірки drift |
+| SENS `main` на 2026-12-07 | `463209a45d6a6f786063d77b714b0ae6cd34a165` | Поточний upstream snapshot для перевірки drift |
 | SENS Contract 12.0 | `c0732b6403dfaf653415d3b13de94ad35a11202c` | Чинна семантична authority |
 
 Отже, root build CML і загальна supported-pin декларація поки спираються на SENS Contract 11.8. Це не скасовує окремих успішних Contract 12.0 witness-ів, але не дозволяє називати всю CML production-площину сумісною з Contract 12.0. Не пересувайте build-source/supported-pin лише заради актуального SHA: спочатку потрібні API-сумісність, повна збірка та parity-докази.
