@@ -23,7 +23,7 @@ pub fn is_canon_form(name: &str, upper: &[&str], exact: &[&str]) -> bool {
 /// generated from my-lisp's authoritative registry. The compiler may choose
 /// a mechanism for a known ID, but it does not get to invent identity from a
 /// human-facing spelling.
-pub fn callable_semantic_id(name: &str) -> Option<sens::CoreDomainIdentity> {
+pub fn callable_semantic_id(name: &str) -> Option<sens::DomainIdentity> {
     // Structural forms are resolved by the parser/lowering rules above the
     // ordinary callable layer; they must never be reclassified as function
     // values merely because they also have registry surfaces.
@@ -40,11 +40,17 @@ pub fn callable_semantic_id(name: &str) -> Option<sens::CoreDomainIdentity> {
     // a second callable allowlist. Exact Unicode names are tried first; the
     // ASCII-lowercase fallback preserves ordinary Lisp case-insensitivity for
     // English surfaces without changing Ukrainian/Sanskrit identity.
+    // SENS повертає `CoreDomainIdentity` (тотожність викличної операції), а
+    // `Ir::Sid`/`Expr::Sid` тримають `DomainIdentity` (універсальну доменну).
+    // SENS надає `impl From<CoreDomainIdentity> for DomainIdentity`, тож
+    // конвертуємо на межі — це дешевше й безпечніше за зміну 67 місць.
     sens::semantic_registry_export::semantic_id_for_admitted_surface(name)
+        .map(sens::DomainIdentity::from)
         .or_else(|| {
             let folded = name.to_ascii_lowercase();
             (folded != name).then(|| {
                 sens::semantic_registry_export::semantic_id_for_admitted_surface(&folded)
+                    .map(sens::DomainIdentity::from)
             })?
         })
         .or_else(|| {
@@ -59,12 +65,13 @@ pub fn callable_semantic_id(name: &str) -> Option<sens::CoreDomainIdentity> {
                 .find_map(|(trad, reg)| (name.eq_ignore_ascii_case(trad)).then_some(*reg))
                 .and_then(|reg| {
                     sens::semantic_registry_export::semantic_id_for_admitted_surface(reg)
+                        .map(sens::DomainIdentity::from)
                 })
         })
 }
 
 /// Map an admitted semantic ID to its canonical uppercase target builtin name.
-pub fn canonical_builtin_name(semantic_id: sens::CoreDomainIdentity) -> Option<&'static str> {
+pub fn canonical_builtin_name(semantic_id: sens::DomainIdentity) -> Option<&'static str> {
     CANON_BUILTIN_NAMES
         .iter()
         .find_map(|(id, name)| (*id == semantic_id).then_some(*name))
@@ -74,19 +81,19 @@ pub fn canonical_builtin_name(semantic_id: sens::CoreDomainIdentity) -> Option<&
 pub fn find_operation_by_surface(name: &str) -> Option<&'static CanonOperation> {
     let id = callable_semantic_id(name).or_else(|| {
         if is_canon_form(name, CANON_QUOTE_UPPER, CANON_QUOTE_EXACT) {
-            Some(sens::CoreDomainIdentity::D3(sens::Bija3::from_word(
+            Some(sens::DomainIdentity::D3(sens::Bija3::from_word(
                 sens::Bit3::new(0b001).unwrap(),
             )))
         } else if is_canon_form(name, CANON_COND_UPPER, CANON_COND_EXACT) {
-            Some(sens::CoreDomainIdentity::D3(sens::Bija3::from_word(
+            Some(sens::DomainIdentity::D3(sens::Bija3::from_word(
                 sens::Bit3::new(0b110).unwrap(),
             )))
         } else if is_canon_form(name, CANON_LAMBDA_UPPER, CANON_LAMBDA_EXACT) {
-            Some(sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(
+            Some(sens::DomainIdentity::D4(sens::CoreD4::from_word(
                 sens::Bit4::new(0b0010).unwrap(),
             )))
         } else if is_canon_form(name, CANON_DEFINE_UPPER, CANON_DEFINE_EXACT) {
-            Some(sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(
+            Some(sens::DomainIdentity::D4(sens::CoreD4::from_word(
                 sens::Bit4::new(0b0011).unwrap(),
             )))
         } else if is_canon_form(name, CANON_DEFMACRO_UPPER, CANON_DEFMACRO_EXACT) {
@@ -105,7 +112,7 @@ pub fn find_operation_by_surface(name: &str) -> Option<&'static CanonOperation> 
 }
 
 /// Find the full machine-readable Canon operation entry by semantic ID.
-pub fn find_operation_by_id(semantic_id: sens::CoreDomainIdentity) -> Option<&'static CanonOperation> {
+pub fn find_operation_by_id(semantic_id: sens::DomainIdentity) -> Option<&'static CanonOperation> {
     CANON_OPERATIONS_TABLE
         .iter()
         .find(|op| op.semantic_id == semantic_id)
@@ -120,9 +127,9 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
     let mut seen = HashSet::new();
 
     fn record(
-        sid: sens::CoreDomainIdentity,
-        ids: &mut Vec<sens::CoreDomainIdentity>,
-        seen: &mut HashSet<sens::CoreDomainIdentity>,
+        sid: sens::DomainIdentity,
+        ids: &mut Vec<sens::DomainIdentity>,
+        seen: &mut HashSet<sens::DomainIdentity>,
     ) {
         if seen.insert(sid) {
             ids.push(sid);
@@ -131,13 +138,13 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
 
     fn walk(
         ir: &Ir,
-        ids: &mut Vec<sens::CoreDomainIdentity>,
-        seen: &mut HashSet<sens::CoreDomainIdentity>,
+        ids: &mut Vec<sens::DomainIdentity>,
+        seen: &mut HashSet<sens::DomainIdentity>,
     ) {
         match ir {
             Ir::Quote(_) => {
                 record(
-                    sens::CoreDomainIdentity::D3(sens::Bija3::from_word(
+                    sens::DomainIdentity::D3(sens::Bija3::from_word(
                         sens::Bit3::new(0b001).unwrap(),
                     )),
                     ids,
@@ -146,7 +153,7 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
             }
             Ir::Cond { branches } => {
                 record(
-                    sens::CoreDomainIdentity::D3(sens::Bija3::from_word(
+                    sens::DomainIdentity::D3(sens::Bija3::from_word(
                         sens::Bit3::new(0b110).unwrap(),
                     )),
                     ids,
@@ -159,7 +166,7 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
             }
             Ir::Lambda { body, .. } => {
                 record(
-                    sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(
+                    sens::DomainIdentity::D4(sens::CoreD4::from_word(
                         sens::Bit4::new(0b0010).unwrap(),
                     )),
                     ids,
@@ -169,7 +176,7 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
             }
             Ir::Def { value, .. } => {
                 record(
-                    sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(
+                    sens::DomainIdentity::D4(sens::CoreD4::from_word(
                         sens::Bit4::new(0b0011).unwrap(),
                     )),
                     ids,
