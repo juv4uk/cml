@@ -2900,8 +2900,17 @@ impl Emitter {
         }
     }
 
-    /// Emit a variadic List primitive: (list) -> NIL, (list a b c) -> (a b c)
-    /// Builds the list right-to-left using wsm_cons.
+    /// Execute semantic 1017 (exact-Q <=) for the bounded fixnum domain.
+    ///
+    /// Попередній доккоментар тут описував «variadic List primitive» з
+    /// `wsm_cons` — функцію, якої в цьому файлі немає. Тобто коментар
+    /// документував інший код і вводив в оману щодо того, що робить ця
+    /// функція.
+    #[allow(dead_code)]
+    // Недосяжна: x86-бекенд відкидає `Ir::Sid` через `LegacyIdentityForbidden`,
+    // тому ці операції до нього не доходять. Позначено явно, щоб наявність
+    // функції не створювала враження, що шлях існує. Контракт для них каже
+    // `x86_freestanding . "unsupported"` — і він правий.
     fn emit_exact_q_le(&mut self, args: &[Ir]) -> Result<(), CompileError> {
         debug_assert_eq!(args.len(), 2);
         self.emit_ir(&args[0])?;
@@ -2961,6 +2970,11 @@ impl Emitter {
     }
 
     /// Execute semantic 1019 (exact-Q <) for the bounded fixnum domain.
+    #[allow(dead_code)]
+    // Недосяжна: x86-бекенд відкидає `Ir::Sid` через `LegacyIdentityForbidden`,
+    // тому ці операції до нього не доходять. Позначено явно, щоб наявність
+    // функції не створювала враження, що шлях існує. Контракт для них каже
+    // `x86_freestanding . "unsupported"` — і він правий.
     fn emit_exact_q_lt(&mut self, args: &[Ir]) -> Result<(), CompileError> {
         debug_assert_eq!(args.len(), 2);
         self.emit_ir(&args[0])?;
@@ -3020,6 +3034,11 @@ impl Emitter {
     }
 
     /// Execute semantic 1018 (exact-Q >=) for the bounded fixnum domain.
+    #[allow(dead_code)]
+    // Недосяжна: x86-бекенд відкидає `Ir::Sid` через `LegacyIdentityForbidden`,
+    // тому ці операції до нього не доходять. Позначено явно, щоб наявність
+    // функції не створювала враження, що шлях існує. Контракт для них каже
+    // `x86_freestanding . "unsupported"` — і він правий.
     fn emit_exact_q_ge(&mut self, args: &[Ir]) -> Result<(), CompileError> {
         debug_assert_eq!(args.len(), 2);
         self.emit_ir(&args[0])?;
@@ -3079,6 +3098,11 @@ impl Emitter {
     }
 
     /// Inline checked fixnum addition or subtraction.
+    #[allow(dead_code)]
+    // Недосяжна: x86-бекенд відкидає `Ir::Sid` через `LegacyIdentityForbidden`,
+    // тому ці операції до нього не доходять. Позначено явно, щоб наявність
+    // функції не створювала враження, що шлях існує. Контракт для них каже
+    // `x86_freestanding . "unsupported"` — і він правий.
     fn emit_arithmetic(
         &mut self,
         operation: X86ArithmeticKind,
@@ -3151,6 +3175,11 @@ impl Emitter {
     }
 
     /// Inline signed integer quotient through hardware idivq.
+    #[allow(dead_code)]
+    // Недосяжна: x86-бекенд відкидає `Ir::Sid` через `LegacyIdentityForbidden`,
+    // тому ці операції до нього не доходять. Позначено явно, щоб наявність
+    // функції не створювала враження, що шлях існує. Контракт для них каже
+    // `x86_freestanding . "unsupported"` — і він правий.
     fn emit_quotient(&mut self, args: &[Ir]) -> Result<(), CompileError> {
         let ok_label = self.allocate_label();
         let fail_label = self.allocate_label();
@@ -3229,6 +3258,11 @@ impl Emitter {
     }
 
     /// Inline non-negative integer mod through hardware divq.
+    #[allow(dead_code)]
+    // Недосяжна: x86-бекенд відкидає `Ir::Sid` через `LegacyIdentityForbidden`,
+    // тому ці операції до нього не доходять. Позначено явно, щоб наявність
+    // функції не створювала враження, що шлях існує. Контракт для них каже
+    // `x86_freestanding . "unsupported"` — і він правий.
     fn emit_mod(&mut self, args: &[Ir]) -> Result<(), CompileError> {
         let ok_label = self.allocate_label();
         let fail_label = self.allocate_label();
