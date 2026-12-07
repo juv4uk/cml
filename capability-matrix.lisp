@@ -73,7 +73,23 @@
           . ((tier-1-conformance . "tests/conformance_test.rs: 35 fixtures selected, 32 checked, 3 skipped")
              (def-letrec . "evidence/length/")
              (equal? . "cml_equal subroutine verified")
-             (defmacro . "macro expansion verified")))))
+             (defmacro . "macro expansion verified")))
+         ; Заяви цього бекенда, що розійшлися з кодом. Статуси НЕ змінені: для
+         ; кожного потрібен рантайм-свідок або рішення власника, а не лише
+         ; емісійний шлях.
+         (known-stale-claims
+          . ((lambda-variadic . ((declared . unsupported)
+                                 (code . "src/compiler.rs:737-755 — гілка Params::Variadic біндить rest-список з R0, гейта немає")
+                                 (why-not-changed . "немає тесту, що виконує variadic-лямбду на fpga")))
+             (lambda-bare-symbol-params . ((declared . unsupported)
+                                           (code . "src/compiler.rs:756-760 — гілка Params::AllRest; (lambda args …) лоуериться сюди")
+                                           (why-not-changed . "емісія є, виконання на fpga не доведене")))
+             (error-kind-parse . ((declared . unsupported)
+                                  (code . "src/parser.rs:66-71 — префікс `Parse: ` дає reader, спільний для ВСІХ бекендів")
+                                  (why-not-changed . "це frontend-рівень, не per-backend властивість; місце таких ключів — global-admission")))
+             (fixture-count . ((declared . "35 fixtures selected, 32 checked, 3 skipped")
+                               (code . "у пінованому external/sens@d0787a40 — 32 tier-1 фікстури, не 35")
+                               (why-not-changed . "число прив'язане до рухомого upstream; має рахуватися від SHA піна")))))))
 
      (c-backend
       . ((contract . (2 1))
