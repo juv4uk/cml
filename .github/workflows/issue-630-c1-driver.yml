@@ -23,7 +23,7 @@ jobs:
   focused:
     if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     # CPU-only selfhost proof: keep it on GitHub-hosted CPU, not the disabled GPU runner.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       CARGO_BUILD_JOBS: "2"

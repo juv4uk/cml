@@ -48,7 +48,7 @@ jobs:
       matrix:
         clean_run: [1, 2]
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       WSM_NUCLEUS_ASM: ${{ github.workspace }}/wsm-my-lisp/asm/nucleus.s
@@ -691,7 +691,7 @@ jobs:
 
   compare-two-clean-runs:
     needs: c2-executable
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Download the two 30-day evidence bundles
         uses: actions/download-artifact@v4
