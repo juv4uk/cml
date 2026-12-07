@@ -603,7 +603,7 @@ mod sid8_identity_tests {
     #[test]
     fn exact_bare_eight_bit_binary_token_parses_as_typed_sid8() {
         let exprs = parse("00000101").expect("exact bare SID8 must parse");
-        assert_eq!(exprs, vec![Expr::Sid(sens::sid!(00000101))]);
+        assert_eq!(exprs, vec![Expr::Sid(crate::sid!(00000101))]);
     }
 
     #[test]
