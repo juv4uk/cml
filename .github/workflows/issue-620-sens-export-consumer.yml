@@ -28,7 +28,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      # Hosted native Rust semantics; Guix-pure reproducibility remains UNVERIFIED.
+      # CML production still compiles against its independent SENS 11.8 pin.
+      # The observed-current SENS 12.0 source is materialized separately below.
       - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
         with:
           components: rustfmt
@@ -37,18 +38,37 @@ jobs:
           SENS_READ_TOKEN: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}
         run: test -n "$SENS_READ_TOKEN"
 
-      - name: Checkout CML with pinned SENS
+      - name: Checkout CML with supported SENS build pin
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           token: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}
           submodules: true
 
-      - name: Verify full-export SENS pin
+      - name: Verify independent SENS revision channels
+        id: sens-channels
+        shell: bash
         run: |
-          pin="$(git -C external/sens rev-parse HEAD)"
-          grep -Fq "(build-source-sha . \"$pin\")" upstream-revisions.lisp
-          grep -Fq "(supported-pin-sha . \"$pin\")" upstream-revisions.lisp
-          grep -Eq '\(observed-current-sha \. "[0-9a-f]{40}"\)' upstream-revisions.lisp
+          set -euo pipefail
+          build_pin="$(git -C external/sens rev-parse HEAD)"
+          supported_pin="$(sed -n 's/^[[:space:]]*(supported-pin-sha \. "\\([0-9a-f]\\{40\\}\\)").*/\\1/p' upstream-revisions.lisp)"
+          observed_sha="$(sed -n 's/^[[:space:]]*(observed-current-sha \. "\\([0-9a-f]\\{40\\}\\)").*/\\1/p' upstream-revisions.lisp)"
+          test -n "$build_pin"
+          test "$build_pin" = "$supported_pin"
+          [[ "$observed_sha" =~ ^[0-9a-f]{40}$ ]]
+          grep -Fq "const OBSERVED_CURRENT_SENS_SHA: &str = \"$observed_sha\";" tests/observed_current_sens_export_drift_test.rs
+          echo "observed_sha=$observed_sha" >> "$GITHUB_OUTPUT"
+          echo "SENS_BUILD_SOURCE_SHA=$build_pin"
+          echo "SENS_OBSERVED_CURRENT_SHA=$observed_sha"
+
+      - name: Fetch exact observed-current SENS in an isolated worktree
+        env:
+          OBSERVED_SHA: ${{ steps.sens-channels.outputs.observed_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C external/sens fetch --no-tags origin "$OBSERVED_SHA"
+          git -C external/sens worktree add --detach "$RUNNER_TEMP/sens-observed-current" "$OBSERVED_SHA"
+          test "$(git -C "$RUNNER_TEMP/sens-observed-current" rev-parse HEAD)" = "$OBSERVED_SHA"
 
       - name: Install repository-pinned Zig 0.16.0 required by SENS build.rs
         shell: bash
@@ -65,21 +85,28 @@ jobs:
           echo "$RUNNER_TEMP/zig-x86_64-linux-0.16.0" >> "$GITHUB_PATH"
           echo "ZIG=$zig_bin" >> "$GITHUB_ENV"
 
-      - name: Produce compiler-semantic-input v1 from the exact supported SENS pin
-        working-directory: external/sens
-        run: |
-          pin="$(git rev-parse HEAD)"
-          grep -Fq "(build-source-sha . \"$pin\")" ../../upstream-revisions.lisp
-          grep -Fq "(supported-pin-sha . \"$pin\")" ../../upstream-revisions.lisp
-          cargo fetch --locked
-          cargo run --quiet --locked -p xtask -- compiler-export > "$RUNNER_TEMP/pinned-sens-compiler-export.lisp"
-          test -s "$RUNNER_TEMP/pinned-sens-compiler-export.lisp"
-          grep -Fq "(schema . compiler-semantic-input/1)" "$RUNNER_TEMP/pinned-sens-compiler-export.lisp"
-          grep -Fq "(contract . 12.0)" "$RUNNER_TEMP/pinned-sens-compiler-export.lisp"
+      - name: Install observed-current SENS Rust 1.99.0 toolchain
+        run: rustup toolchain install 1.99.0 --profile minimal --component clippy --component rustfmt --no-self-update
 
-      - name: Admit all nine roles from the exact pinned Contract 12 export
+      - name: Produce compiler-semantic-input v1 from exact observed-current SENS 12.0
+        working-directory: ${{ runner.temp }}/sens-observed-current
         env:
-          CML_PINNED_SENS_COMPILER_EXPORT: ${{ runner.temp }}/pinned-sens-compiler-export.lisp
+          OBSERVED_SHA: ${{ steps.sens-channels.outputs.observed_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$(git rev-parse HEAD)"
+          test "$pin" = "$OBSERVED_SHA"
+          cargo +1.99.0 fetch --locked
+          cargo +1.99.0 run --quiet --locked -p xtask -- compiler-export > "$RUNNER_TEMP/observed-current-sens-compiler-export.lisp"
+          test -s "$RUNNER_TEMP/observed-current-sens-compiler-export.lisp"
+          grep -Fq "(schema . compiler-semantic-input/1)" "$RUNNER_TEMP/observed-current-sens-compiler-export.lisp"
+          grep -Fq "(contract . 12.0)" "$RUNNER_TEMP/observed-current-sens-compiler-export.lisp"
+          grep -Fq "(revision . \"$OBSERVED_SHA\")" "$RUNNER_TEMP/observed-current-sens-compiler-export.lisp"
+
+      - name: Parse observed-current export and prove it remains blocked by the 11.8 production pin
+        env:
+          CML_PINNED_SENS_COMPILER_EXPORT: ${{ runner.temp }}/observed-current-sens-compiler-export.lisp
         run: cargo test -j 1 -p cml --test observed_current_sens_export_drift_test -- --ignored --nocapture --test-threads=1
 
       - name: Focused formatting
@@ -101,7 +128,7 @@ jobs:
           
           cargo test -j 1 -p cml --lib sens_rich_bridge::tests -- --nocapture --test-threads=1
 
-      - name: Real pinned exporter round-trip
+      - name: Supported-pin 11.8 exporter round-trip
         run: >-
           
           cargo test -j 1 -p cml --test sens_compiler_export_consumer_test -- --nocapture --test-threads=1
