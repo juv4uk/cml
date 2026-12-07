@@ -198,10 +198,23 @@ pub fn analyze_expr(expr: &Expr) -> Result<(), SemanticError> {
 
 fn analyze_quoted(expr: &Expr) -> Result<(), SemanticError> {
     match expr {
-        // A quoted string is data like any other quoted literal -- both
-        // backends represent Ir::String/Quoted::Str (c_backend.rs's
-        // TAG_STRING, compiler.rs's LOADSYM representational substitution),
-        // so this no longer needs rejecting ahead of lowering.
+        // A quoted string is NOT data like any other quoted literal.
+        //
+        // Попередній коментар тут стверджував, що «обидва бекенди
+        // представляють Ir::String/Quoted::Str» і посилався на TAG_STRING у
+        // c_backend.rs. Це фактично неправда: c_backend.rs:1270 робить
+        // `Quoted::Str(s) => mk_sym(...)`, а compiler.rs:621 — `LOADSYM`.
+        // Тобто рядок під quote тихо стає СИМВОЛОМ в обох, а не рядком.
+        //
+        // x86-freestanding таку форму відхиляє (x86_freestanding.rs:1513,
+        // «Do not silently collapse … into a symbol»), і саме так вимагає
+        // docs/heterogeneous-backends.md:96 — fail-closed з типізованою
+        // помилкою, а не мовчазний допуск.
+        //
+        // Прогалина відома й задокументована в capability-matrix.lisp
+        // (known-stale-claims → quoted-string). Вона НЕ закрита: щоб її
+        // закрити, треба або відхиляти Quoted::Str, або перевести обидва
+        // бекенди на справжнє рядкове представлення.
         Expr::List(list) => list.iter().try_for_each(analyze_quoted),
         Expr::DottedList(list, tail) => {
             list.iter().try_for_each(analyze_quoted)?;
