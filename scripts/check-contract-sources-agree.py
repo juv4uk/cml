@@ -77,6 +77,30 @@ def main() -> int:
                 "а compatibility заявляє `unsupported`"
             )
 
+    # 2b. Якщо матриця в global-admission записує можливість як partial/supported,
+    #     compatibility не може заявляти її як unsupported. Саме це розійшлося
+    #     на три місяці для 5.0 і 6.0.
+    for matrix_label, compat_label in (
+        ("reader-decimal-comma-5.0", "contract-5.0-decimal-separator"),
+        ("canon-binder-reservation-6.0", "contract-6.0-canon-reservation"),
+        ("reader-apostrophe-4.0", "contract-4.0-reader"),
+    ):
+        try:
+            matrix_status = status_of(matrix, matrix_label)
+        except SystemExit:
+            continue
+        if matrix_status == "unsupported":
+            continue
+        try:
+            compat_status = status_of(compat, compat_label)
+        except SystemExit:
+            continue
+        if compat_status == "unsupported":
+            failures.append(
+                f"{compat_label}: матриця каже `{matrix_status}`, "
+                f"а compatibility заявляє `unsupported`"
+            )
+
     # 3. Кожна часткова заявка мусить містити `partial`, інакше вона
     #    мовчки піднімає авторитет (правило contract_claim_authority_test.rs).
     for label in (
