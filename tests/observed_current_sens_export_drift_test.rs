@@ -18,7 +18,7 @@ const OBSERVED_CURRENT_SENS_SHA: &str = "229ebbe06e8ea04b2d2bca485eda1b680c331f1
 // Дрейф, який цей тест ловить, існує: observed `229ebbe0` != supported `a1438816`.
 #[test]
 #[ignore = "requires the exact observed-current SENS compiler export supplied by its dedicated CI workflow"]
-fn observed_current_contract_12_export_parses_but_is_not_admitted_by_the_11_8_supported_pin() {
+fn observed_current_contract_12_export_parses_but_is_not_admitted_when_pinned_nucleus_digest_differs() {
     let export_path = std::env::var("CML_OBSERVED_CURRENT_SENS_COMPILER_EXPORT")
         .expect("workflow must provide the exact observed-current SENS compiler export");
     let text = fs::read_to_string(export_path)
