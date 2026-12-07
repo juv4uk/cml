@@ -2,8 +2,8 @@
 
 ## Негайний checkpoint: Contract 12 як ціль · 2026-12-07
 
-- **Нормативна влада:** SENS Contract 12.0, blob `c0732b6403dfaf653415d3b13de94ad35a11202c`; observed-current = SENS `a78e1e92db64d5c0e6920a7c0f86937beeed1c31`. CML `contracts/my-lisp/language-contract.lisp` і SENS root `language-contract.lisp` мають однаковий blob `1f4a1bb167c518b31c735249b2a05834c6cb254d`.
-- **Розділені revision channels:** build-source, supported-pin і gitlink `external/sens` нині на SENS 11.8, SHA `d0787a40fcea36501747732aa61b6de19fe29c70`; observed-current лишається на Contract 12.0, SHA `a78e1e92db64d5c0e6920a7c0f86937beeed1c31`. Це тимчасова збірна база, а не зміна нормативної мовної цілі й не заява про підтримку Contract 12.
+- **Нормативна влада:** SENS Contract 12.0, blob `c0732b6403dfaf653415d3b13de94ad35a11202c`; observed-current = SENS `a1438816cd3fa4490e592a69dcc2b9084f68d960`. CML `contracts/my-lisp/language-contract.lisp` і SENS root `language-contract.lisp` мають однаковий blob `1f4a1bb167c518b31c735249b2a05834c6cb254d`.
+- **Розділені revision channels:** build-source, supported-pin і gitlink `external/sens` нині на SENS 11.8, SHA `d0787a40fcea36501747732aa61b6de19fe29c70`; observed-current лишається на Contract 12.0, SHA `a1438816cd3fa4490e592a69dcc2b9084f68d960`. Це тимчасова збірна база, а не зміна нормативної мовної цілі й не заява про підтримку Contract 12.
 - **Інвентарний export синхронізовано:** SENS `sens-cml-export.contract` і CML `contracts/mylisp-cml-export.lisp` мають blob `85b733c304177fb040153fadeb24fc5854cd8793`; схема `cml-export-1`, версія 6.0, digest `c016086d58cbd33b`. Це лише surface/role inventory, не Contract 12 semantic intake. CML #701 і SENS coordination PR #6510 (`ce4bb49`) уже злиті.
 - **Typed compiler intake:** producer/consumer лишаються на `compiler-semantic-input/1`, нині вузько D3/D4 (9 запитів) із SENS law/proof/authority та окремою CML mechanism verification. PR #665 названий `/2`, але diff усе ще реалізує `/1`; не зливати й не називати v2.
 - **C2/toolchain перевірка:** `Cargo.lock` синхронізовано з pinned SENS 11.8 (`sens 0.41.0` + `serde`); workflow встановлює CML Rust 1.88, SENS Rust 1.99 і Zig 0.16. Найновіший C2 run `47734137805` стартував на кодовому SHA `a0bfcea5`; D1 replay `47734023184` і diagnostic audit `47734023277` стартували на `12830c17`. На момент checkpoint C2 та D1 ще `in_progress`; audit має окремий статус, він не є production build. **PASS не заявлено**.
@@ -13,7 +13,7 @@
 
 ## Синхронізація SENS main → CML · 2026-12-07
 
-- **Поточний розподіл пінів (2026-12-07):** build-source/supported-pin/gitlink — `d0787a40fcea36501747732aa61b6de19fe29c70` (SENS 11.8, тимчасова збірна база); observed-current — `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` (SENS Contract 12.0). Спроба збирати CML без порту на 12.0 була скасована; 12.0 лишається нормативною ціллю.
+- **Поточний розподіл пінів (2026-12-07):** build-source/supported-pin/gitlink — `d0787a40fcea36501747732aa61b6de19fe29c70` (SENS 11.8, тимчасова збірна база); observed-current — `a1438816cd3fa4490e592a69dcc2b9084f68d960` (SENS Contract 12.0). Спроба збирати CML без порту на 12.0 була скасована; 12.0 лишається нормативною ціллю.
 - **Причина відкату:** на 12.0 зникли `sens::sid!`, `sens::sens!`, типи `Sid8`/`Sens8` (203 рядки в `src/` і `build.rs`), а `lib/surface/semantic-registry.lisp` став заглушкою 919 байтів, на якій падає `build.rs:767`. Порт — окрема робота, що потребує Rust-тулчейну.
 - Перевірені незмінні upstream blobs: Contract 12.0 `c0732b6403dfaf653415d3b13de94ad35a11202c`, root authority `1f4a1bb167c518b31c735249b2a05834c6cb254d`, `sens-cml-export.contract` `85b733c304177fb040153fadeb24fc5854cd8793`, compiler nucleus `1beb73e7bce4543cffeb047e79552a169be77a10`.
 - CML compiler consumer лишається на `compiler-semantic-input/1`: 9 запитів, D3/D4, SENS law/proof/authority та окремо перевірений CML mechanism. Це вузький compiler nucleus, не повна реалізація всіх доменів.
