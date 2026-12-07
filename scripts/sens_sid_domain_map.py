@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""Генерує карту «8-бітний літерал CML → координата в драбині доменів SENS».
+"""Generate a conservative candidate map from legacy byte tokens to SENS domains.
 
-**Навіщо.** Агенти вжеdvічі робили висновок «координати немає», перевіривши лише
-плоский реєстр (`semantic-registry.flat.lisp`) — проєкцію для зовнішніх
-споживачів. Джерело істини — `lib/domains/d1..d11.lisp`. Ця карта будується **з
-драбини**, а не з проєкції, і сама знаходить відповідники за `en`-назвою.
+This is an inventory aid only. It does not rewrite tokens, admit callables, or
+grant backend mechanism permission. For each old byte, collect every historic
+surface alias from the flat registry, then find all exact coordinates matching
+any alias in SENS lib/domains. If aliases point to multiple coordinates, keep
+the conflict visible.
 
-**Чому скрипт, а не таблиця.** Вписана таблиця старіє за години: код мігрують
-кілька агентів одночасно. Скрипт читає поточний стан і дає той самий результат
-на будь-якому коміті.
+The scanner recognises both upstream-qualified and CML-local macro paths:
+sens::sid!, sens::sens!, crate::sid!, crate::sens!, cml::sid!, cml::sens!,
+and unqualified sid!/sens!. The path changed during carrier isolation, but
+the legacy literals must remain visible in the inventory.
 
-Використання:
+Usage:
+    python3 scripts/sens_sid_domain_map.py
+    python3 scripts/sens_sid_domain_map.py --tsv docs/sid-domain-map.tsv
 
-    python3 scripts/sens_sid_domain_map.py            # таблиця у stdout
-    python3 scripts/sens_sid_domain_map.py --tsv FILE # записати
-
-Потрібен клон SENS: `$SENS_CLONE`, `external/sens` або сусідній `../sens`.
+SENS clone lookup: SENS_CLONE, external/sens, or ../sens.
 """
+
 from __future__ import annotations
 
 import os
@@ -26,86 +28,153 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LITERAL = re.compile(r"sens::(?:sid|sens)!\(([01]+)\)")
+
+LITERAL = re.compile(
+    r"(?:[A-Za-z_][A-Za-z0-9_]*::)*(?:sid|sens)!\s*\(\s*([01]{8})\s*\)"
+)
+LEGACY_ROW = re.compile(r"^\s*\(([01]{8})\s")
+DOMAIN_ROW = re.compile(r"^\s*\(([01]{1,11})\s")
+PROJECTION = re.compile(r"\((en|ук|укр|sa|san|LISP|sym)\s+([^()]*)\)")
 
 
 def find_sens() -> Path | None:
     env = os.environ.get("SENS_CLONE")
-    for cand in ([Path(env)] if env else []) + [ROOT / "external" / "sens",
-                                                ROOT.parent / "sens"]:
-        if (cand / ".git").exists():
-            return cand
+    candidates = ([Path(env)] if env else []) + [
+        ROOT / "external" / "sens",
+        ROOT.parent / "sens",
+    ]
+    for candidate in candidates:
+        if (candidate / ".git").exists():
+            return candidate
     return None
 
 
+def row_surfaces(line: str) -> set[str]:
+    """Read all textual aliases in the known language/symbol columns."""
+    values: set[str] = set()
+    for match in PROJECTION.finditer(line):
+        raw = match.group(2).strip()
+        if not raw or raw == "()":
+            continue
+        value = raw[1:-1] if raw.startswith('"') and raw.endswith('"') else raw
+        value = value.strip()
+        if value and value != "()":
+            values.add(value)
+    return values
+
+
 def cml_literals() -> set[str]:
+    """Unique eight-bit tokens across old and CML-local macro spellings."""
     found: set[str] = set()
-    for base in ("src", "tests"):
-        for path in (ROOT / base).rglob("*.rs"):
-            found |= set(LITERAL.findall(path.read_text(encoding="utf-8", errors="replace")))
+    for base in ("src", "tests", "examples", "benches"):
+        root = ROOT / base
+        if not root.exists():
+            continue
+        for path in root.rglob("*.rs"):
+            source = path.read_text(encoding="utf-8", errors="replace")
+            found.update(LITERAL.findall(source))
     return found
 
 
-def surfaces(sens: Path) -> dict[str, str]:
-    """8-бітний id → en-поверхня, з проєкції (вона й визначає нумерацію)."""
-    flat = sens / "lib/surface/semantic-registry.flat.lisp"
-    out: dict[str, str] = {}
+def legacy_surfaces(sens: Path) -> dict[str, set[str]]:
+    """Historic byte to alias set from the old flat row; not semantic authority."""
+    flat = sens / "lib" / "surface" / "semantic-registry.flat.lisp"
+    output: dict[str, set[str]] = {}
     for line in flat.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^\s*\(([01]{1,11})\s", line)
-        if not m:
-            continue
-        en = re.search(r"\(en ([^)]+)\)", line)
-        if en:
-            out[m.group(1)] = en.group(1).strip()
-    return out
+        match = LEGACY_ROW.match(line)
+        if match:
+            output[match.group(1)] = row_surfaces(line)
+    return output
 
 
-def ladder(sens: Path) -> dict[str, list[str]]:
-    """en-поверхня → координати в драбині доменів (джерело істини)."""
-    out: dict[str, list[str]] = {}
-    for path in sorted((sens / "lib/domains").glob("d*.lisp")):
-        dom = path.stem.upper()
+def domain_ladder(sens: Path) -> dict[str, set[str]]:
+    """Surface text to every exact coordinate found in the SENS domain ladder."""
+    output: dict[str, set[str]] = {}
+    domains = sens / "lib" / "domains"
+    for path in sorted(domains.glob("d*.lisp")):
+        domain = path.stem.upper()
         for line in path.read_text(encoding="utf-8").splitlines():
-            m = re.match(r"^\s*\(([01]+)\s", line)
-            if not m:
+            match = DOMAIN_ROW.match(line)
+            if not match:
                 continue
-            en = re.search(r"\(en ([^)]+)\)", line)
-            if en:
-                out.setdefault(en.group(1).strip(), []).append(f"{dom}:{m.group(1)}")
-    return out
+            coordinate = f"{domain}:{match.group(1)}"
+            for surface in row_surfaces(line):
+                output.setdefault(surface, set()).add(coordinate)
+    return output
 
 
 def main(argv: list[str]) -> int:
     sens = find_sens()
     if sens is None:
-        print("немає клону SENS ($SENS_CLONE, external/sens або ../sens)", file=sys.stderr)
+        print(
+            "SENS clone not found (SENS_CLONE, external/sens, or ../sens)",
+            file=sys.stderr,
+        )
         return 2
-    rev = subprocess.run(["git", "-C", str(sens), "rev-parse", "--short", "HEAD"],
-                         capture_output=True, text=True).stdout.strip()
 
-    surf, lad = surfaces(sens), ladder(sens)
-    rows = []
-    for lit in sorted(cml_literals()):
-        name = surf.get(lit)
-        cand = lad.get(name, []) if name else []
-        status = "готово" if len(cand) == 1 else ("рішення" if len(cand) > 1 else "не знайдено")
-        rows.append((lit, name or "—", "; ".join(cand) or "—", status))
+    revision = subprocess.run(
+        ["git", "-C", str(sens), "rev-parse", "--short", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if revision.returncode != 0:
+        print("could not determine SENS revision", file=sys.stderr)
+        return 2
 
-    lines = [f"# SENS {rev} — згенеровано scripts/sens_sid_domain_map.py",
-             "literal\ten\tcandidates\tstatus"]
-    lines += ["\t".join(r) for r in rows]
-    text = "\n".join(lines) + "\n"
+    legacy = legacy_surfaces(sens)
+    ladder = domain_ladder(sens)
+    rows: list[tuple[str, str, str, str]] = []
+
+    for literal in sorted(cml_literals()):
+        surfaces = legacy.get(literal, set())
+        candidates: set[str] = set()
+        for surface in surfaces:
+            candidates.update(ladder.get(surface, set()))
+
+        ordered = sorted(candidates)
+        status = (
+            "one candidate"
+            if len(ordered) == 1
+            else "decision required"
+            if len(ordered) > 1
+            else "no match"
+        )
+        rows.append(
+            (
+                literal,
+                "; ".join(sorted(surfaces)) or "—",
+                "; ".join(ordered) or "—",
+                status,
+            )
+        )
+
+    lines = [
+        f"# SENS {revision.stdout.strip()} — candidate map only; no admission or rewrite",
+        "legacy_byte\tlegacy_surfaces\tall_domain_candidates\tstatus",
+    ]
+    lines.extend("\t".join(row) for row in rows)
+    result = "\n".join(lines) + "\n"
 
     if "--tsv" in argv:
-        out = Path(argv[argv.index("--tsv") + 1])
-        out.write_text(text, encoding="utf-8")
-        print(f"записано {out} ({len(rows)} рядків)")
+        try:
+            index = argv.index("--tsv")
+            output = Path(argv[index + 1])
+        except (ValueError, IndexError):
+            print("--tsv requires an output path", file=sys.stderr)
+            return 2
+        output.write_text(result, encoding="utf-8")
+        print(f"wrote {output} ({len(rows)} literals)")
     else:
-        print(text, end="")
+        print(result, end="")
 
-    ready = sum(1 for r in rows if r[3] == "готово")
-    print(f"\n# готово: {ready}, рішення: {sum(1 for r in rows if r[3]=='рішення')}, "
-          f"не знайдено: {sum(1 for r in rows if r[3]=='не знайдено')}", file=sys.stderr)
+    one = sum(row[3] == "one candidate" for row in rows)
+    ambiguous = sum(row[3] == "decision required" for row in rows)
+    missing = sum(row[3] == "no match" for row in rows)
+    print(
+        f"\n# one candidate: {one}, decision required: {ambiguous}, no match: {missing}",
+        file=sys.stderr,
+    )
     return 0
 
 
