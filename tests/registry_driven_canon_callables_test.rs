@@ -410,10 +410,17 @@ fn unknown_canon_operations_fail_closed() {
     // canon-операцію. Твердження лишається тим самим: невідома для CML тотожність
     // мусить давати `None`, а не вигадану операцію.
 
-    assert_eq!(find_operation_by_id(sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11111111).unwrap()))), None);
+    assert_eq!(
+        find_operation_by_id(sens::DomainIdentity::D8(sens::CoreD8::from_word(
+            sens::Bit8::new(0b11111111).unwrap()
+        ))),
+        None
+    );
     assert_eq!(find_operation_by_surface("nonexistent-function-xyz"), None);
     assert_eq!(
-        cml::canon::canonical_builtin_name(sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11111111).unwrap()))),
+        cml::canon::canonical_builtin_name(sens::DomainIdentity::D8(sens::CoreD8::from_word(
+            sens::Bit8::new(0b11111111).unwrap()
+        ))),
         None
     );
     assert_eq!(cml::canon::callable_semantic_id("unknown-op"), None);

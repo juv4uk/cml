@@ -179,6 +179,4 @@ mod tests {
         };
         assert_eq!(items[1], CExpr::Symbol("reverse-onto".to_string()));
     }
-
-
 }
