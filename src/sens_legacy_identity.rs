@@ -113,9 +113,8 @@ pub fn legacy_slot_identity(slot: u8) -> Option<sens::CoreDomainIdentity> {
         0b00111001 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(
             sens::Bit6::new(0b101110).unwrap(),
         )),
-        0b01011001 => sens::CoreDomainIdentity::D9(sens::CoreD9::from_word(
-            sens::Bit9::new(0b110011111).unwrap(),
-        )),
+        // D9 is not represented by CoreDomainIdentity on the temporary 11.8 build pin.
+        // Do not coerce this slot to D3/D8; it remains unresolved until the API port.
         0b10011101 => sens::CoreDomainIdentity::D6(sens::CoreD6::from_word(
             sens::Bit6::new(0b001001).unwrap(),
         )),
