@@ -35,6 +35,14 @@ const BUILTIN_PROJECTIONS: &[(&str, &str)] = &[
     ("numeric-buffer-map", "NUMERIC-BUFFER-MAP"),
 ];
 
+/// Retired semantic IDs that must NEVER be active or recycled
+/// (e.g. 1153 for former RDTSC attribution).
+///
+/// Відновлено: commit `6b87531` («generate Canon identities from SENS Contract 12
+/// API») видалив це оголошення, але лишив вживання в `collect_surfaces_detailed`,
+/// через що `build.rs` не компілювався (`E0425: not found in this scope`).
+const RETIRED_SEMANTIC_IDS: &[&str] = &["1153"];
+
 /// Special forms are resolved through current SENS surfaces.
 /// DEFMACRO is reserved solely so it can be rejected; it has no identity.
 const DISPATCH_FORMS: &[(&str, &[&str])] = &[

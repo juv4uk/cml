@@ -191,7 +191,7 @@ source; this does not establish current Contract 12.0 source-lowering parity.
 
 CML pins SENS Contract 12.0 at `a1438816cd3fa4490e592a69dcc2b9084f68d960` on **all**
 channels — `build-source`, `supported-pin`, `observed-current` and the gitlink.
-Support for the 11.8 pin was blocked by owner decision on 2026-12-07, so the
+Support for the Contract 11.8 pin is closed: the owner blocked it on 2026-12-07 and the pin now stands on Contract 12.0, so the
 build is intentionally broken until the `Sid8` → `CoreDomainIdentity` migration
 completes (`docs/PIN-MOVE-CHECKLIST.md`);
 CML's global supported-language claim remains 2.0. Accordingly, this backend

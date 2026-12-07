@@ -231,7 +231,7 @@ Consumer runtime is `juv4uk/wsm-os-lisp main@92b6f5ea39c2e4988b500aab319bf775a76
 
 Поточна межа authority не змінювалася:
 - SENS `main` observed snapshot: `463209a45d6a6f786063d77b714b0ae6cd34a165`.
-- CML `external/sens` build-source та supported-pin — `d0787a40fcea36501747732aa61b6de19fe29c70` (SENS Contract 11.8, повернуто 2026-12-07); observed-current не підвищує supported compatibility.
+- CML `external/sens` build-source та supported-pin — `a1438816cd3fa4490e592a69dcc2b9084f68d960` (SENS **Contract 12.0**). Позицію на 11.8 `d0787a40` знято; observed-current не підвищує supported compatibility.
 - `compatibility.lisp`: claimed contract `(2 0)`, observed upstream `(12 0)`, status `upgrade-required`; Contract 12.0 source lowering не заявляється.
 - CML `src/sens_compiler_export.rs` споживає `compiler-semantic-input/1` для обмеженого current path (D3/D4); canonical SENS identity та role незалежно перевіряються проти pinned authority. Це не загальна заміна legacy AST/IR і не доказ повного Contract 12.0 cutover.
 

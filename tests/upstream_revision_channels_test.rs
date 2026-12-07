@@ -164,7 +164,7 @@ fn ci_resolves_active_my_lisp_revisions_from_the_channel_manifest() {
         hosted_workflow.contains("steps.revisions.outputs.supported_pin_sha")
             && hosted_workflow.contains("path: sens-supported")
             && hosted_workflow.contains("--sens-dir ../sens-supported"),
-        "Contract 11.8 oracle evidence must come from the explicit supported-pin checkout"
+        "supported-pin oracle evidence must come from the explicit supported-pin checkout"
     );
 }
 

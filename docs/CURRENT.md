@@ -34,7 +34,7 @@
 
 ## Історичний sync snapshot до pin-move · 2026-12-07
 
-- **Поточний розподіл пінів (2026-12-07):** build-source/supported-pin/gitlink — `a1438816cd3fa4490e592a69dcc2b9084f68d960` (SENS Contract 12.0); підтримку 11.8 заблоковано рішенням власника. Історичне: `d0787a40` (11.8, тимчасова збірна база); observed-current — `a1438816cd3fa4490e592a69dcc2b9084f68d960` (SENS Contract 12.0). Спроба збирати CML без порту на 12.0 була скасована; 12.0 лишається нормативною ціллю.
+- **Поточний розподіл пінів (2026-12-07):** build-source/supported-pin/gitlink — `a1438816cd3fa4490e592a69dcc2b9084f68d960` (SENS Contract 12.0); observed-current — окремий канал (`upstream-revisions.lisp:32`). Contract 11.8 не є підтримуваною базою: його підтримку заблоковано рішенням власника 2026-12-07. Історію пінів див. нижче.
 - **Причина відкату:** на 12.0 зникли `sens::sid!`, `sens::sens!`, типи `Sid8`/`Sens8` (203 рядки в `src/` і `build.rs`), а `lib/surface/semantic-registry.lisp` став заглушкою 919 байтів, на якій падає `build.rs:767`. Порт — окрема робота, що потребує Rust-тулчейну.
 - Перевірені незмінні upstream blobs: Contract 12.0 `c0732b6403dfaf653415d3b13de94ad35a11202c`, root authority `1f4a1bb167c518b31c735249b2a05834c6cb254d`, `sens-cml-export.contract` `85b733c304177fb040153fadeb24fc5854cd8793`, compiler nucleus `1beb73e7bce4543cffeb047e79552a169be77a10`.
 - CML compiler consumer лишається на `compiler-semantic-input/1`: 9 запитів, D3/D4, SENS law/proof/authority та окремо перевірений CML mechanism. Це вузький compiler nucleus, не повна реалізація всіх доменів.
