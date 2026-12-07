@@ -369,7 +369,11 @@ fn lower_list(list: &[Expr], env: &Env) -> Result<Ir, LowerError> {
 /// here; every other SID remains a first-class call value and keeps
 /// `Ir::App { func: Ir::Sid(sid), .. }` for the direct-SENS code dispatch
 /// (#238), never a SID-to-name fallback.
-fn lower_sid_head(sid: crate::sens_compat::Sens8, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
+fn lower_sid_head(
+    sid: crate::sens_compat::Sens8,
+    args: &[Expr],
+    env: &Env,
+) -> Result<Ir, LowerError> {
     if sid == crate::sens!(00000001) {
         return match args {
             [single] => Ok(Ir::Quote(lower_quoted(single)?)),
@@ -551,7 +555,11 @@ pub(crate) fn target_abi_mechanism_arity(op: MachineOp) -> usize {
     }
 }
 
-fn lower_sid_call(sid: crate::sens_compat::Sens8, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
+fn lower_sid_call(
+    sid: crate::sens_compat::Sens8,
+    args: &[Expr],
+    env: &Env,
+) -> Result<Ir, LowerError> {
     Ok(Ir::App {
         func: Box::new(Ir::Sid(sid)),
         args: args
