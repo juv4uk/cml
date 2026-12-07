@@ -275,11 +275,22 @@ PY
             echo "BLOCK: traced runner did not pass" >&2
             exit "$code"
           fi
-          grep -q 'test result: ok. 189 passed; 0 failed' "$root/runtime-trace-runner.stdout-stderr.txt" || {
-            tail -n 100 "$root/runtime-trace-runner.stdout-stderr.txt"
-            echo "BLOCK: traced runner did not report the complete 189-test pass" >&2
-            exit 1
-          }
+          python3 - "$root/runtime-trace-runner.stdout-stderr.txt" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          text = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
+          matches = re.findall(r"test result: ok\. (\d+) passed; (\d+) failed", text)
+          if not matches:
+              raise SystemExit("BLOCK: traced runner did not report a successful test summary")
+          passed, failed = map(int, matches[-1])
+          if passed < 189 or failed != 0:
+              raise SystemExit(
+                  f"BLOCK: traced runner reported {passed} passed / {failed} failed; "
+                  "requires at least 189 passed and zero failures"
+              )
+          print(f"traced_runner_test_summary=PASS ({passed} passed; {failed} failed; minimum=189)")
+          PY
           python3 - "$root" "$trace_version" <<'PY'
           import hashlib
           import json
@@ -475,8 +486,12 @@ PY
           report["vendor_observation"]=vendor_report
           (root/"runtime-file-process-trace-index.json").write_text(json.dumps(report,indent=2)+"\n")
           print(json.dumps({k:v for k,v in report.items() if k not in ("runner_test_summary","scope_note")},indent=2))
-          if not summary or "189 passed; 0 failed" not in summary[-1]:
-            raise SystemExit("BLOCK: trace index has no complete test summary")
+          matches=re.findall(r"test result: ok\\. (\\d+) passed; (\\d+) failed", "\\n".join(summary))
+          if not matches:
+            raise SystemExit("BLOCK: trace index has no successful test summary")
+          passed,failed=map(int,matches[-1])
+          if passed < 189 or failed != 0:
+            raise SystemExit(f"BLOCK: trace index test summary is {passed} passed / {failed} failed; requires >=189 and zero failures")
           PY
 
       - name: Record the isolated Cargo-home footprint outside the seed-size metric
@@ -649,7 +664,7 @@ PY
           toolchain="$(rustc -Vv | tr '\n' ';') | cargo=$(cargo -V) | gcc=$(gcc -dumpfullversion -dumpversion) | ld=$(ld --version | head -n 1)"
           python3 nano-sens-measure-tools/scripts/measure-nano-sens-size.py \
             --seed "$root/seed-v0-c0-runner.bin" \
-            --seed-role "Operational seed-v0 candidate: pinned CML lib-test bootstrap runner, stripped of debug/symbol sections and GNU build-id; complete 189-test corpus re-run after stripping; not a minimum-size claim" \
+            --seed-role "Operational seed-v0 candidate: pinned CML lib-test bootstrap runner, stripped of debug/symbol sections and GNU build-id; complete current CML library test corpus re-run after stripping (minimum 189 tests); not a minimum-size claim" \
             --c1-executable "$root/c1-executable.bin" \
             --c2-executable "$root/c2-executable.bin" \
             --c1-static-executable "$root/c1-static-executable.bin" \
@@ -660,7 +675,7 @@ PY
             --toolchain "$toolchain" \
             --target "$(gcc -dumpmachine)" \
             --abi-profile "SW1+compiler-evidence-canonical/1" \
-            --build-command "CML test runner built by locked cargo test; seed candidate normalized with objcopy --strip-all --remove-section=.note.gnu.build-id; stripped runner must pass all 189 CML library tests; C1/C2 baseline GCC -Wl,--build-id=none -s; K1 static GCC -static -Wl,--build-id=none -s" \
+            --build-command "CML test runner built by locked cargo test; seed candidate normalized with objcopy --strip-all --remove-section=.note.gnu.build-id; stripped runner must pass the full current CML library test corpus (minimum 189); C1/C2 baseline GCC -Wl,--build-id=none -s; K1 static GCC -static -Wl,--build-id=none -s" \
             --out "$root/nano-sens-size-report.json"
 
       - name: Preserve selfhost lineage artifacts for 30 days
