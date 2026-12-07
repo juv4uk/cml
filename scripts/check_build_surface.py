@@ -71,6 +71,7 @@ def main() -> int:
     ok = True
     ok &= run("check_crate_modules.py")
     ok &= run("check_include_targets.py")
+    ok &= run("check_no_118_or_sid8.py")
 
     extra = cargo_targets() + path_attrs()
     if extra:
