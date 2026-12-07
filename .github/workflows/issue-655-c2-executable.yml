@@ -166,7 +166,9 @@ jobs:
           sens_committed_lock_blob="$(git -C external/sens rev-parse HEAD:Cargo.lock)"
           # Cargo.lock now includes the SENS serde dependency closure; require exact pinning.
           cargo tree --locked --manifest-path Cargo.toml -p cml --edges normal,build,dev --prefix none > "$root/cml-active-cargo-tree.txt"
-          (cd external/sens && cargo tree --locked -p xtask --edges normal,build --prefix none) > "$root/sens-xtask-active-cargo-tree.txt"
+          # Cargo tree only inspects the dependency graph; it does not compile SENS xtask.
+# Use the already-installed CI toolchain instead of selecting SENS source-build 1.99.0.
+(cd external/sens && cargo +1.88.0 tree --locked -p xtask --edges normal,build --prefix none) > "$root/sens-xtask-active-cargo-tree.txt"
           cml_resolved_lock_blob="$(git hash-object Cargo.lock)"
           sens_resolved_lock_blob="$(git -C external/sens hash-object Cargo.lock)"
           git diff -- Cargo.lock > "$root/cml-cargo-lock-resolution.diff"
