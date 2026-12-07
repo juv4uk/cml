@@ -471,7 +471,13 @@ fn lower_call(func: &str, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
         // dispatches by its DomainIdentity call key, but only when the current program
         // actually keys the definition under that SID. This keeps call
         // identity identical to def identity.
-        if let Some(sid) = sens::semantic_registry_export::semantic_id_for_admitted_surface(func) {
+        if let Some(core_sid) =
+            sens::semantic_registry_export::semantic_id_for_admitted_surface(func)
+        {
+            // SENS returns its core operation identity; CML AST/IR carries the
+            // full domain-tagged identity. This conversion preserves domain
+            // and exact word without narrowing to a legacy byte slot.
+            let sid: sens::DomainIdentity = core_sid.into();
             if env.has_sid_keyed_def(sid) {
                 return lower_generic_call(&Expr::Sid(sid), args, env);
             }
