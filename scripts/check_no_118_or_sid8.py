@@ -101,7 +101,12 @@ def main() -> int:
             if sha in FORBIDDEN_REVISIONS:
                 problems.append(f"{name}: {field} = {sha[:8]} — ревізія Contract 11.8 заборонена")
 
-    # Узгодженість: усі канали мусять указувати на одну ревізію, і gitlink теж.
+    # Узгодженість каналів ЗБІРКИ. `observed-current` сюди НЕ входить: він за
+    # задумом стежить за верхівкою SENS і рухається окремо від піна збірки.
+    # Перша редакція цієї перевірки вимагала рівності всіх шести полів — і дала
+    # хибну тривогу, щойно `observed-current` законно зрушив уперед.
+    BUILD_CHANNELS = ("build-source-sha", "supported-pin-sha",
+                      "sens-build-source-sha", "revision-sha")
     declared: dict[str, str] = {}
     for name in ("upstream-revisions.lisp", "compatibility.lisp",
                  "contracts/upstream-machine-form-bridge.lisp"):
@@ -109,11 +114,12 @@ def main() -> int:
         if not path.exists():
             continue
         for match in PIN_FIELDS.finditer(path.read_text(encoding="utf-8")):
-            declared[f"{name}:{match.group(1)}"] = match.group(2)
+            if match.group(1) in BUILD_CHANNELS:
+                declared[f"{name}:{match.group(1)}"] = match.group(2)
     unique = set(declared.values())
     if len(unique) > 1:
         problems.append(
-            "піни розходяться між каналами: "
+            "канали збірки розходяться: "
             + ", ".join(f"{k}={v[:8]}" for k, v in sorted(declared.items()))
         )
 
