@@ -12,7 +12,7 @@ fn compile_and_run(source: &str, stem: &str) -> (std::process::ExitStatus, Vec<u
     let program = lower::lower_program(&expressions).expect("source must lower");
     let assembly = X86FreestandingBackend::new()
         .compile_program(&program)
-        .expect("exact Sid8 multiplication must compile");
+        .expect("exact LegacyByteToken multiplication must compile");
 
     assert!(
         assembly.contains("imulq"),

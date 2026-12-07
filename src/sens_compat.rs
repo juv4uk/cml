@@ -46,11 +46,6 @@ impl LegacyByteToken {
     }
 }
 
-/// Legacy internal spelling. Not re-exported by SENS.
-pub type Sid8 = LegacyByteToken;
-/// Legacy internal spelling. Not re-exported by SENS.
-pub type Sens8 = LegacyByteToken;
-
 /// Parse a historical byte token without assigning it domain meaning.
 #[macro_export]
 macro_rules! sid {

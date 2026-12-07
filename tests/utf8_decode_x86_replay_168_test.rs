@@ -73,7 +73,7 @@ fn pinned_list_row_reaches_x86_with_sid_identity() {
     );
 
     // Prove the SID identity took effect in the fixture itself: the
-    // definition name must be the Lisp-owned registry key as a typed Sid8,
+    // definition name must be the Lisp-owned registry key as a typed LegacyByteToken,
     // not the surface name `list` and not a bit-string.
     let CExpr::List(items) = &list_defs[0] else {
         panic!("expected a define list form");
@@ -83,7 +83,7 @@ fn pinned_list_row_reaches_x86_with_sid_identity() {
     let program = match lower_program(&list_defs) {
         Ok(program) => program,
         Err(e) => {
-            println!("SID IDENTITY: GREEN (typed Sid8 keying) / LOWER fail-closed: {e}");
+            println!("SID IDENTITY: GREEN (typed LegacyByteToken keying) / LOWER fail-closed: {e}");
             println!("STATUS: BLOCKED_AT_LOWER");
             return;
         }
@@ -95,13 +95,13 @@ fn pinned_list_row_reaches_x86_with_sid_identity() {
                 "list row must reach the freestanding x86 backend"
             );
             println!(
-                "SID IDENTITY: GREEN (typed Sid8 keying) / backend assembly OK, {} bytes",
+                "SID IDENTITY: GREEN (typed LegacyByteToken keying) / backend assembly OK, {} bytes",
                 assembly.len()
             );
             println!("STATUS: COMPILES");
         }
         Err(e) => {
-            println!("SID IDENTITY: GREEN (typed Sid8 keying) / backend fail-closed: {e:?}");
+            println!("SID IDENTITY: GREEN (typed LegacyByteToken keying) / backend fail-closed: {e:?}");
             println!("STATUS: BLOCKED_AT_BACKEND");
         }
     }

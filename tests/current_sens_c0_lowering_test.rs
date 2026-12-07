@@ -262,6 +262,6 @@ fn real_export_nucleus_compiles_as_current_c0_c_source() {
     assert!(c.contains("cml_lambda_"));
     assert!(
         !c.contains("mk_sid_callable(0b"),
-        "current C0 must not emit a Sid8 callable invocation"
+        "current C0 must not emit a LegacyByteToken callable invocation"
     );
 }

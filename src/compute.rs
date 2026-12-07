@@ -108,7 +108,7 @@ pub struct ComputeRegion {
     /// one shared bulk operation (cml#344). `00110111` (map over a list) and
     /// `01011001` (numeric-buffer-map) are DIFFERENT functions: a shared
     /// `BulkOperation::Map` below is a mechanism category, never an identity.
-    pub identity: crate::sens_compat::Sens8,
+    pub identity: crate::sens_compat::LegacyByteToken,
     pub operation: BulkOperation,
     pub function: Ir,
     pub input: Ir,
@@ -793,11 +793,11 @@ fn lower_kernel(function: &Ir, expected_parameters: usize) -> Option<ComputeKern
     })
 }
 
-/// The Sens8 identity of a callable surface, resolved through the same
+/// The LegacyByteToken identity of a callable surface, resolved through the same
 /// semantic registry the lowering itself uses -- no invented SIDs. None
 /// means the surface is not an admitted callable, and the operation simply
 /// does not lower into the compute region. GPU-2 / #368 / #379.
-fn surface_sid(surface: &str) -> Option<crate::sens_compat::Sid8> {
+fn surface_sid(surface: &str) -> Option<crate::sens_compat::LegacyByteToken> {
     crate::canon::callable_semantic_id(surface)
 }
 
@@ -1598,7 +1598,7 @@ mod f32_map_kernel_tests {
         assert_eq!(fused.to_bits(), 0x3979611e);
     }
 
-    fn surface(name: &str) -> crate::sens_compat::Sid8 {
+    fn surface(name: &str) -> crate::sens_compat::LegacyByteToken {
         surface_sid(name).unwrap_or_else(|| panic!("'{name}' must be an admitted surface"))
     }
 

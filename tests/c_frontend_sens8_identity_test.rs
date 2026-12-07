@@ -22,7 +22,7 @@ fn direct_callable_application_stays_exact_sid8() {
     assert!(
         matches!(ir, Ir::App { ref func, .. }
             if matches!(func.as_ref(), Ir::Sid(sid) if *sid == cml::sid!(00000101))),
-        "C frontend must preserve exact CAR Sid8 in call position: {ir:?}"
+        "C frontend must preserve exact CAR LegacyByteToken in call position: {ir:?}"
     );
 }
 
@@ -35,6 +35,6 @@ fn higher_order_numeric_buffer_map_keeps_nested_sid8_callable() {
     assert!(matches!(func.as_ref(), Ir::Sid(sid) if *sid == cml::sid!(01011001)));
     assert!(
         matches!(args.first(), Some(Ir::Sid(sid)) if *sid == cml::sid!(00001100)),
-        "higher-order + must remain exact Sid8, got {args:?}"
+        "higher-order + must remain exact LegacyByteToken, got {args:?}"
     );
 }

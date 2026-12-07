@@ -6,7 +6,7 @@
 //! This test is an integration experiment on an EXACT candidate SENS SHA; it
 //! never moves the production external/sens gitlink or Cargo.lock. Current
 //! compiler-export and target mechanisms are the only semantic/ABI owners.
-//! It fails closed: no hand-built IR, pre-baked native output or Sid8 fallback.
+//! It fails closed: no hand-built IR, pre-baked native output or LegacyByteToken fallback.
 use cml::sens_current_lowering::lower_current_sens_binary_projection;
 use cml::x86_freestanding::X86FreestandingBackend;
 use std::fs;

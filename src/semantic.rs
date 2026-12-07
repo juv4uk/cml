@@ -16,7 +16,7 @@
 //! exactly eight bare binary digits in, a function identity out. Applying an
 //! arithmetic/ordering operation over an SID operand is rejected here, once,
 //! so every backend (C, freestanding, compute) sees the same gate. This
-//! mirrors my-lisp `sid.rs`: `Sid8` derives `Eq`/`Hash`/`PartialEq` (identity
+//! mirrors my-lisp `sid.rs`: `LegacyByteToken` derives `Eq`/`Hash`/`PartialEq` (identity
 //! comparison is meaningful) but deliberately NOT `Ord`/`PartialOrd` and no
 //! arithmetic traits -- "математичні операції над нашим сідом" are
 //! impossible by construction. The static gate below catches the source
@@ -39,7 +39,7 @@ pub enum SemanticErrorKind {
     /// Arithmetic or numeric ordering applied over an SID8 operand. The whole
     /// `00000000..11111111` space is language function identity, never a
     /// number: math over a SID cannot compile (owner directive 2026-09-24,
-    /// mirroring my-lisp sid.rs removing `Ord` and arithmetic from `Sid8`).
+    /// mirroring my-lisp sid.rs removing `Ord` and arithmetic from `LegacyByteToken`).
     MathOperationOnSid,
 }
 
@@ -114,8 +114,8 @@ pub fn analyze_program(exprs: &[Expr]) -> Result<(), SemanticError> {
 /// add 00001100 · sub 00001101 · mul 00001110 · div 00001111 ·
 /// mod 00010011 · quotient 00010100 · lt 00011010 · gt 00011011 ·
 /// le 00011101 · ge 00011110 · eq_numeric 00011100.
-fn is_math_operation(sid: crate::sens_compat::Sid8) -> bool {
-    const MATH_SIDS: [crate::sens_compat::Sid8; 11] = [
+fn is_math_operation(sid: crate::sens_compat::LegacyByteToken) -> bool {
+    const MATH_SIDS: [crate::sens_compat::LegacyByteToken; 11] = [
         crate::sid!(00001100),
         crate::sid!(00001101),
         crate::sid!(00001110),

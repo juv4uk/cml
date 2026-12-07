@@ -23,7 +23,7 @@ pub fn is_canon_form(name: &str, upper: &[&str], exact: &[&str]) -> bool {
 /// generated from my-lisp's authoritative registry. The compiler may choose
 /// a mechanism for a known ID, but it does not get to invent identity from a
 /// human-facing spelling.
-pub fn callable_semantic_id(name: &str) -> Option<Sid8> {
+pub fn callable_semantic_id(name: &str) -> Option<LegacyByteToken> {
     // Structural forms are resolved by the parser/lowering rules above the
     // ordinary callable layer; they must never be reclassified as function
     // values merely because they also have registry surfaces.
@@ -64,7 +64,7 @@ pub fn callable_semantic_id(name: &str) -> Option<Sid8> {
 }
 
 /// Map an admitted semantic ID to its canonical uppercase target builtin name.
-pub fn canonical_builtin_name(semantic_id: Sid8) -> Option<&'static str> {
+pub fn canonical_builtin_name(semantic_id: LegacyByteToken) -> Option<&'static str> {
     CANON_BUILTIN_NAMES
         .iter()
         .find_map(|(id, name)| (*id == semantic_id).then_some(*name))
@@ -91,7 +91,7 @@ pub fn find_operation_by_surface(name: &str) -> Option<&'static CanonOperation> 
 }
 
 /// Find the full machine-readable Canon operation entry by semantic ID.
-pub fn find_operation_by_id(semantic_id: Sid8) -> Option<&'static CanonOperation> {
+pub fn find_operation_by_id(semantic_id: LegacyByteToken) -> Option<&'static CanonOperation> {
     CANON_OPERATIONS_TABLE
         .iter()
         .find(|op| op.semantic_id == semantic_id)
@@ -105,13 +105,13 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
     let mut ids = Vec::new();
     let mut seen = HashSet::new();
 
-    fn record(sid: Sid8, ids: &mut Vec<Sid8>, seen: &mut HashSet<Sid8>) {
+    fn record(sid: LegacyByteToken, ids: &mut Vec<LegacyByteToken>, seen: &mut HashSet<LegacyByteToken>) {
         if seen.insert(sid) {
             ids.push(sid);
         }
     }
 
-    fn walk(ir: &Ir, ids: &mut Vec<Sid8>, seen: &mut HashSet<Sid8>) {
+    fn walk(ir: &Ir, ids: &mut Vec<LegacyByteToken>, seen: &mut HashSet<LegacyByteToken>) {
         match ir {
             Ir::Quote(_) => {
                 record(crate::sid!(00000001), ids, seen);
@@ -139,7 +139,7 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
             }
             Ir::Prim { args, .. } => {
                 // #252 / #246: PrimOp is a migration-era mechanism shape, not
-                // semantic function identity. Never reconstruct a Sid8 from a
+                // semantic function identity. Never reconstruct a LegacyByteToken from a
                 // host enum here. Current lowering records callable identity as
                 // Ir::Sid and Ir::App(func = Ir::Sid(...)); legacy Prim nodes
                 // may still be traversed so nested exact identities are visible.
@@ -158,7 +158,7 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
                 // into semantic function identity. Exact callable identity is
                 // collected only from typed Ir::Sid nodes.
             }
-            // #246: first-class callables carry the exact Sid8 identity, not a
+            // #246: first-class callables carry the exact LegacyByteToken identity, not a
             // compiler Builtin name. Record the operation so a program that
             // references a callable as a value is credited with that operation.
             Ir::Sid(sid) => {

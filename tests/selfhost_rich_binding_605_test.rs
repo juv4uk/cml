@@ -99,7 +99,7 @@ fn current_role_binding_source_has_no_host_role_or_identity_switch() {
     let mechanism_source = include_str!("../src/compiler_mechanism.rs");
     assert!(!mechanism_source.contains("DomainIdentity::"));
     assert!(!mechanism_source.contains("packed_bits("));
-    assert!(!mechanism_source.contains("cml::sens_compat::Sid8"));
-    assert!(!mechanism_source.contains("cml::sens_compat::Sens8"));
+    assert!(!mechanism_source.contains("cml::sens_compat::LegacyByteToken"));
+    assert!(!mechanism_source.contains("cml::sens_compat::LegacyByteToken"));
     assert!(mechanism_source.contains("CompilerLoweringRole"));
 }
