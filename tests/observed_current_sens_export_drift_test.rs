@@ -5,7 +5,7 @@ use cml::sens_domain_bridge::BridgeError;
 use cml::sens_rich_bridge::RichBridgeError;
 use std::fs;
 
-const CANDIDATE_SENS_SHA: &str = "d64a9bbee6f6b92289ec4e6bfe62307177e1b1ef";
+const CANDIDATE_SENS_SHA: &str = "3c30148749a1011e6ef5710562809772d4c79e67";
 
 #[test]
 #[ignore = "requires the exact observed-current SENS export supplied by its dedicated CI workflow"]

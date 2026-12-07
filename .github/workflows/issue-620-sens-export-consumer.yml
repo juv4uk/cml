@@ -69,7 +69,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: juv4uk/sens
-          ref: d64a9bbee6f6b92289ec4e6bfe62307177e1b1ef
+          ref: 3c30148749a1011e6ef5710562809772d4c79e67
           path: sens-candidate
           token: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}
 

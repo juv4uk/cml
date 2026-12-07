@@ -106,7 +106,7 @@
                                              (why-not-changed . "виправлення змінює вивід C-програм; рішення власника — відхиляти чи переводити на mk_string (TAG_STRING уже є)")))
                                (contrast . "x86-freestanding відхиляв і раніше: x86_freestanding.rs:1513")))
              (fixture-count . ((declared . "35 fixtures selected, 32 checked, 3 skipped")
-                               (code . "на час виміру (2026-12-07) у external/sens@d0787a40 — 32 tier-1 фікстури, не 35; після переходу на 2986ad67 число треба переміряти")
+                               (code . "на час виміру (2026-12-07) у external/sens@d0787a40 — 32 tier-1 фікстури, не 35; після переходу на 3c301487 число досі не переміряне — це відкритий пункт, не виконане")
                                (why-not-changed . "число прив'язане до рухомого upstream; має рахуватися від SHA піна")))))))
 
      (c-backend

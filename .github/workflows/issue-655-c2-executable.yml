@@ -448,7 +448,7 @@ jobs:
           vendor_active_files=[e for e in vendor_entries if e.get("vendor_classification")=="one_of_seven_selected_Cargo_dependency_package_trees"]
           vendor_discovery=[e for e in vendor_entries if e.get("vendor_classification")=="Cargo_vendor_source_discovery_metadata"]
           vendor_report={
-            "source_commit":"2986ad677b7f5f14378fce04630041c38be5ea48",
+            "source_commit":"3c30148749a1011e6ef5710562809772d4c79e67",
             "vendor_root_count":len(vendor_roots),
             "vendor_tracked_file_count":len(vendor_tree),
             "vendor_tracked_bytes":sum(meta["git_blob_bytes"] for _,meta in vendor_tree),
