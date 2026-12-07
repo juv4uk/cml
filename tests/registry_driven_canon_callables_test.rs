@@ -2,8 +2,8 @@ use cml::canon::{
     CANON_OPERATIONS_TABLE, callable_semantic_id, find_operation_by_id, find_operation_by_surface,
 };
 use cml::ir::{Ir, PrimOp};
-use cml::{lower, parser};
 use cml::sens_compat::Sid8;
+use cml::{lower, parser};
 
 fn lower_one(source: &str) -> Ir {
     let expressions = parser::parse(source).expect("source must parse");
@@ -97,12 +97,7 @@ fn every_admitted_canon_callable_surface_lowers_to_one_semantic_operation() {
             "(quote (1 2))",
             &["решта", "śeṣa", ":р"],
         ),
-        (
-            cml::sid!(00001100),
-            "plus",
-            "1 2",
-            &["додати", "yoga", "+"],
-        ),
+        (cml::sid!(00001100), "plus", "1 2", &["додати", "yoga", "+"]),
         (
             cml::sid!(00001101),
             "difference",
@@ -169,8 +164,8 @@ fn canon_operations_table_is_fully_populated_and_queryable() {
     );
 
     // Verify lookup by ID and by surface
-    let add_op = find_operation_by_id(cml::sid!(00001100))
-        .expect("0104 (+) must exist in operations table");
+    let add_op =
+        find_operation_by_id(cml::sid!(00001100)).expect("0104 (+) must exist in operations table");
     assert_eq!(add_op.canonical_name, "plus");
     assert_eq!(add_op.formal_action, "primitive:add");
     assert_eq!(
