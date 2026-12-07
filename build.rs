@@ -554,6 +554,61 @@ fn fnv1a64(bytes: &[u8]) -> u64 {
     hash
 }
 
+/// Читання плоского експорту доменів (`sens-domain-export-v1.tsv`).
+///
+/// Навіщо: Contract 12.0 замінив `lib/surface/semantic-registry.lisp` заглушкою,
+/// а поверхні переїхали в `lib/domains/d1..d11.lisp`. Парсити їх власним
+/// Lisp-парсером означає перенести правила доменів у CML — проти доктрини
+/// `(compiler-may-infer-meaning . no)`.
+///
+/// Формат: `#`-шапка, далі один рядок на координату, поля через TAB:
+///   domain  bits  ук  укр  san  en  LISP  sym
+/// Поверхні збережено дослівно з джерела: `()` — немає, `"…"` — текст разом
+/// із лапками.
+///
+/// ЗАРАЗ НЕ ВИКЛИКАЄТЬСЯ. Файл у репозиторії відсутній, і поки його немає,
+/// `main()` іде старим шляхом через реєстр. Це навмисно: перехід на цей шлях
+/// змінює набір даних (2558 координат замість 256 рядків реєстру), а така
+/// зміна потребує перегляду згенерованого `contracts/cml-operations.lisp`
+/// очима, а не тільки зеленою збіркою.
+#[allow(dead_code)]
+fn read_domain_export_tsv(path: &std::path::Path) -> Vec<DomainExportRow> {
+    let source = std::fs::read_to_string(path).unwrap_or_else(|error| {
+        panic!("cml#14: cannot read domain export {}: {error}", path.display())
+    });
+    let mut rows = Vec::new();
+    for (index, line) in source.lines().enumerate() {
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let fields: Vec<&str> = line.split('\t').collect();
+        if fields.len() != 8 {
+            panic!(
+                "cml#14: domain export line {} has {} fields, expected 8",
+                index + 1,
+                fields.len()
+            );
+        }
+        rows.push(DomainExportRow {
+            domain: fields[0].to_string(),
+            bits: fields[1].to_string(),
+            surfaces: fields[2..8].iter().map(|s| s.to_string()).collect(),
+        });
+    }
+    rows
+}
+
+/// Один рядок плоского експорту доменів.
+#[allow(dead_code)]
+struct DomainExportRow {
+    /// `D1`..`D11` — номер домену, тобто його ширина.
+    domain: String,
+    /// Двійкове слово рівної довжини з шириною домену.
+    bits: String,
+    /// `ук`, `укр`, `san`, `en`, `LISP`, `sym` — дослівно з джерела.
+    surfaces: Vec<String>,
+}
+
 fn collect_surfaces_detailed(root: &[Sexp], id: &str) -> Vec<(String, String)> {
     if RETIRED_SEMANTIC_IDS.contains(&id) {
         panic!(
