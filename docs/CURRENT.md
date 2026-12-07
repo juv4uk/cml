@@ -1,6 +1,27 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
-## Негайний checkpoint: Contract 12 як ціль · 2026-12-07
+## Чинний checkpoint: Contract 12.0 build pin · 2026-12-07
+
+**Перевірено проти CML master `5b6aa47b9e95fc0accced3a06b5a7c2ad780a0f8` та SENS main `b987d273e1730cbc02b7c5e522eb9003ce87aaa0`.** Нижче — стан після pin-move, а не план до переходу.
+
+- **Семантична влада:** SENS Contract 12.0. Нормативний файл `contracts/language-contract-12.lisp` — blob `c0732b6403dfaf653415d3b13de94ad35a11202c`; root `language-contract.lisp` у SENS та його CML-вендор мають однаковий Git blob `1f4a1bb167c518b31c735249b2a05834c6cb254d`.
+- **Pin move виконаний:** `build-source`, `supported-pin`, `observed-current` і gitlink `external/sens` дорівнюють SENS SHA `a1438816cd3fa4490e592a69dcc2b9084f68d960`. Це було свідоме рішення власника у commit `6fc5a5b09ec5f25929a5063b93ca2ad4d4a9ebdd` прийняти зламану збірку до завершення порту. Цей pin не є заявою про готову сумісність.
+- **Cargo graph синхронізовано:** CML `Cargo.lock` містить `sens 0.42.3`, що відповідає SENS 12.0 package manifest; це зафіксовано окремим commit `05bf7fc650fac54dbe48d5add99d4201f5c0c2ee`. Cargo-resolve не є доказом, що сам CML компілюється.
+- **Поточний RED і останні перевірки:**
+  - D1 replay `47738161653` на попередньому SHA `39dd467` падав у старому build.rs parser на відсутній statically-readable registry row-list.
+  - Commit `ba79d2cff25377f94b4f612501457c7ae28610b5` додав структурне розпізнавання top-level рядків у `semantic-registry.flat.lisp`; це лише парсер зовнішньої проєкції, не semantic admission. Його D1 replay `47738443421` спіткнувся об rustfmt; форматування виправлено в `a05e523085511aaee77f9b14d4887924b65f9839`.
+  - Точний D1 replay на `a05e523` — run `47738542767`, на момент перевірки `in_progress`. C1→C2 run `47738542747` також `in_progress`.
+  - Diagnostic audit `47738443454` завершився success, але його назва прямо обмежує доказ: це аудит legacy API, **не production release і не зелена збірка**.
+- **Межа flat-проєкції:** `semantic-registry.flat.lisp` містить історичні 8-бітні surface/role projections. Її можна читати лише як інвентарний/транспортний артефакт; вона не є DomainIdentity, законом, доказом, дозволом виклику чи заміною SENS-owned compiler-semantic-input. Не перетворювати рядок/біт/ширину на семантичну тотожність і не виводити admission з назви. Поточне використання flat SID у старому build-time operation map є міграційною межею, яку треба прибрати, а не оголосити Contract 12 підтриманим.
+- **Незавершений порт:** root AST/IR/parser/compiler/backends ще мають активні `sens::sid!`, `sens::sens!`, `Sid8` і `Sens8` шляхи. Запобіжник із commit `27bf75f446c888c6143887400ee9e462bf90eea4` забороняє повернення пінів до 11.8 і не дозволяє збільшувати baseline старого носія: 185 `sens::sid!`, 76 `sens::sens!`, 67 `Sid8`, 20 `Sens8` входжень за його окремими лічильниками. Ці числа не додавати між собою.
+- **Типізований intake:** наявний `compiler-semantic-input/1` — вузький producer/consumer для 9 запитів D3/D4 із SENS law/proof/authority provenance та окремою CML mechanism verification. Це початковий compiler nucleus, не повний D1–D11 порт і не дозвіл вручну розширювати домени.
+- **Відкриті семантичні рішення:** `mod` залишається неоднозначним між D6 `остача` (`010100`, `remainder`) і D8 `модульна-остача` (`00101100`, `mod`); позитивного свідка з очікуваним значенням немає. Також потребують окремого рішення/повного доказу `equalp?`, `defmacro`, скорочення корпусу 239→42 та втраченої n-арної/унарної арифметичної форми. Не створювати вигадані координати чи witness.
+- **Заява сумісності:** `compatibility.lisp` залишається `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`. Не піднімати глобальний supported compatibility рівень до завершення exact-domain порту, видалення активних SID8 маршрутів і окремих тестів кожного заявленого backend.
+- **Правило інтеграції:** CML володіє AST/IR/lowering/backend mechanism; SENS володіє семантичною ідентичністю, законом, доказом і правом виклику. Нові зміни виконувати в канонічному потоці CML на `master`; не створювати дубль-гілки/PR і не послаблювати RED через legacy fallback.
+
+> **Історія нижче:** наступні датовані розділи описують перевірені знімки *до* commit `6fc5a5b` і збережені для походження. Будь-яка згадка там про SENS 11.8 як активний build/source pin або про 12.0 лише як target є історичною; цей checkpoint має пріоритет.
+
+## Історичний checkpoint до pin-move · 2026-12-07
 
 - **Нормативна влада:** SENS Contract 12.0, blob `c0732b6403dfaf653415d3b13de94ad35a11202c`; observed-current = SENS `a1438816cd3fa4490e592a69dcc2b9084f68d960`. CML `contracts/my-lisp/language-contract.lisp` і SENS root `language-contract.lisp` мають однаковий blob `1f4a1bb167c518b31c735249b2a05834c6cb254d`.
 - **Розділені revision channels:** build-source, supported-pin і gitlink `external/sens` нині на SENS 11.8, SHA `d0787a40fcea36501747732aa61b6de19fe29c70`; observed-current лишається на Contract 12.0, SHA `a1438816cd3fa4490e592a69dcc2b9084f68d960`. Це тимчасова збірна база, а не зміна нормативної мовної цілі й не заява про підтримку Contract 12.
@@ -11,7 +32,9 @@
 - **Compatibility claim:** `compatibility.lisp` лишається `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`. Підняти підтримуваний контракт можна лише після повного exact-domain порту й відповідних тестів усіх заявлених бекендів.
 - **SENS CI:** run `47730736554` на SENS SHA `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` — success. Діагностичний inventory checker вказує mismatch 42 проти 239 записів; це не підтверджено як обов'язковий CI gate.
 
-## Синхронізація SENS main → CML · 2026-12-07
+
+
+## Історичний sync snapshot до pin-move · 2026-12-07
 
 - **Поточний розподіл пінів (2026-12-07):** build-source/supported-pin/gitlink — `d0787a40fcea36501747732aa61b6de19fe29c70` (SENS 11.8, тимчасова збірна база); observed-current — `a1438816cd3fa4490e592a69dcc2b9084f68d960` (SENS Contract 12.0). Спроба збирати CML без порту на 12.0 була скасована; 12.0 лишається нормативною ціллю.
 - **Причина відкату:** на 12.0 зникли `sens::sid!`, `sens::sens!`, типи `Sid8`/`Sens8` (203 рядки в `src/` і `build.rs`), а `lib/surface/semantic-registry.lisp` став заглушкою 919 байтів, на якій падає `build.rs:767`. Порт — окрема робота, що потребує Rust-тулчейну.
@@ -25,7 +48,7 @@
 **Перевірено:** 2026-12-07  
 **Перевірений знімок CML `master` для цього merge-prep зрізу:** `77f8c7091ea16b8e5507d5dc3b849a4fd9d8c03c`
 **Статус:** підготовка переходу до SENS Contract 12.0; повне production-злиття ще не доведене.
-## Поточний merge checkpoint · 2026-12-07
+## Історичний merge checkpoint до Contract 12 cutover · 2026-12-07
 
 Цей checkpoint має пріоритет над датованими CI/PR записами нижче, які збережені як історія.
 
