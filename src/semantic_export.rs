@@ -105,7 +105,7 @@ fn parse_role(s: &str) -> Role {
 
 /// Minimal structural parse of the SENS surface/role inventory (not a full sexpr parser).
 pub fn parse_export(text: &str) -> Result<SemanticExport, ExportError> {
-    let expected_header = format!("({SCHEMA}\\n");
+    let expected_header = format!("({SCHEMA}\n");
     if !text.starts_with(&expected_header) {
         return Err(ExportError::MissingSchema);
     }
