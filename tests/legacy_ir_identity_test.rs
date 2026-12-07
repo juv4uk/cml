@@ -24,7 +24,9 @@ fn assert_sid_call(source: &str, expected_sid: sens::DomainIdentity) {
                 panic!("function call identity must be Ir::Sid({expected_sid}), got {other:?}")
             }
         },
-        other => panic!("function call must lower to Ir::App keyed by LegacyByteToken, got {other:?}"),
+        other => {
+            panic!("function call must lower to Ir::App keyed by LegacyByteToken, got {other:?}")
+        }
     }
 }
 
