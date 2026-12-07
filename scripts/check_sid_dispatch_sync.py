@@ -44,14 +44,28 @@ def main() -> int:
     validator = block(text, "fn validate_callable_sid", "\n}")
     dispatch = block(text, "fn compile_sid_call", "panic!")
 
-    allowed = {f"D{domain}:{bits}" for domain, bits in COORD.findall(validator)}
-    handled = {f"D{domain}:{bits}" for domain, bits in COORD.findall(dispatch)}
+    allowed_list = [f"D{d}:{b}" for d, b in COORD.findall(validator)]
+    handled_list = [f"D{d}:{b}" for d, b in COORD.findall(dispatch)]
+    allowed = set(allowed_list)
+    handled = set(handled_list)
 
     if not allowed or not handled:
         print("не знайдено жодної координати — змінився формат коду", file=sys.stderr)
         return 2
 
     problems = []
+
+    # Дублі ВСЕРЕДИНІ списку — окремий клас: множини збігаються, а одна з гілок
+    # недосяжна. Саме так `equalp?` і `equal?` обидва стали `D8:11110111`:
+    # друга гілка ніколи не виконувалась, і `compile_equal_mechanism` був мертвий.
+    for label, items in (("валідатор", allowed_list), ("диспетчер", handled_list)):
+        repeated = sorted({x for x in items if items.count(x) > 1})
+        if repeated:
+            problems.append(
+                f"{label}: координата повторюється — одна з гілок недосяжна: "
+                + ", ".join(repeated)
+            )
+
     missing = sorted(handled - allowed)
     if missing:
         problems.append(

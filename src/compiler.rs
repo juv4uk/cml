@@ -83,8 +83,8 @@ fn validate_callable_sid(sid: &sens::DomainIdentity) -> Result<(), CompileError>
         sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap())),
         sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01010).unwrap())),
         sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b01011).unwrap())),
-        sens::DomainIdentity::D8(sens::CoreD8::from_word(
-            sens::Bit8::new(0b11110111).unwrap(),
+        sens::DomainIdentity::D9(sens::CoreD9::from_word(
+            sens::Bit9::new(0b110100101).unwrap(),
         )),
         sens::DomainIdentity::D8(sens::CoreD8::from_word(
             sens::Bit8::new(0b11110111).unwrap(),
@@ -536,10 +536,14 @@ impl Compiler {
         {
             self.compile_eq_mechanism(args, target_reg);
         } else if sid
-            == sens::DomainIdentity::D8(sens::CoreD8::from_word(
-                sens::Bit8::new(0b11110111).unwrap(),
+            == sens::DomainIdentity::D9(sens::CoreD9::from_word(
+                sens::Bit9::new(0b110100101).unwrap(),
             ))
         {
+            // `equalp?` — ЧИСЛОВА рівність (`D9:110100101`, «числовий-рівність»),
+            // а не структурна `equal?`. Раніше обидві тотожності збігалися з
+            // `D8:11110111`, і друга гілка була недосяжною: `equal?` компілювався
+            // як сирий `EQ`, а `compile_equal_mechanism` ніколи не викликався.
             self.compile_numeric_eq_mechanism(args, target_reg);
         } else if sid
             == sens::DomainIdentity::D8(sens::CoreD8::from_word(
