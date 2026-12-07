@@ -385,10 +385,12 @@ fn pinned_sens_pair_construct_source_projects_to_x86_root_map_wire() {
             record.stack_offsets.len() <= 2,
             "WSM wire v1 admits at most two stack roots"
         );
-        assert!(record
-            .stack_offsets
-            .iter()
-            .all(|offset| offset % 8 == 0 && *offset < record.frame_bytes));
+        assert!(
+            record
+                .stack_offsets
+                .iter()
+                .all(|offset| offset % 8 == 0 && *offset < record.frame_bytes)
+        );
         let call_and_label = format!("    call wsm_cons\n{}:", record.return_label);
         assert!(compiled.assembly.contains(&call_and_label));
     }
