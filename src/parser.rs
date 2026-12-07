@@ -594,7 +594,8 @@ mod sid8_identity_tests {
 
     #[test]
     fn bare_eight_bit_legacy_token_is_rejected_by_the_contract_12_human_reader() {
-        let error = parse("00000101").expect_err("legacy byte slots are not current domain identities");
+        let error =
+            parse("00000101").expect_err("legacy byte slots are not current domain identities");
         assert!(matches!(
             error,
             ParseError::UnexpectedToken { token, .. }
