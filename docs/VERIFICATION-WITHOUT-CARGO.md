@@ -13,6 +13,7 @@
 
 | Команда | Що доводить | Чого не доводить |
 | :--- | :--- | :--- |
+| `python3 scripts/check_build_surface.py` | усе нижче однією командою: модулі, `include_*!`, цілі `Cargo.toml`, `#[path]` | те саме, що й окремі перевірки |
 | `python3 scripts/check_crate_modules.py` | кожне `crate::X` вказує на задекларований `mod X;` | що тип існує, що сигнатура збігається |
 | `python3 scripts/check_include_targets.py` | кожен `include_str!`/`include_bytes!` має ціль на gitlink-ревізії SENS | що вміст файлу відповідає очікуванням тесту |
 | `python3 scripts/check-contract-sources-agree.py` | піни, вендорені артефакти й контрактні джерела узгоджені | що код збирається |
