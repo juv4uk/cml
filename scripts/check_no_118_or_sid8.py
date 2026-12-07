@@ -81,10 +81,14 @@ def head_counts() -> dict[str, int]:
 def scan_carrier() -> dict[str, int]:
     counts = dict.fromkeys(CARRIER_NAMES, 0)
     for base in ("src", "tests"):
-        for path in (ROOT / base).rglob("*.rs"):
-            text = path.read_text(encoding="utf-8", errors="replace")
-            for name, pattern in CARRIER.items():
-                counts[name] += len(pattern.findall(text))
+        # Скануємо не лише Rust: заборонені ревізії живуть і в контрактах
+        # (`.lisp`) та workflow. Перша редакція читала тільки `*.rs` — і
+        # пропустила `(commit . 2986ad67…)` в `contracts/semantic-export-consumer.lisp`.
+        for ext in ("*.rs", "*.lisp", "*.yml", "*.toml"):
+            for path in (ROOT / base).rglob(ext):
+                text = path.read_text(encoding="utf-8", errors="replace")
+                for name, carrier in CARRIER.items():
+                    counts[name] += len(carrier.findall(text))
     return counts
 
 
@@ -100,6 +104,30 @@ def main() -> int:
             field, sha = match.group(1), match.group(2)
             if sha in FORBIDDEN_REVISIONS:
                 problems.append(f"{name}: {field} = {sha[:8]} — ревізія Contract 11.8 заборонена")
+
+    # Заборонені ревізії — у ВСІХ кодових і конфігураційних файлах, не лише в
+    # трьох пінових. Раніше перевірялись тільки `upstream-revisions.lisp`,
+    # `compatibility.lisp` і міст — і пропустили `(commit . 2986ad67…)` у
+    # `contracts/semantic-export-consumer.lisp`.
+    #
+    # Історичні заміри (`виміряно …`, дата в рядку) не рахуються: це provenance,
+    # а не чинне посилання. Вони живуть у `.md`; у коді й контрактах — заборона.
+    HISTORICAL = ("виміряно", "історичне", "historical", "11.8 мав")
+    for base in ("src", "tests", "contracts", "scripts", ".github"):
+        root = ROOT / base
+        if not root.exists():
+            continue
+        for ext in ("*.rs", "*.lisp", "*.yml", "*.toml"):
+            for path in root.rglob(ext):
+                for lineno, line in enumerate(
+                        path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                    if any(mark in line for mark in HISTORICAL):
+                        continue
+                    for sha in FORBIDDEN_REVISIONS:
+                        if sha in line:
+                            problems.append(
+                                f"{path.relative_to(ROOT)}:{lineno} — ревізія Contract 11.8 {sha[:8]}"
+                            )
 
     # Узгодженість каналів ЗБІРКИ. `observed-current` сюди НЕ входить: він за
     # задумом стежить за верхівкою SENS і рухається окремо від піна збірки.

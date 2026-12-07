@@ -7,7 +7,7 @@
  (status . consuming-slice-1-inventory-only)
  (producer . ((repository . juv4uk/sens)
               (task . CML-SEMANTIC-EXPORT-V1)
-              (commit . 2986ad677b7f5f14378fce04630041c38be5ea48)
+              (commit . a1438816cd3fa4490e592a69dcc2b9084f68d960)
               (binary . cml-export)
               (authority . sens-generated-export)))
  (consumer . ((repository . juv4uk/cml)
@@ -42,7 +42,7 @@
      (forms . (quote eq cond lambda define subtraction))
      (evidence . tests/semantic_export_slice1_test.rs)
      (evidence-boundary . "Inventory parser/pin tests and compile_and_run C-path smoke tests are separate witnesses. The smoke test does not consume this parsed export.")
-     (note . "The vendored contracts/mylisp-cml-export.lisp is byte-identical to sens-cml-export.contract at producer snapshot 2986ad677b7f5f14378fce04630041c38be5ea48; contract 6.0; FNV-1a 64 digest c016086d58cbd33b. This is a surface/role projection, not a domain-qualified identity or admission proof.")))
+     (note . "The vendored contracts/mylisp-cml-export.lisp is byte-identical to sens-cml-export.contract at producer snapshot a1438816cd3fa4490e592a69dcc2b9084f68d960 (SENS Contract 12.0); the artifact is byte-identical to its 11.8 form — digest unchanged, verified at both revisions; contract 6.0; FNV-1a 64 digest c016086d58cbd33b. This is a surface/role projection, not a domain-qualified identity or admission proof.")))
  (non-goals
   . (Contract-12-semantic-admission
      DomainIdentity-decoding
