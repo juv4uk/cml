@@ -269,7 +269,7 @@ Merge review:
 
 **PR #701 — merge decision**
 - PR лишається open, not merged, GitHub `mergeable=false`; head `5ecabcc377b9f292795c89dbf223af8661c9a218`, base `acc61541897be46c9b0af4f6335b1b4ec1911984`. Порівняно з current CML `master` у PR 4 власні commits і 25 commits behind.
-- PR vendored artifact digest лишається `634e301e535641f9`, тоді як latest SENS producer artifact має `c016086d58cbd33b`; source SHA/digest треба освіжити або явно оголосити незмінною historical snapshot-парою й довести byte-exact equality.
+- Вендорний артефакт **синхронізовано** 2026-12-07: `contracts/mylisp-cml-export.lisp` — блоб `85b733c304177fb040153fadeb24fc5854cd8793`, ідентичний `sens-cml-export.contract` у SENS; digest `c016086d58cbd33b`, схема `cml-export-1`. Раніше тут стояло, що digest лишається `634e301e535641f9` — це вже не так незмінною historical snapshot-парою й довести byte-exact equality.
 - Цей PR — Contract 6.0 `cml-export-1` surface/role projection; відсутність explicit DomainIdentity/domain, law/proof та mechanism status не дозволяє використовувати його як Contract 12 source admission або backend selection. Його exact-head run `47725091399` завершився failure на попередньому head; новий PR head не має підтвердженого green exact-head run.
 - Рішення: **не merge**. Спершу синхронізувати з актуальним master, розв'язати producer snapshot/digest, отримати exact-head green CI й окремо довести Contract 12 typed semantic path. Наявність PR або GitHub `mergeable` не є доказом semantic acceptance.
 
