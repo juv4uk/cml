@@ -7,10 +7,10 @@ const OBSERVED_CURRENT_SENS_SHA: &str = "a1438816cd3fa4490e592a69dcc2b9084f68d96
 #[test]
 #[ignore = "requires the exact observed-current SENS compiler export supplied by its dedicated CI workflow"]
 fn observed_current_contract_12_export_parses_but_is_not_admitted_by_the_11_8_supported_pin() {
-    let export_path = std::env::var("CML_PINNED_SENS_COMPILER_EXPORT")
+    let export_path = std::env::var("CML_OBSERVED_CURRENT_SENS_COMPILER_EXPORT")
         .expect("workflow must provide the exact observed-current SENS compiler export");
-    let text =
-        fs::read_to_string(export_path).expect("observed-current SENS compiler export must be readable");
+    let text = fs::read_to_string(export_path)
+        .expect("observed-current SENS compiler export must be readable");
     let requests = parse_compiler_export(&text)
         .expect("observed-current compiler-semantic-input/1 must parse");
 
