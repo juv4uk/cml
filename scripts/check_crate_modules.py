@@ -22,14 +22,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 MOD_DECL = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;", re.M)
-CRATE_REF = re.compile(r"\bcrate::(\w+)")
+CRATE_REF = re.compile(r"(?<!\$)\bcrate::(\w+)")
+EXPORTED_MACRO = re.compile(r"#\[macro_export\]\s*\n\s*macro_rules!\s*(\w+)")
 
 
 def main() -> int:
     sources = sorted(SRC.rglob("*.rs"))
     declared: set[str] = set()
     for path in sources:
-        declared.update(MOD_DECL.findall(path.read_text(encoding="utf-8")))
+        text = path.read_text(encoding="utf-8")
+        declared.update(MOD_DECL.findall(text))
+        # `#[macro_export] macro_rules! x` теж живе в корені крейта, тож
+        # `crate::x!` — валідне посилання, хоч `mod x;` і немає.
+        declared.update(EXPORTED_MACRO.findall(text))
 
     used: dict[str, set[str]] = {}
     for path in sources:
