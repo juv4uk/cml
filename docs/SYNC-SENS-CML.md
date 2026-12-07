@@ -16,7 +16,7 @@
 ## Що було виправлено в цьому проході
 
 - `Cargo.lock` узгоджено з SENS 11.8 manifest: `sens 0.41.0` + `serde`/`serde_derive`; початковий lockfile фіксував `sens 0.42.3` і ламав clean Cargo graph.
-- Видалено експеримент `sens_compat` (SID8/Sens8 aliases/macros), `sens_legacy_identity` (legacy slot crosswalk), універсальний D8 helper `contract12.rs` та скрипт, який міг відтворити compatibility rewrite.
+- Видалено небезпечний `sens_legacy_identity` slot crosswalk, універсальний D8 helper `contract12.rs` і міграційний script, що міг повторно застосувати неперевірений rewrite. `src/sens_compat.rs` наразі присутній як тимчасовий pass-through для збірного SENS 11.8 pin: `Sid8`/`Sens8` — alias до `sens::Sens8`, макроси делегують без зміни точних 8 біт до `sens::sens!`. Це не domain mapping, не Contract-12 `DomainIdentity` і не дозвіл на використання цього shim у новому Contract-12 reader/backend.
 - Відкотили тільки механічні substitutions `crate::sens_compat::*` із 19 root Rust-файлів назад до справжнього `sens::Sid8` API відповідного тимчасового build pin; це не проголошує Contract 12 сумісним.
 - `build.rs` tokenizer тепер зберігає quoted strings; окремий валідатор приймає двійкові слова довжини 1–11. Проте Canon generator і root AST/IR pipeline ще мають SID8 consumer/output.
 - `docs/CURRENT.md`, task ledger та цей документ узгоджуються з поточним станом.
@@ -27,7 +27,7 @@
 2. **Build generator:** зміна валідатора ширини 1–11 — лише підготовка. `build.rs` усе ще має legacy semantic registry parsing/output і генерує SID8; він не читає SENS 12 D1–D11 як authoritative exact-domain compiler intake.
 3. **Відсутні ідентичності:** `defmacro` та `equalp?` не мають підтверджених координат на 12.0. Не підбирати інші домени/біти за формою або історичним слотом; потрібне рішення про видалення/заміщення, підтверджене SENS.
 4. **Schema:** чинна typed compiler boundary — `compiler-semantic-input/1`; PR #665 під назвою `/2` фактично лишив `/1`, не приймати його як schema v2.
-5. **CI:** lock/toolchain issues уже адресовані, але exact-head C2/D1 після прибирання shim потрібно дочекатися. Run `47733684246` стартував на SHA `9876cbc4`; `47733654362` на `8f051db6` був D1 replay. На час останнього опитування їхні статуси queued/in progress; це не PASS.
+5. **CI:** lock/toolchain issues адресовані; workflow окремо встановлює CML Rust 1.88, SENS Rust 1.99 та Zig 0.16. Exact-head C2 `47734137805` стартував на code SHA `a0bfcea5`; D1 replay `47734023184` та diagnostic audit `47734023277` — на `12830c17`. На час останнього опитування C2 і D1 лишалися `in_progress`; audit не є release build. Жоден із цих запусків поки не дає підстав заявити Contract-12 support.
 
 ## Наступні кроки
 
