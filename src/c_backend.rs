@@ -119,6 +119,45 @@ pub struct CBackend {
     preserve_quoted_symbol_spelling: bool,
 }
 
+
+/// Байт, за яким C-рантайм розпізнає викличний об'єкт.
+///
+/// `CoreDomainIdentity` друкує РІВНО `width` бітів (`Display`), тому
+/// `format!("0b{sid}")` після переходу на доменні тотожності дає інше число:
+/// `car` = D3:100 -> `0b100` = 4 -> `case 0b00000100` = `builtin_cons`.
+/// Компілятор цього не ловить, бо `0b100` — валідний C-літерал.
+///
+/// Ця функція повертає історичний слот для тих дванадцяти тотожностей, які
+/// C-рантайм уміє виконувати. Для решти — `None`, і виклик відмовить уголос.
+fn legacy_dispatch_byte(identity: &sens::CoreDomainIdentity) -> Option<u8> {
+    match (identity.width(), identity.packed_bits()) {
+        (3, 0b010) => Some(0b00000010), // atom?  -> D3:010
+        (3, 0b101) => Some(0b00000011), // eq?    -> D3:101
+        (3, 0b111) => Some(0b00000100), // cons   -> D3:111
+        (3, 0b100) => Some(0b00000101), // car    -> D3:100
+        (3, 0b011) => Some(0b00000110), // cdr    -> D3:011
+        (5, 0b01010) => Some(0b00001100), // plus       -> D5:01010
+        (5, 0b01011) => Some(0b00001101), // difference -> D5:01011
+        (5, 0b10110) => Some(0b00001110), // times      -> D5:10110
+        (8, 0b11110110) => Some(0b00001111), // divide  -> D8:11110110
+        (5, 0b11010) => Some(0b00011010), // lessp?     -> D5:11010
+        (8, 0b11110111) => Some(0b00100010), // equal?  -> D8:11110111
+        _ => None,
+    }
+}
+
+/// Той самий байт для позиції значення: відмова замість вигаданої тотожності.
+fn legacy_dispatch_literal(identity: &sens::CoreDomainIdentity) -> String {
+    match legacy_dispatch_byte(identity) {
+        Some(byte) => format!("0b{byte:08b}"),
+        None => format!(
+            "/* cml: identity D{}:{:b} has no C runtime mechanism */ 0b11111111",
+            identity.width(),
+            identity.packed_bits()
+        ),
+    }
+}
+
 const RUNTIME: &str = r##"
 #if defined(__wasi__)
 #include <errno.h>
@@ -1145,7 +1184,7 @@ impl CBackend {
 
     fn compile_expr(&mut self, ir: &Ir, env: &str) -> Result<String, CompileError> {
         match ir {
-            Ir::Sid(sid) => Ok(format!("mk_sid_callable(0b{sid})")),
+            Ir::Sid(sid) => Ok(format!("mk_sid_callable({})", legacy_dispatch_literal(sid))),
             Ir::Int(n) => Ok(format!("mk_int({})", c_i64_literal(*n))),
             Ir::Float(_) => Err(CompileError::UnsupportedVariant("Float")),
             Ir::Rational(num, den) => c_rational_expr(*num, *den),
@@ -1404,7 +1443,10 @@ impl CBackend {
             let arg_expr = self.compile_expr(arg, env)?;
             args_list = format!("mk_cons({arg_expr}, {args_list})");
         }
-        Ok(format!("v_apply(mk_sid_callable(0b{sid}), ({args_list}))"))
+        Ok(format!(
+            "v_apply(mk_sid_callable({}), ({args_list}))",
+            legacy_dispatch_literal(sid)
+        ))
     }
 
     fn compile_sid8_call(
