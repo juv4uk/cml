@@ -1,60 +1,86 @@
-# Чинна документація та авторитет — CML (Current Documentation Entry Point)
+# CML — чинна точка входу та стан інтеграції з SENS
 
-**Починайте звідси.** Цей документ є єдиною канонічною точкою входу до архітектури, контрактів та планів компілятора `cml`.  
-У разі будь-яких розбіжностей між документами, на які посилається ця сторінка, та матеріалами з [`docs/archive/`](archive/README.md), безумовний пріоритет має актуальна документація. Матеріали в архіві є суто історичними.
+**Перевірено:** 2026-12-07  
+**CML master на момент перевірки:** `e3e84cf4b3af0c26f40d93d64c8ff1f0f1d33694`  
+**Статус:** підготовка переходу до SENS Contract 12.0; повне production-злиття ще не доведене.
 
-**Start here.** This document is the single authoritative entry point to the architecture, contracts, and active plans of the `cml` compiler. On any conflict between documents linked here and materials under [`docs/archive/`](archive/README.md), current material wins unconditionally.
-
----
-
-## 1. Порядок авторитету (Authority Hierarchy)
-
-1. **Семантика мови (Language Semantics):**
-   Повністю належить `my-lisp` (реєстр `lib/surface/semantic-registry.lisp`, контракти та оракул `127.0.0.1:9999`). CML **ніколи не створює** самостійної мовної семантики й не вигадує власних semantic ID.
-2. **Декларація ролі репозиторію ([repo.lisp](../repo.lisp)):**
-   * Роль: `compiler-middle-end`
-   * Володіє: `ir`, `aot-compilation`, `host-target`, `target-selection`
-   * Не володіє: `language-semantics`
-3. **Чинні контракти та операції ([contracts/](../contracts/)):**
-   * `contracts/cml-operations.lisp` (машинна таблиця операцій, згенерована з `my-lisp`)
-   * `contracts/cml.lock` (фіксація ревізій)
+Цей документ є маршрутизатором до чинних вимог і доказів. Історичні плани та архіви зберігають походження, але не можуть змінювати актуальну семантичну владу.
 
 ---
 
-## 2. Ключові архітектурні документи (Normative Architecture Documents)
+## 1. Порядок авторитету
 
-### Загальна архітектура компілятора та конвеєр
-* [`docs/heterogeneous-backends.md`](heterogeneous-backends.md) — межа бекендів: розділення конвеєра на `AST → IR → target emission`. Спільний middle-end для x86-64, C, CUDA, FPGA.
-* [`docs/compiler-plan.md`](compiler-plan.md) — чинний технічний план компілятора.
-* [`docs/CANON-DISPATCH-TRANSITION-PLAN-2026-09-11.md`](CANON-DISPATCH-TRANSITION-PLAN-2026-09-11.md) — перехід на диспетчеризацію форм через семантичні ID (Canon 0+7).
+1. **Семантика мови належить SENS.** Чинна точка входу — [SENS CURRENT.md](https://github.com/juv4uk/sens/blob/main/CURRENT.md). Нормативний контракт — [`contracts/language-contract-12.lisp`](https://github.com/juv4uk/sens/blob/main/contracts/language-contract-12.lisp), Contract 12.0, owner-ratified 2026-10-25. На 2026-12-07 файл має SHA `c0732b6403dfaf653415d3b13de94ad35a11202c`.
+2. **Ратифіковані закони та докази SENS** визначають точні домени, значення, допустимість виклику, числові закони та статус реалізації. Контракт — семантична влада, але не автоматичне твердження про повноту кожного runtime чи backend.
+3. **CML володіє реалізацією компілятора:** AST/IR, оптимізацією, lowering, розподілом обчислень, ABI та механізмами цільових backend'ів. CML обирає приватний механізм лише після перевірки SENS-owned ідентичності, закону, доказу та статусу механізму.
+4. **`upstream-revisions.lisp`** фіксує build-source, supported-pin та observed-current як різні канали. Зміна observed-current не підвищує supported-pin; новий upstream SHA не стає production-сумісністю автоматично.
+5. **Власні таблиці й compatibility-шари CML** не можуть ратифікувати домен, вигадувати semantic ID, виводити значення з імені/opcode/ширини чи підміняти закон SENS.
 
-### Цільовий ABI та низькорівневий бекенд x86-64
-* [`docs/abi.md`](abi.md) — чинний контракт System V AMD64 ABI, виклики рантайму, регістри та формати слів.
-* [`docs/x86-freestanding-backend.md`](x86-freestanding-backend.md) — автономний x86-64 бекенд для UEFI та голої машини (Pure Lisp + assembly, Zero-Rust target).
-* [`src/machine_inst.rs`](../src/machine_inst.rs) — типізований шар машинних інструкцій (`MachineInst`), принтер GNU асемблера та прямий байтовий енкодер x86-64.
-* [`docs/research/cml-machine-inst-architecture-proposal-2026-09-14.md`](research/cml-machine-inst-architecture-proposal-2026-09-14.md) — архітектурне дослідження симетричного кодування ALU, трирівневої моделі операндів та одноетапного розрахунку переходів.
+Канонічна ідентичність семантичного об'єкта:
 
-### Гетерогенне обчислення (Heterogeneous Execution Fabric)
-* [`docs/HETEROGENEOUS-EXECUTION-FABRIC.md`](HETEROGENEOUS-EXECUTION-FABRIC.md) — граф обчислень (`ComputeAnalysis`, `ExecutionGraph`), розподіл навантаження між CPU, GPU та FPGA.
-* [`docs/cuda-runtime.md`](cuda-runtime.md) — підтримка та запуск на NVIDIA CUDA.
-* [`docs/intel-runtime.md`](intel-runtime.md) — Intel OpenCL/LevelZero інтеграція.
-* [`docs/fpga-job-protocol.md`](fpga-job-protocol.md) — бінарний протокол взаємодії з апаратним процесором FPGA.
+```text
+exact binary word + exact domain + admitted/proved law
+```
 
-### Політика тестування та інструментів
-* [`docs/testing.md`](testing.md) — конвенції тестування (конформанс, юніт-тести, регресія).
-* [`docs/tooling-language-priority.md`](tooling-language-priority.md) — пріоритети інструментів в екосистемі.
-* [`docs/THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — повідомлення про сторонні ліцензії та компоненти.
+Однакові біти в різних доменах не роблять об'єкти тотожними. Семантична ратифікація, наявність механізму й фактичне виконання на конкретному backend — окремі перевірки.
 
----
+## 2. Перевірені upstream pins
 
-## 3. Чинні плани та задачі (Active Plans & Tasks)
+| Канал | SHA | Значення |
+|---|---|---|
+| CML `external/sens` gitlink | `d0787a40fcea36501747732aa61b6de19fe29c70` | Фактичний build-source та supported-pin |
+| SENS `language-contract.lisp` на цьому pin | `6649ad418e75dd74a64b4c911a7f140a31979443` | Contract 11.8, не Contract 12.0 |
+| SENS `main` на 2026-12-07 | `dd33aaef44e1a045b118de802796f10ac4915bf2` | Поточний upstream snapshot для перевірки drift |
+| SENS Contract 12.0 | `c0732b6403dfaf653415d3b13de94ad35a11202c` | Чинна семантична authority |
 
-* **Реєстр задач репозиторію:** [`tasks.lisp`](../tasks.lisp)
-* **GitHub Issues:** перевіряти наживо через `gh issue list --repo juv4uk/cml --state open`
-* **Дослідницькі гілки:** `docs/research/` та гілки `research/*`
+Отже, root build CML і загальна supported-pin декларація поки спираються на SENS Contract 11.8. Це не скасовує окремих успішних Contract 12.0 witness-ів, але не дозволяє називати всю CML production-площину сумісною з Contract 12.0. Не пересувайте build-source/supported-pin лише заради актуального SHA: спочатку потрібні API-сумісність, повна збірка та parity-докази.
 
----
+## 3. Поточна межа інтеграції
 
-## 4. Архів (Archive)
+- `src/sens_compiler_export.rs` зараз оголошує споживання `compiler-semantic-input/1`. Будь-яка зміна контейнерів або версії формату має відповідати чинному SENS producer contract; не можна оголошувати приймання `/2`, доки його схема та реальний producer не перевірені.
+- `src/sens_domain_bridge.rs` перевіряє authority/provenance та передає механізм CML. Цей шар не повинен ставати другою картою значень.
+- `src/sens_current_lowering.rs` — чинний окремий current-SENS шлях; його точні D3 COND та domain-call правила мають лишатися відокремленими від compatibility IR.
+- `integration/current-sens-transport/` містить кандидатний фізичний T5/F3 intake та typed AST/IR. README цього модуля прямо позначає його як кандидат, не як завершену міграцію кореневого compiler/backend. Старі результати модуля на pin `390f313242b538cb954dc00afa32ef0003f7d94b` не є доказом сумісності з нинішнім SENS main.
+- Історичні `Sid8/Sens8/Function8` API можуть лишатися лише в явно обмежених compatibility/provenance островах. Їхня наявність у старому AST/IR не дозволяє використовувати їх як активну семантичну владу або будувати нову таблицю SID→Dn.
 
-Усі застарілі аналітичні звіти, серпневі прототипи, огляди Manus/Viveka та попередні чернетки переміщено до [`docs/archive/`](archive/README.md). Вони **не є джерелом вимог**.
+## 4. Важливі межі Contract 12.0
+
+- D1 predicates повертають лише точні `D1:0` або `D1:1`; generic truthiness, NIL/empty substitution та числове перетворення не допускаються.
+- Core.D3 `000` — структурний порожній список, а не D1 false і не число нуль.
+- Core.D3 EQ працює за законом SENS: atom/atom повертає точний PredicateBit; pair/out-of-domain має named domain/type failure. EQ не можна замінити deep equality або compatibility truthiness.
+- Core.D3 COND має двопольові clauses `(test expression)`; test повинен дати точний D1 answer. Exhaustion повертає структурний `()`, а не третє значення D1.
+- D1–D10 — доменно-кваліфіковані нечислові семантичні об'єкти відповідно до власних законів. Математичні операнди — лише явно допущені D12+ values; арифметика не повинна виводитися з бітових кодів функцій.
+- Фізичний `.sens` та транспортний T5M переносять уже визначені точні слова; codec не визначає семантику. F3/`.senc` залишається окремим явним opt-in лише за чинним upstream правилом і доказом меншого canonical round-trip.
+
+## 5. Докази CI та поточний статус
+
+На попередньому CML `master` SHA `3763d90c23130b112bc9e3eb4a2b12ef64984244` (2026-12-06) були:
+- [Contract 12 D1 target v11 replay](https://github.com/juv4uk/cml/actions/runs/47676973940) — success;
+- [Issue 668 current SENS to WSM x86 bridge](https://github.com/juv4uk/cml/actions/runs/47676973986) — success;
+- [Issue 655 C1 artifact to C2 executable + Nano-SENS K1](https://github.com/juv4uk/cml/actions/runs/47676973968) — failure.
+
+Наступний master commit `e3e84cf4b3af0c26f40d93d64c8ff1f0f1d33694` додав контрактні тести десяткового роздільника та структурованих помилок. У його commit body зазначено, що `cargo test` не запускався через відсутність локальних `cargo/rustc`; на момент перевірки status для цього SHA ще не містив CI checks. Тому статус нових тестів — pending, а не PASS.
+
+## 6. Правила підготовки злиття
+
+- Не створювати нових Git-гілок; працювати з наявним `master`. Не робити force-push і не зливати історичні розбіжні гілки цілком.
+- Один writer на файл. Переносити лише вузькі атомарні зміни після перевірки їхнього source SHA, diff та семантики.
+- Не рухати production SENS gitlink, доки root CML compiler та обрані backend'и не збираються на конкретному актуальному SENS SHA.
+- Не приховувати застарілі гілки через conditional compilation, feature flag, `opt=off` або фальшиві alias; compatibility islands мають бути явно відділені.
+- Не називати transport/AST candidate production cutover. Окремо довести source → фізичний T5M → canonical SENS reader → перевірений SENS export → CML typed IR → target execution.
+- Перед merge потрібні позитивні й негативні witnesses: exact domain/width, authority digest/provenance, law/proof, mechanism status, D1 EQ/COND, numeric D12+, codec/frame/EOF/padding та відмова для непідтриманих форм.
+- Потрібні green CI для root compiler, focused Contract 12 gates і кожного backend у заявленому scope. Пропуск GPU/FPGA/WASI раннера не є доказом їхньої підтримки.
+
+## 7. Основні робочі документи
+
+- [Архітектура backend'ів](heterogeneous-backends.md)
+- [План компілятора](compiler-plan.md)
+- [Target ABI](abi.md)
+- [Freestanding x86-64 backend](x86-freestanding-backend.md)
+- [Heterogeneous Execution Fabric](HETEROGENEOUS-EXECUTION-FABRIC.md)
+- [Тестування](testing.md)
+- [Кандидатний current-SENS transport та його статус](../integration/current-sens-transport/README.uk.md)
+- [Реєстр upstream revisions](../upstream-revisions.lisp)
+- [План T5/F3 міграції CML](https://github.com/juv4uk/cml/issues/696)
+
+Архів у [`docs/archive/`](archive/README.md) — лише історичне походження, не чинна специфікація.
