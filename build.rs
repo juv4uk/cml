@@ -500,8 +500,18 @@ fn list(sexp: &Sexp) -> &[Sexp] {
 }
 
 /// Opaque semantic ID: an 8-bit binary token rendered as eight ASCII digits.
+/// Ключ доменної таблиці: двійкове слово завдовжки 1..=11.
+///
+/// Було `len == 8` — це працює лише для D8. У Contract 12.0 ключі змінної
+/// ширини: `d1.lisp` дає 1 біт, `d11.lisp` — 11. На поточному реєстрі всі
+/// ключі рівно 8-бітні, тож розширення діапазону нічого не змінює.
+///
+/// Ширина тут лише ФОРМА перевірки. Справжня ідентичність — пара
+/// (ширина, біти), і саме її треба нести далі; ця функція не має права
+/// вважати 8-бітне слово адресою в драбині.
 fn is_semantic_id(token: &str) -> bool {
-    token.len() == 8 && token.chars().all(|c| c == '0' || c == '1')
+    let len = token.len();
+    (1..=11).contains(&len) && token.chars().all(|c| c == '0' || c == '1')
 }
 
 /// #106: collect the complete build-source semantic denominator from the
