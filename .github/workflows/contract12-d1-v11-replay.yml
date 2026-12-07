@@ -91,6 +91,8 @@ jobs:
         run: |
           git config --global url."file://${GITHUB_WORKSPACE}/wsm-target-contract".insteadOf "https://github.com/juv4uk/wsm-target-contract.git"
       - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          components: rustfmt
       - name: Format
         working-directory: cml
         run: cargo fmt -p cml -- --check
