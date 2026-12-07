@@ -63,4 +63,4 @@
  (current-cml-claim
   . ((global-contract . (2 0))
      (partial . (3.0-c-backend-errors 5.0-decimal-reader 6.0-canon-static-reject))
-     (via . claim-authority.my))))
+     (via . claim-authority.lisp))))
