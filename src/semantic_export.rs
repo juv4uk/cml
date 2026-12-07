@@ -262,7 +262,7 @@ mod tests {
     }
 
     #[test]
-    fn syntax_forms_are_not_callable() {
+    fn syntax_export_flags_are_non_callable_metadata() {
         let export = parse_export(VENDORED).unwrap();
         for id in ["001", "110", "0010", "0011"] {
             let f = export.forms.iter().find(|f| f.id == id).unwrap();
@@ -272,7 +272,7 @@ mod tests {
     }
 
     #[test]
-    fn eq_and_sub_are_callable() {
+    fn exported_callable_flags_are_preserved_as_metadata() {
         let export = parse_export(VENDORED).unwrap();
         let eq = export.forms.iter().find(|f| f.id == "101").unwrap();
         assert!(eq.callable);
@@ -281,13 +281,13 @@ mod tests {
     }
 
     #[test]
-    fn exact_domain_widths_are_preserved_in_export_ids() {
+    fn producer_codeword_lengths_are_preserved_without_domain_inference() {
         let export = parse_export(VENDORED).expect("parse export");
-        let d3 = export.forms.iter().find(|f| f.id == "001").unwrap();
-        let d4 = export.forms.iter().find(|f| f.id == "0010").unwrap();
-        assert_eq!(d3.id.len(), 3);
-        assert_eq!(d4.id.len(), 4);
-        assert_ne!(d3.id, d4.id);
+        let d3_row = export.forms.iter().find(|f| f.id == "001").unwrap();
+        let d4_row = export.forms.iter().find(|f| f.id == "0010").unwrap();
+        assert_eq!(d3_row.id.len(), 3);
+        assert_eq!(d4_row.id.len(), 4);
+        assert_ne!(d3_row.id, d4_row.id);
     }
 
     #[test]
