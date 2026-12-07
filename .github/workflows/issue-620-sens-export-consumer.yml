@@ -30,6 +30,8 @@ jobs:
     steps:
       # Hosted native Rust semantics; Guix-pure reproducibility remains UNVERIFIED.
       - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0
+        with:
+          components: rustfmt
       - name: Require private dependency read token
         env:
           SENS_READ_TOKEN: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}
