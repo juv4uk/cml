@@ -136,9 +136,12 @@ fn ci_resolves_active_my_lisp_revisions_from_the_channel_manifest() {
         ".github/workflows/issue-620-sens-export-consumer.yml",
     )
     .expect("focused SENS compiler-export workflow should be readable");
+
     assert!(
-        focused_export_workflow.contains(r#"\(observed-current-sha \. "[0-9a-f]{40}"\)"#),
-        "observed-current must remain a separate exact SHA channel",
+        focused_export_workflow.contains(r#"pin="$(git -C external/sens rev-parse HEAD)""#)
+            && focused_export_workflow.contains(r#"(build-source-sha . "$pin")"#)
+            && focused_export_workflow.contains(r#"(supported-pin-sha . "$pin")"#),
+        "focused compiler-export gate must validate the exact build-source/supported gitlink",
     );
     assert!(
         focused_export_workflow.contains(r#"\(observed-current-sha \. "[0-9a-f]{40}"\)"#),
