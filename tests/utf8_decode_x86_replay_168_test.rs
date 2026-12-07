@@ -101,7 +101,9 @@ fn pinned_list_row_reaches_x86_with_sid_identity() {
             println!("STATUS: COMPILES");
         }
         Err(e) => {
-            println!("SID IDENTITY: GREEN (typed LegacyByteToken keying) / backend fail-closed: {e:?}");
+            println!(
+                "SID IDENTITY: GREEN (typed LegacyByteToken keying) / backend fail-closed: {e:?}"
+            );
             println!("STATUS: BLOCKED_AT_BACKEND");
         }
     }
