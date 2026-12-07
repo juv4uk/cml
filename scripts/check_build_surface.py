@@ -73,6 +73,7 @@ def main() -> int:
     ok &= run("check_include_targets.py")
     ok &= run("check_no_118_or_sid8.py")
     ok &= run("check_sid_dispatch_sync.py")
+    ok &= run("check_domain_coordinates.py")
 
     extra = cargo_targets() + path_attrs()
     if extra:
