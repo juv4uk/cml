@@ -454,4 +454,17 @@
     (description . "Migrate CML incrementally to the SENS-owned Contract 12.0 authority without creating branches or false compatibility claims. Sequence: (1) reconcile build-source/supported-pin/observed-current authority and exact contract digest; (2) consume the current SENS proof-carrying compiler export using exact DomainIdentity and canonical reader inputs; (3) preserve domain-qualified identity through CML AST and IR; (4) retire Sid8/Sens8/Function8 from active reader/evaluator/compiler/backend paths while retaining historical evidence only outside executable paths; (5) add positive and negative conformance witnesses for domain collisions, unsupported/research identities, stale provenance, and blocked mechanisms per backend. Keep unsupported cases fail-closed. Acceptance: exact upstream revision and authority digest are pinned, current producer/consumer schemas agree, every promoted compiler/backend slice has owner-authoritative semantic evidence and CI, and only then may compatibility.lisp's global claim be considered for change. Do not mass-rewrite legacy consumers or merge stale PRs without source-SHA and semantic review.")
     (done . nil)))
 
-  )))
+
+   ((id . cml-contract12-coordination-hazard)
+    (origin . agent)
+    (context . "2026-12-07. За одну сесію пін external/sens рухали четверо агентів: d0787a40 (11.8) -> 2986ad67 -> 3c301487 -> 4e21074f -> відкат на d0787a40. Кожне підняття робило збірку червоною, і жодне не супроводжувалось портом API.")
+    (description . "ЗАБОРОНА до завершення порту: не піднімати пін external/sens вище d0787a40. На 12.0 CML не компілюється: sens::sid! і sens::sens! видалені (261 звернення), типи Sid8 і Sens8 зникли, а lib/surface/semantic-registry.lisp став заглушкою 919 байтів, на якій падає build.rs:767 до Rust-компіляції. Підняття піна без порту = гарантований червоний master.")
+    (state . ((build-pin . "d0787a40 (SENS 11.8) — останній стан, у якому CML збирається")
+              (observed-current . "лишати окремо від build-source; попередні коміти зробили всі три SHA однаковими, що ламає задум маніфесту")
+              (port-scope . "283 позиції: 270 механічно, 13 вручну")
+              (unresolved-surfaces . "equalp? 00011100, defmacro 00001010, слот 255 11111111 — координат на 12.0 не вигадувати")
+              (identity-bridge . "src/sens_legacy_identity.rs — 32 слоти з 35; файл існує, реєстрацію в lib.rs знято комітом 63d8a6b")
+              (plan . "docs/SYNC-SENS-CML.md")))
+    (done . nil)))
+
+  ))
