@@ -1,5 +1,16 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
+## Негайний checkpoint Contract 12.0 · 2026-12-07
+
+- **Нормативна влада:** SENS Contract 12.0, blob `c0732b6403dfaf653415d3b13de94ad35a11202c`; pin `external/sens` = `a78e1e92db64d5c0e6920a7c0f86937beeed1c31`. CML `contracts/my-lisp/language-contract.lisp` і SENS root `language-contract.lisp` мають однаковий blob `1f4a1bb167c518b31c735249b2a05834c6cb254d`.
+- **Інвентарний export синхронізовано:** SENS `sens-cml-export.contract` і CML `contracts/mylisp-cml-export.lisp` мають blob `85b733c304177fb040153fadeb24fc5854cd8793`; схема `cml-export-1`, версія 6.0, digest `c016086d58cbd33b`. Це лише surface/role inventory, не Contract 12 semantic intake. CML #701 already merged; SENS coordination PR #6510 merged as `ce4bb49`.
+- **Typed compiler intake:** CML споживає `compiler-semantic-input/1` через SENS-owned identity/authority bridge, нині вузько D3/D4 (9 запитів). Наявність pin 12.0 не доводить повної сумісності; `compatibility.lisp` залишається 2.0 / `upgrade-required`. PR #665 із назвою `/2` не має підтвердженого SENS producer schema /2 — не зливати на підставі назви.
+- **C2 red, поточний діагноз:** CML run `47731440537` на попередньому master SHA `40fa44f8de13ac708a7962ce7c1cc22e61e520c3` завершився failure у `Capture active Cargo dependency graphs`; обидва matrix jobs не дійшли до тестів. Під час виклику Cargo всередині `external/sens` лог зафіксував неявне звернення до SENS toolchain `1.99.0` (SENS `rust-toolchain.toml`), тоді як workflow явно встановлював лише CML `1.88.0`. Commit `1c555409f9f9648374258dbf779182e827503f24` додає окреме явне встановлення SENS `1.99.0` перед цим кроком. **Exact-head повторний CI ще не спостерігався: патч NOT_VERIFIED, C2 залишається RED/UNVERIFIED.**
+- **Contract 12 execution boundary:** `Ir::Sid(Sid8)` лишається історичним носієм у загальному IR і повинен відхилятися current-SENS backend; x86 current backend робить fail-closed rejection. Загальний legacy C backend/compiler ще має `mk_sid_callable` шлях, отже повне усунення SID8/Sens8/Function8 з усіх активних шляхів не доведено і реліз — NO-GO. `src/sens_legacy_identity.rs` уже публічно експортується з `src/lib.rs`; це явна міграційна таблиця, а не дозвіл повертати SID8 dispatch.
+- **Issue #702 — повторна перевірка коду, не закриття:** `runtime_abi.rs` тепер перелічує `checked_i64_add/sub` і `rational_checked_mul`, що відповідають embedded C runtime; x86 metadata test тепер очікує відмову для legacy SID8. Через ранній failure C2 на останньому run ці тести на exact current head не виконано; issue залишити відкритим до зеленого прогону.
+- **SENS CI:** run `47730736554` на SENS code SHA `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` — success. Окремий `scripts/check_inventory_projection.py` виявляє mismatch `conformance.lisp`/згенерованої `inventory.lisp` (42 проти 239 записів), але на цей час це діагностичний checker, не автоматичний CI gate.
+
+
 ## Синхронізація SENS main → CML · 2026-12-07
 
 - **Піни переведено на Contract 12.0 (2026-12-07, вказівка власника):** build-source, supported-pin, observed-current і gitlink — `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` (SENS `main`). Попередній відкат на 11.8 скасовано вказівкою власника.
