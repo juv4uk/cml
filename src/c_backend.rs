@@ -842,7 +842,18 @@ static Value *apply_sid_callable(uint8_t sid, Value *args) {
         case 0b00001110: return builtin_mul(args, &NIL_V);
         case 0b00001111: return builtin_div(args, &NIL_V);
         case 0b00011010: return builtin_exact_q_lt(args, &NIL_V);
-        case 0b00011100: return builtin_equal_p(args, &NIL_V);
+        /* Числова рівність (`exact-q-equal`, identity 00011100) у C-бекенді НЕ
+         * реалізована. Раніше тут стояло `return builtin_equal_p(...)` — тобто
+         * СТРУКТУРНА рівність під виглядом числової, і програма отримувала
+         * тихо неправильну відповідь. Контракт (`cml-operations.lisp`) увесь
+         * час казав `(c . "unsupported")`, а `compiler.rs:538` правильно
+         * розрізняє 00011100 (numeric) і 00100010 (structural). Розходився
+         * лише C-бекенд.
+         *
+         * Тепер fail-closed: явна відмова замість хибного результату. */
+        case 0b00011100:
+            runtime_error("Type", "numeric equality (00011100) is unsupported in the C backend");
+            return &NIL_V;
         case 0b00100010: return builtin_equal_p(args, &NIL_V);
         default:
             runtime_error("Type", "unsupported SID8 callable");
