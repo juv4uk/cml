@@ -103,7 +103,10 @@ fn test_contract_12_cpu_profile_root_form_matches_legacy_profile() {
     let current =
         CpuProfile::parse(&contract_12_source).expect("parse Contract 12.0 CPU profile root");
 
-    assert_eq!(current, legacy, "root spelling must not alter profile semantics");
+    assert_eq!(
+        current, legacy,
+        "root spelling must not alter profile semantics"
+    );
 }
 
 #[test]
