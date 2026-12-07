@@ -185,6 +185,9 @@ jobs:
       - name: Focused format
         run: rustfmt --edition 2024 --check src/sens_rich_bridge.rs src/sens_current_lowering.rs src/sens_c1_artifact.rs
 
+      - name: Test SENS export inventory integration
+        run: cargo test --locked -j 2 -p cml --test semantic_export_slice1_test -- --nocapture --test-threads=1
+
       - name: C1 binary artifact materializes and runs C2 executable
         env:
           SENS_SELFHOST_ARTIFACT_DIR: ${{ runner.temp }}/nano-sens-selfhost-artifacts
