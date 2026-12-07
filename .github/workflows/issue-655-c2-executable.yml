@@ -83,20 +83,6 @@ jobs:
           rustup toolchain install 1.99.0 --profile minimal --component clippy --component rustfmt --no-self-update
           rustup toolchain list
 
-      - name: Install the exact SENS submodule Rust toolchain
-        shell: bash
-        run: |
-          set -euo pipefail
-          channel="$(awk -F '"' '/^[[:space:]]*channel[[:space:]]*=/ { print $2; exit }' external/sens/rust-toolchain.toml)"
-          test -n "$channel"
-          # CML remains on 1.88.0; Cargo invoked from external/sens uses its own pinned toolchain.
-          rustup toolchain install "$channel" --profile minimal --component clippy --component rustfmt
-          actual="$(rustup run "$channel" rustc -V | awk '{print $2}')"
-          test "$actual" = "$channel"
-          installed="$(rustup component list --toolchain "$channel" --installed)"
-          grep -q "^clippy-" <<<"$installed"
-          grep -q "^rustfmt-" <<<"$installed"
-          echo "SENS submodule Rust toolchain: $actual"
       - name: Install repository-pinned Zig 0.16.0 required by SENS build.rs
         shell: bash
         run: |
