@@ -122,7 +122,9 @@ fn is_math_operation(sid: sens::DomainIdentity) -> bool {
         sens::DomainIdentity::D8(sens::CoreD8::from_word(
             sens::Bit8::new(0b11110110).unwrap(),
         )),
-        sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b00101100).unwrap())),
+        sens::DomainIdentity::D8(sens::CoreD8::from_word(
+            sens::Bit8::new(0b00101100).unwrap(),
+        )),
         sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b10111).unwrap())),
         sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11010).unwrap())),
         sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11011).unwrap())),
