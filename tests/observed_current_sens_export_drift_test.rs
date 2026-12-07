@@ -6,6 +6,7 @@ use std::fs;
 const OBSERVED_CURRENT_SENS_SHA: &str = "2986ad677b7f5f14378fce04630041c38be5ea48";
 
 #[test]
+#[ignore = "requires the exact observed-current SENS export supplied by its dedicated CI workflow"]
 fn observed_contract_12_export_parses_but_cannot_be_admitted_against_the_11_8_pin() {
     let export_path = std::env::var("CML_OBSERVED_CURRENT_COMPILER_EXPORT")
         .expect("workflow must provide the exact observed-current SENS compiler export");

@@ -85,7 +85,7 @@ jobs:
       - name: Parse current Contract 12 export and reject admission against the 11.8 pin
         env:
           CML_OBSERVED_CURRENT_COMPILER_EXPORT: ${{ runner.temp }}/observed-current-compiler-export.lisp
-        run: cargo test -j 1 -p cml --test observed_current_sens_export_drift_test -- --nocapture --test-threads=1
+        run: cargo test -j 1 -p cml --test observed_current_sens_export_drift_test -- --ignored --nocapture --test-threads=1
 
       - name: Focused formatting
         run: >-
