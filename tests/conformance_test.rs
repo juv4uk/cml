@@ -204,17 +204,17 @@ fn static_error(expr: &Expr) -> Option<&'static str> {
         cml::canon::find_operation_by_surface(operator).map(|operation| operation.semantic_id);
     let arity = match semantic_id {
         Some(id)
-            if id == crate::sid!(00000001)
-                || id == crate::sid!(00000010)
-                || id == crate::sid!(00000101)
-                || id == crate::sid!(00000110) =>
+            if id == cml::sid!(00000001)
+                || id == cml::sid!(00000010)
+                || id == cml::sid!(00000101)
+                || id == cml::sid!(00000110) =>
         {
             Some(1)
         }
         Some(id)
-            if id == crate::sid!(00000011)
-                || id == crate::sid!(00000100)
-                || id == crate::sid!(00100010) =>
+            if id == cml::sid!(00000011)
+                || id == cml::sid!(00000100)
+                || id == cml::sid!(00100010) =>
         {
             Some(2)
         }
@@ -225,12 +225,12 @@ fn static_error(expr: &Expr) -> Option<&'static str> {
     if arity.is_some_and(|required| arguments.len() != required) {
         return Some("Arity");
     }
-    if semantic_id == Some(crate::sid!(00000011))
+    if semantic_id == Some(cml::sid!(00000011))
         && arguments.iter().any(|argument| {
             matches!(argument, Expr::List(parts)
                 if matches!(parts.first(), Some(Expr::Symbol(name))
                     if cml::canon::find_operation_by_surface(name)
-                        .is_some_and(|operation| operation.semantic_id == crate::sid!(00000001)))
+                        .is_some_and(|operation| operation.semantic_id == cml::sid!(00000001)))
                 && matches!(parts.get(1), Some(Expr::List(_) | Expr::DottedList(_, _))))
         })
     {

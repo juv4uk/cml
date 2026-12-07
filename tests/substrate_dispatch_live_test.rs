@@ -5,12 +5,12 @@ use cml::substrate_dispatch::SubstrateDispatcher;
 
 fn add_map(values: Vec<i32>, offset: i64) -> Ir {
     Ir::App {
-        func: Box::new(Ir::Sid(crate::sens!(01011001))),
+        func: Box::new(Ir::Sid(cml::sens!(01011001))),
         args: vec![
             Ir::Lambda {
                 params: Params::Fixed(vec!["X".into()]),
                 body: Box::new(Ir::App {
-                    func: Box::new(Ir::Sid(crate::sens!(00001100))),
+                    func: Box::new(Ir::Sid(cml::sens!(00001100))),
                     args: vec![Ir::Var("X".into()), Ir::Int(offset)],
                 }),
             },

@@ -14,10 +14,10 @@ fn lower_one(source: &str) -> cml::ir::Ir {
 #[test]
 fn map_and_reduce_lower_to_exact_sid8_identity() {
     for (source, expected) in [
-        ("(map (lambda (x) (+ x 1)) data)", crate::sid!(00110111)),
+        ("(map (lambda (x) (+ x 1)) data)", cml::sid!(00110111)),
         (
             "(reduce (lambda (acc x) (+ acc x)) 0 data)",
-            crate::sid!(00111001),
+            cml::sid!(00111001),
         ),
     ] {
         let ir = lower_one(source);
@@ -90,7 +90,7 @@ fn list_map_and_numeric_buffer_map_stay_distinct_identities() {
         .region
         .as_ref()
         .expect("list map has explicit list evidence, so it keeps its own admitted path");
-    assert_eq!(list_region.identity, crate::sens!(00110111));
+    assert_eq!(list_region.identity, cml::sens!(00110111));
     assert_eq!(list_region.operation, BulkOperation::Map);
 
     let numeric = analyze(&lower_one(
@@ -100,7 +100,7 @@ fn list_map_and_numeric_buffer_map_stay_distinct_identities() {
         .region
         .as_ref()
         .expect("numeric-buffer-map is admitted for a numeric buffer");
-    assert_eq!(numeric_region.identity, crate::sens!(01011001));
+    assert_eq!(numeric_region.identity, cml::sens!(01011001));
     assert_eq!(numeric_region.operation, BulkOperation::Map);
 
     assert_ne!(

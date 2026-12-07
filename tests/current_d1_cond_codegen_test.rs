@@ -11,7 +11,7 @@ fn compatibility_cond() -> Ir {
     Ir::Cond {
         branches: vec![(
             Ir::App {
-                func: Box::new(Ir::Sid(crate::sid!(00000011))),
+                func: Box::new(Ir::Sid(cml::sid!(00000011))),
                 args: vec![Ir::Int(1), Ir::Int(1)],
             },
             Ir::Int(7),

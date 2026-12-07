@@ -70,7 +70,7 @@ fn int_still_emits() {
 #[test]
 fn unsupported_sid_call_is_typed_rejection_not_panic() {
     // 00001110 = mul, 00001111 = div: гілок для них у compile_sid_call немає.
-    for sid in [crate::sid!(00001110), crate::sid!(00001111)] {
+    for sid in [cml::sid!(00001110), cml::sid!(00001111)] {
         let err = Compiler::new()
             .compile(&[Ir::App {
                 func: Box::new(Ir::Sid(sid)),

@@ -9,7 +9,7 @@ use cml::ir::{BufferLiteral, Ir, Params};
 
 fn checked_add_body(operation_count: usize) -> Ir {
     (0..operation_count).fold(Ir::Var("X".to_string()), |body, _| Ir::App {
-        func: Box::new(Ir::Sid(crate::sens!(00001100))),
+        func: Box::new(Ir::Sid(cml::sens!(00001100))),
         args: vec![body, Ir::Int(1)],
     })
 }
@@ -17,7 +17,7 @@ fn checked_add_body(operation_count: usize) -> Ir {
 fn map_ir(count: usize, operation_count: usize) -> Ir {
     let raw: Vec<i32> = (0..count).map(|x| (x % 1000) as i32).collect();
     Ir::App {
-        func: Box::new(Ir::Sid(crate::sens!(01011001))),
+        func: Box::new(Ir::Sid(cml::sens!(01011001))),
         args: vec![
             Ir::Lambda {
                 params: Params::Fixed(vec!["X".to_string()]),

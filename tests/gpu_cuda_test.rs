@@ -14,7 +14,7 @@ fn lower_one(source: &str) -> Ir {
 
 fn f32_map_ir(values: &[f32], body: Ir) -> Ir {
     Ir::App {
-        func: Box::new(Ir::Sid(crate::sens!(01011001))),
+        func: Box::new(Ir::Sid(cml::sens!(01011001))),
         args: vec![
             Ir::Lambda {
                 params: Params::Fixed(vec!["X".to_string()]),
@@ -34,7 +34,7 @@ fn admitted_i32_map_lowers_to_typed_cuda_artifact() {
     ))
     .unwrap();
 
-    assert_eq!(artifact.identity, crate::sens!(01011001));
+    assert_eq!(artifact.identity, cml::sens!(01011001));
     assert_eq!(artifact.numeric_domain, NumericDomain::FixedWidthInteger);
     assert_eq!(artifact.element_type, CudaElementType::I32);
     assert_eq!(artifact.parameter_count, 1);
@@ -65,7 +65,7 @@ fn dormant_f32_ir_emits_one_binary32_add() {
     let source = emit_map_kernel(&f32_map_ir(
         &[1.0, 2.0],
         Ir::App {
-            func: Box::new(Ir::Sid(crate::sens!(00001100))),
+            func: Box::new(Ir::Sid(cml::sens!(00001100))),
             args: vec![Ir::Var("X".to_string()), Ir::Int(3)],
         },
     ))
