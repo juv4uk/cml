@@ -1,49 +1,65 @@
-; CML consumer expectations for my-lisp CML-SEMANTIC-EXPORT-V1
-; Consumer-side only — does NOT invent language semantics.
-; my-lisp remains the sole authority for program meaning.
-;
-; Owner directive 2026-09-10: compiler stays synchronized with Lisp;
-; CML must not hand-duplicate or invent language rules.
+; CML consumer metadata for SENS `cml-export-1` (export contract 6.0).
+; This is an auxiliary surface/role inventory, NOT Contract 12 semantic input.
+; SENS remains the sole authority for language meaning and typed identity.
 
-((kind . cml-semantic-export-consumer)
- (version . (0 2))
- (status . consuming-slice-1)
+((kind . cml-surface-role-inventory-consumer)
+ (version . (0 4))
+ (status . consuming-slice-1-inventory-only)
  (producer . ((repository . juv4uk/sens)
-              (task . MYLISP-CML-SEMANTIC-EXPORT-V1)
-              (commit . f142e55)
+              (task . CML-SEMANTIC-EXPORT-V1)
+              (commit . 2986ad677b7f5f14378fce04630041c38be5ea48)
               (binary . cml-export)
-              (authority . language-core)))
+              (authority . sens-generated-export)))
  (consumer . ((repository . juv4uk/cml)
-              (path . contracts/semantic-export-consumer.my)
+              (path . contracts/semantic-export-consumer.lisp)
               (module . src/semantic_export.rs)
-              (vendored-artifact . contracts/mylisp-cml-export.wsm)
-              (authority . compiler-middle-end)))
- (required-fields
-  . (contract-identity
-     semantic-form-identities
+              (vendored-artifact . contracts/mylisp-cml-export.lisp)
+              (authority . cml-inventory-reader)))
+ (scope
+  . (export-schema-version
+     producer-row-codewords
      surface-aliases
-     admission-status
-     export-version
-     content-digest))
+     role-label
+     callable-flag
+     producer-content-digest))
+ (not-authoritative-for
+  . (domain-identity
+     source-admission
+     admitted-law
+     proof-or-authority-chain
+     mechanism-admission
+     backend-selection
+     execution-semantics))
+ (identity-boundary
+  . "A row codeword is an opaque producer label here. Do not infer its domain from width, spelling, or bit content; Contract 12 identity requires exact bits + exact domain + admitted/proved law.")
+ (typed-compiler-input
+  . ((format . compiler-semantic-input/1)
+     (consumer . src/sens_compiler_export.rs)
+     (status . separate-current-authority-path)))
  (first-vertical-slice
   . ((program-shape . named-def-plus-recursion)
-     (form-ids . (0001 0003 0007 0010 0011 1001))
+     (inventory-row-codewords . (001 101 110 0010 0011 01011))
      (forms . (quote eq cond lambda define subtraction))
-     (evidence . (tests/semantic_export_slice1_test.rs))
-     (note . "count-down through C path; digest soft-pinned until producer file is byte-vendored from a live cml-export run")))
+     (evidence . tests/semantic_export_slice1_test.rs)
+     (evidence-boundary . "Inventory parser/pin tests and compile_and_run C-path smoke tests are separate witnesses. The smoke test does not consume this parsed export.")
+     (note . "The vendored contracts/mylisp-cml-export.lisp is byte-identical to sens-cml-export.contract at producer snapshot 2986ad677b7f5f14378fce04630041c38be5ea48; contract 6.0; FNV-1a 64 digest c016086d58cbd33b. This is a surface/role projection, not a domain-qualified identity or admission proof.")))
  (non-goals
-  . (backend-policy
-     second-specification
+  . (Contract-12-semantic-admission
+     DomainIdentity-decoding
+     law-or-proof-verification
+     mechanism-admission
+     IR-or-backend-dispatch
+     second-semantic-specification
      raising-global-compatibility-claim
      implementing-wsm-eval-string))
  (integration-plan
-  . ((1 . "Vendored contracts/mylisp-cml-export.wsm (committed artifact)")
-     (2 . "parse_export + validate_slice1 fail-closed")
-     (3 . "Map form roles onto existing Ir / special-forms — no new eval rules")
-     (4 . "Hard-pin digest once my-lisp publishes a stable checked-in .wsm")))
+  . ((1 . "Vendor exact SENS inventory at contracts/mylisp-cml-export.lisp")
+     (2 . "Parse schema, row codewords, surfaces, role labels, and hard-pinned digest")
+     (3 . "Keep the projection out of source admission, IR lowering, and backend dispatch")
+     (4 . "Use compiler-semantic-input/1 plus typed authority/proof checks for current Contract 12 compiler intake")))
  (resolved-by-cml
   . ((delivery . committed-artifact)
-     (next-slice-owner . cml-by-real-need)))
+     (next-inventory-slice-owner . cml-by-real-need)))
  (current-cml-claim
   . ((global-contract . (2 0))
      (partial . (3.0-c-backend-errors 5.0-decimal-reader 6.0-canon-static-reject))
