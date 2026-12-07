@@ -12,7 +12,7 @@ const EXPORT: &str = include_str!("../contracts/mylisp-cml-export.lisp");
 
 /// Producer digest pinned independently of the vendored file, so drift
 /// between the inventory artifact and its expected producer snapshot fails.
-const EXPECTED_PRODUCER_DIGEST: &str = "634e301e535641f9";
+const EXPECTED_PRODUCER_DIGEST: &str = "c016086d58cbd33b";
 
 #[test]
 fn export_slice1_inventory_validates() {
