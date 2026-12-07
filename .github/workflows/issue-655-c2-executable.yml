@@ -138,6 +138,21 @@ jobs:
           set -euo pipefail
           echo "CARGO_HOME=$RUNNER_TEMP/nano-sens-cargo-home-${{ matrix.clean_run }}" >> "$GITHUB_ENV"
 
+      - name: Resolve diagnostic CML Cargo.lock for exact pinned SENS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo tree --manifest-path Cargo.toml -p cml --edges normal,build,dev --prefix none > "$RUNNER_TEMP/cml-resolved-tree.txt"
+          sha256sum Cargo.lock "$RUNNER_TEMP/cml-resolved-tree.txt"
+      - name: Preserve Cargo-generated lockfile for exact review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cml-cargo-lock-sens-0.42.3-${{ matrix.clean_run }}
+          path: Cargo.lock
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Capture active Cargo dependency graphs
         env:
           SENS_SELFHOST_ARTIFACT_DIR: ${{ runner.temp }}/nano-sens-selfhost-artifacts
