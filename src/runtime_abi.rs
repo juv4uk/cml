@@ -50,9 +50,13 @@ pub const ARITHMETIC: &[&str] = &[
     "v_rat_sub",
     "v_rat_mul",
     "v_rat_div",
-    "checked_long_add",
-    "checked_long_sub",
-    "checked_long_mul",
+    // The emitted runtime spells these `checked_i64_*`; the ABI list used to
+    // say `checked_long_*`, which no emitter ever produced. The names here
+    // must be the ones actually present in c_backend's RUNTIME, otherwise the
+    // contract describes a runtime that does not exist.
+    "checked_i64_add",
+    "checked_i64_sub",
+    "checked_i64_mul",
 ];
 
 /// Call / arity / environment.
