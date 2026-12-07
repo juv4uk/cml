@@ -852,16 +852,16 @@ static Value *builtin_exact_q_lt(Value *args, Value *env) {
 
 static Value *apply_sid_callable(uint8_t width, uint16_t packed_bits, Value *args) {
     switch ((width << 16) | packed_bits) {
-        case (3 << 16) | 0b00000000010: return builtin_atom(args, &NIL_V);
-        case (3 << 16) | 0b00000000101: return builtin_eq(args, &NIL_V);
-        case (3 << 16) | 0b00000000111: return builtin_cons(args, &NIL_V);
-        case (3 << 16) | 0b00000000100: return builtin_car(args, &NIL_V);
-        case (3 << 16) | 0b00000000011: return builtin_cdr(args, &NIL_V);
-        case (5 << 16) | 0b00000001010: return builtin_add(args, &NIL_V);
-        case (5 << 16) | 0b00000001011: return builtin_subtract(args, &NIL_V);
-        case (5 << 16) | 0b00000010110: return builtin_mul(args, &NIL_V);
-        case (8 << 16) | 0b00011110110: return builtin_div(args, &NIL_V);
-        case (5 << 16) | 0b00000011010: return builtin_exact_q_lt(args, &NIL_V);
+        case (3 << 16) | 0b010: return builtin_atom(args, &NIL_V);
+        case (3 << 16) | 0b101: return builtin_eq(args, &NIL_V);
+        case (3 << 16) | 0b111: return builtin_cons(args, &NIL_V);
+        case (3 << 16) | 0b100: return builtin_car(args, &NIL_V);
+        case (3 << 16) | 0b011: return builtin_cdr(args, &NIL_V);
+        case (5 << 16) | 0b01010: return builtin_add(args, &NIL_V);
+        case (5 << 16) | 0b01011: return builtin_subtract(args, &NIL_V);
+        case (5 << 16) | 0b10110: return builtin_mul(args, &NIL_V);
+        case (8 << 16) | 0b11110110: return builtin_div(args, &NIL_V);
+        case (5 << 16) | 0b11010: return builtin_exact_q_lt(args, &NIL_V);
         /* Числова рівність (`exact-q-equal`, identity 00011100) у C-бекенді НЕ
          * реалізована. Раніше тут стояло `return builtin_equal_p(...)` — тобто
          * СТРУКТУРНА рівність під виглядом числової, і програма отримувала
@@ -871,13 +871,12 @@ static Value *apply_sid_callable(uint8_t width, uint16_t packed_bits, Value *arg
          * лише C-бекенд.
          *
          * Тепер fail-closed: явна відмова замість хибного результату. */
-        /* 00011100 (exact-q numeric equality) не має доменної координати. */
-        case 0:
-            runtime_error("Type", "numeric equality has no domain coordinate; unsupported in the C backend");
-            return &NIL_V;
-        case (8 << 16) | 0b00011110111: return builtin_equal_p(args, &NIL_V);
+        /* Числова рівність (`exact-q-equal`) не має доменної координати —
+         * вона живе в `exact-q-binary-contract.lisp`, а не в драбині. Тому
+         * окремої гілки немає: виклик потрапляє в `default` і відмовляє. */
+        case (8 << 16) | 0b11110111: return builtin_equal_p(args, &NIL_V);
         default:
-            runtime_error("Type", "unsupported SID8 callable");
+            runtime_error("Type", "unsupported callable identity");
             return &NIL_V;
     }
 }
@@ -973,18 +972,18 @@ static void print_value(Value *v) {
         case TAG_SID_CALLABLE: {
             const char *label = NULL;
             switch ((v->u.sid_callable.width << 16) | v->u.sid_callable.packed_bits) {
-                case (3 << 16) | 0b00000000010: label = "atom"; break;
-                case (3 << 16) | 0b00000000101: label = "eq"; break;
-                case (3 << 16) | 0b00000000111: label = "cons"; break;
-                case (3 << 16) | 0b00000000100: label = "car"; break;
-                case (3 << 16) | 0b00000000011: label = "cdr"; break;
-                case (5 << 16) | 0b00000001010: label = "+"; break;
-                case (5 << 16) | 0b00000001011: label = "-"; break;
-                case (5 << 16) | 0b00000010110: label = "*"; break;
-                case (8 << 16) | 0b00011110110: label = "/"; break;
-                case (5 << 16) | 0b00000011010: label = "<"; break;
+                case (3 << 16) | 0b010: label = "atom"; break;
+                case (3 << 16) | 0b101: label = "eq"; break;
+                case (3 << 16) | 0b111: label = "cons"; break;
+                case (3 << 16) | 0b100: label = "car"; break;
+                case (3 << 16) | 0b011: label = "cdr"; break;
+                case (5 << 16) | 0b01010: label = "+"; break;
+                case (5 << 16) | 0b01011: label = "-"; break;
+                case (5 << 16) | 0b10110: label = "*"; break;
+                case (8 << 16) | 0b11110110: label = "/"; break;
+                case (5 << 16) | 0b11010: label = "<"; break;
                 case 0b00011100: label = "="; break;
-                case (8 << 16) | 0b00011110111: label = "equal?"; break;
+                case (8 << 16) | 0b11110111: label = "equal?"; break;
                 default: break;
             }
             if (label != NULL) {
