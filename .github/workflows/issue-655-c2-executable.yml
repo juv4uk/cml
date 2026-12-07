@@ -218,27 +218,27 @@ jobs:
             exit 1
           }
           python3 - "$root/stripped-runner-smoke.stdout-stderr.txt" <<'PY'
-import re
-import sys
-from pathlib import Path
-
-log = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
-matches = re.findall(r"test result: ok\. (\d+) passed; (\d+) failed", log)
-if not matches:
-    print("BLOCK: stripped seed candidate did not report a successful test summary", file=sys.stderr)
-    raise SystemExit(1)
-
-passed, failed = map(int, matches[-1])
-if passed < 189 or failed != 0:
-    print(
-        f"BLOCK: stripped seed candidate reported {passed} passed / {failed} failed; "
-        "requires at least 189 passed and zero failures",
-        file=sys.stderr,
-    )
-    raise SystemExit(1)
-
-print(f"seed_runner_stripped_smoke=PASS ({passed} passed; {failed} failed; minimum=189)")
-PY
+          import re
+          import sys
+          from pathlib import Path
+          
+          log = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
+          matches = re.findall(r"test result: ok\. (\d+) passed; (\d+) failed", log)
+          if not matches:
+              print("BLOCK: stripped seed candidate did not report a successful test summary", file=sys.stderr)
+              raise SystemExit(1)
+          
+          passed, failed = map(int, matches[-1])
+          if passed < 189 or failed != 0:
+              print(
+                  f"BLOCK: stripped seed candidate reported {passed} passed / {failed} failed; "
+                  "requires at least 189 passed and zero failures",
+                  file=sys.stderr,
+              )
+              raise SystemExit(1)
+          
+          print(f"seed_runner_stripped_smoke=PASS ({passed} passed; {failed} failed; minimum=189)")
+          PY
           {
             echo "seed_runner_strip_policy=objcopy --strip-all --remove-section=.note.gnu.build-id"
             echo "seed_runner_unstripped_file_bytes=$raw_bytes"

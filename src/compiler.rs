@@ -61,6 +61,39 @@ impl fmt::Display for CompileError {
 
 impl std::error::Error for CompileError {}
 
+/// SID8, які fpga-lisp бекенд справді вміє емітувати.
+///
+/// Список мусить збігатися з гілками compile_sid_call. Якщо вони розійдуться,
+/// validate_ir пропустить SID, на якому compile_sid_call зробить panic!.
+fn validate_callable_sid(sid: &sens::Sid8) -> Result<(), CompileError> {
+    // Порівняння тим самим способом, що й у compile_sid_call: через
+    // sens::sid!(…), бо Sid8 — тип із зовнішнього крейта, і його внутрішнє
+    // подання тут не є частиною контракту.
+    let callable = [
+        sens::sid!(00000010),
+        sens::sid!(00000011),
+        sens::sid!(00000100),
+        sens::sid!(00000101),
+        sens::sid!(00000110),
+        sens::sid!(00001100),
+        sens::sid!(00001101),
+        sens::sid!(00011100),
+        sens::sid!(00100010),
+        sens::sid!(00100111),
+        sens::sid!(00110011),
+        sens::sid!(00110100),
+        sens::sid!(00110101),
+        sens::sid!(00110110),
+    ];
+    if callable.iter().any(|c| c == sid) {
+        Ok(())
+    } else {
+        Err(CompileError::UnsupportedVariant(
+            "SID8 callable not emitted by fpga-lisp",
+        ))
+    }
+}
+
 fn validate_ir(ir: &Ir) -> Result<(), CompileError> {
     match ir {
         Ir::Sid(_) => Err(CompileError::UnsupportedVariant("standalone SID8 value")),
@@ -80,7 +113,12 @@ fn validate_ir(ir: &Ir) -> Result<(), CompileError> {
                     max: MAX_CALL_ARGS,
                 });
             }
-            if !matches!(func.as_ref(), Ir::Sid(_)) {
+            // SID-виклик НЕ можна пропускати без перевірки: compile_sid_call
+            // диспетчеризує лише 14 механізмів, а на решті робить panic!.
+            // Panic — не названа відмова, тож перевіряємо тут, де є Result.
+            if let Ir::Sid(sid) = func.as_ref() {
+                validate_callable_sid(sid)?;
+            } else {
                 validate_ir(func)?;
             }
             args.iter().try_for_each(validate_ir)

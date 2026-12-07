@@ -7,12 +7,14 @@ on:
     paths:
       - "src/sens_compiler_export.rs"
       - "tests/sens_compiler_export_consumer_test.rs"
+      - "tests/observed_current_sens_export_drift_test.rs"
       - "tests/upstream_revision_channels_test.rs"
       - ".github/workflows/issue-620-sens-export-consumer.yml"
   pull_request:
     paths:
       - "src/sens_compiler_export.rs"
       - "tests/sens_compiler_export_consumer_test.rs"
+      - "tests/observed_current_sens_export_drift_test.rs"
       - "tests/upstream_revision_channels_test.rs"
       - ".github/workflows/issue-620-sens-export-consumer.yml"
 
@@ -45,6 +47,45 @@ jobs:
           grep -Fq "(build-source-sha . \"$pin\")" upstream-revisions.lisp
           grep -Fq "(supported-pin-sha . \"$pin\")" upstream-revisions.lisp
           grep -Eq '\(observed-current-sha \. "[0-9a-f]{40}"\)' upstream-revisions.lisp
+
+      - name: Install repository-pinned Zig 0.16.0 required by SENS build.rs
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/zig-x86_64-linux-0.16.0.tar.xz"
+          curl --fail --location --retry 3 --silent --show-error \
+            https://ziglang.org/download/0.16.0/zig-x86_64-linux-0.16.0.tar.xz \
+            --output "$archive"
+          echo '70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00  '"$archive" | sha256sum --check --status
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          zig_bin="$RUNNER_TEMP/zig-x86_64-linux-0.16.0/zig"
+          test "$("$zig_bin" version)" = "0.16.0"
+          echo "$RUNNER_TEMP/zig-x86_64-linux-0.16.0" >> "$GITHUB_PATH"
+          echo "ZIG=$zig_bin" >> "$GITHUB_ENV"
+
+      # This exact upstream checkout is a forward-drift witness only; it
+      # must never replace external/sens or the supported build denominator.
+      - name: Checkout exact observed-current SENS Contract 12.0
+        uses: actions/checkout@v4
+        with:
+          repository: juv4uk/sens
+          ref: 2986ad677b7f5f14378fce04630041c38be5ea48
+          path: sens-observed-current
+          token: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}
+
+      - name: Produce observed-current SENS compiler-semantic-input v1
+        working-directory: sens-observed-current
+        run: |
+          cargo fetch --locked
+          cargo run --quiet --locked -p xtask -- compiler-export > "$RUNNER_TEMP/observed-current-compiler-export.lisp"
+          test -s "$RUNNER_TEMP/observed-current-compiler-export.lisp"
+          grep -Fq "(schema . compiler-semantic-input/1)" "$RUNNER_TEMP/observed-current-compiler-export.lisp"
+          grep -Fq "(contract . 12.0)" "$RUNNER_TEMP/observed-current-compiler-export.lisp"
+
+      - name: Parse current Contract 12 export and reject admission against the 11.8 pin
+        env:
+          CML_OBSERVED_CURRENT_COMPILER_EXPORT: ${{ runner.temp }}/observed-current-compiler-export.lisp
+        run: cargo test -j 1 -p cml --test observed_current_sens_export_drift_test -- --nocapture --test-threads=1
 
       - name: Focused formatting
         run: >-

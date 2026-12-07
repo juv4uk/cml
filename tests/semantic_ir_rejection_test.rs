@@ -60,3 +60,27 @@ fn int_still_emits() {
         .expect("Int must emit");
     assert!(asm.contains("LOADI") || asm.contains("42") || !asm.is_empty());
 }
+
+/// SID-виклик, якого бекенд не вміє емітувати, мусить давати названу відмову,
+/// а не panic!.
+///
+/// compile_sid_call диспетчеризує 14 механізмів, а на решті робить
+/// `panic!("unsupported SID8 call")` (src/compiler.rs:507). Panic — не названа
+/// відмова, і саме цього вимагає docs/heterogeneous-backends.md:95.
+#[test]
+fn unsupported_sid_call_is_typed_rejection_not_panic() {
+    // 00001110 = mul, 00001111 = div: гілок для них у compile_sid_call немає.
+    for sid in [sens::sid!(00001110), sens::sid!(00001111)] {
+        let err = Compiler::new()
+            .compile(&[Ir::App {
+                func: Box::new(Ir::Sid(sid)),
+                args: vec![Ir::Int(2), Ir::Int(3)],
+            }])
+            .expect_err("непідтримуваний SID мусить давати помилку, а не паніку");
+        let s = err.to_string();
+        assert!(
+            s.contains("SID8") || s.contains("Unsupported"),
+            "очікували названу відмову, отримали {s}"
+        );
+    }
+}
