@@ -6,11 +6,11 @@
 ; CML must not hand-duplicate or invent language rules.
 
 ((kind . cml-semantic-export-consumer)
- (version . (0 2))
+ (version . (0 3))
  (status . consuming-slice-1)
  (producer . ((repository . juv4uk/sens)
               (task . MYLISP-CML-SEMANTIC-EXPORT-V1)
-              (commit . f142e55)
+              (commit . 463209a4)
               (binary . cml-export)
               (authority . language-core)))
  (consumer . ((repository . juv4uk/cml)
@@ -27,10 +27,10 @@
      content-digest))
  (first-vertical-slice
   . ((program-shape . named-def-plus-recursion)
-     (form-ids . (0001 0003 0007 0010 0011 1001))
+     (form-ids . (001 101 110 0010 0011 01011))
      (forms . (quote eq cond lambda define subtraction))
      (evidence . (tests/semantic_export_slice1_test.rs))
-     (note . "count-down through C path; digest soft-pinned until producer file is byte-vendored from a live cml-export run")))
+     (note . "count-down through C path; digest HARD-pinned to 634e301e535641f9, vendored byte-for-byte from the producer artifact sens-cml-export.contract (contract 6.0). Identities are the producer's own bit widths, not zero-padded 8-bit slots; each was matched to its predecessor by surface, never by guessing a bit mapping.")))
  (non-goals
   . (backend-policy
      second-specification
@@ -40,7 +40,7 @@
   . ((1 . "Vendored contracts/mylisp-cml-export.wsm (committed artifact)")
      (2 . "parse_export + validate_slice1 fail-closed")
      (3 . "Map form roles onto existing Ir / special-forms — no new eval rules")
-     (4 . "Hard-pin digest once my-lisp publishes a stable checked-in .wsm")))
+     (4 . "Digest hard-pinned at contract 6.0 — done in consumer version 0.3")))
  (resolved-by-cml
   . ((delivery . committed-artifact)
      (next-slice-owner . cml-by-real-need)))
