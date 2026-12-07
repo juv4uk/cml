@@ -1,36 +1,86 @@
-//! Тимчасовий byte-SID compatibility layer для збірного pin SENS 11.8.
+//! CML-local carrier for historical eight-bit byte tokens.
 //!
-//! Це НЕ реалізація SENS Contract 12 і НЕ доменна тотожність.
-//! Старі frontends/IR CML ще переносять восьмибітний transport identity; до
-//! завершення міграції зберігаємо його точне значення без вигаданого mapping.
-//! Contract-12 reader/backend не мають трактувати цей тип як semantic authority,
-//! callable role або дозвіл на dispatch. Поточна межа лишається fail-closed.
+//! This module is a migration boundary only. These bits are not a SENS
+//! Contract-12 identity, do not carry a domain width, and cannot be promoted
+//! to DomainIdentity or CoreDomainIdentity. Current source lowering must use
+//! SENS's exact-domain, proof-carrying compiler interface.
 
-/// Historical byte carrier, kept only while the pinned CML 11.8 paths migrate.
-pub type Sid8 = sens::Sens8;
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[repr(transparent)]
+pub struct LegacySid8(u8);
 
-/// Historical spelling retained for call sites during the same migration.
-pub type Sens8 = sens::Sens8;
+impl LegacySid8 {
+    /// Construct the old transport byte from exactly eight source bits.
+    /// This preserves bytes for legacy serialization only; it grants no role.
+    pub const fn from_binary_literal(bits: &str) -> Self {
+        let raw = bits.as_bytes();
+        if raw.len() != 8 {
+            panic!("legacy SID8 transport literal must contain exactly eight bits");
+        }
 
-/// Preserve the exact eight source bits. No byte-to-domain remapping occurs here.
-#[macro_export]
-macro_rules! sid {
-    ($bits:literal) => {{ sens::sens!($bits) }};
+        let mut byte = 0u8;
+        let mut index = 0usize;
+        while index < raw.len() {
+            byte <<= 1;
+            match raw[index] {
+                b'0' => {}
+                b'1' => byte |= 1,
+                _ => panic!("legacy SID8 transport literal must contain only 0 or 1"),
+            }
+            index += 1;
+        }
+        Self(byte)
+    }
+
+    /// Exact historical byte, for compatibility serialization only.
+    pub const fn packed_byte(self) -> u8 {
+        self.0
+    }
 }
 
-/// Preserve the exact eight source bits. This is not a Contract-12 identity constructor.
+/// Legacy internal spelling. Not re-exported by SENS.
+pub type Sid8 = LegacySid8;
+/// Legacy internal spelling. Not re-exported by SENS.
+pub type Sens8 = LegacySid8;
+
+/// Parse a historical byte token without assigning it domain meaning.
+#[macro_export]
+macro_rules! sid {
+    ($bits:literal) => {{
+        $crate::sens_compat::LegacySid8::from_binary_literal(stringify!($bits))
+    }};
+}
+
+/// Historical spelling for the same CML-local byte carrier.
 #[macro_export]
 macro_rules! sens {
-    ($bits:literal) => {{ sens::sens!($bits) }};
+    ($bits:literal) => {{
+        $crate::sens_compat::LegacySid8::from_binary_literal(stringify!($bits))
+    }};
 }
 
 #[cfg(test)]
 mod tests {
+    use super::LegacySid8;
+
     #[test]
-    fn legacy_sid_macro_preserves_the_exact_eight_bit_carrier() {
-        // #[macro_export] places this macro at the crate root, not in this module.
-        let identity = crate::sid!(01011001);
-        assert_eq!(identity.packed_byte(), 0b01011001);
-        assert_eq!(identity, sens::sens!(01011001));
+    fn historical_macros_preserve_exact_bits_without_domain_promotion() {
+        let sid = crate::sid!(01011001);
+        let sens = crate::sens!(01011001);
+        assert_eq!(sid.packed_byte(), 0b01011001);
+        assert_eq!(sid, sens);
+        assert_eq!(LegacySid8::from_binary_literal("00000001").packed_byte(), 1);
+    }
+
+    #[test]
+    #[should_panic(expected = "exactly eight bits")]
+    fn rejects_wrong_width_in_legacy_literal() {
+        let _ = LegacySid8::from_binary_literal("001");
+    }
+
+    #[test]
+    #[should_panic(expected = "only 0 or 1")]
+    fn rejects_non_binary_legacy_literal() {
+        let _ = LegacySid8::from_binary_literal("0000000x");
     }
 }
