@@ -10,6 +10,10 @@ pub mod compiler_mechanism;
 pub mod compiler_passes;
 pub mod compute;
 pub mod core_profile;
+// Крок 2 доктрини Contract 12: читання SENS-owned exact-domain export.
+// Артефакт вендорено байт-у-байт із SENS; модуль лише читає його й не
+// виводить координат.
+pub mod exact_domain_export;
 pub mod wasi_backend;
 // Modern SENS proof-carrying AST/IR types are admitted only on candidate.
 // Historical pinned production continues to use its unmodified old modules.
