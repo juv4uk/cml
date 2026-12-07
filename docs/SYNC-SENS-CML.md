@@ -1,8 +1,8 @@
 # Синхронізація SENS ↔ CML — Contract 12.0
 
-## Актуальний handoff · 2026-12-07 · перевірка GitHub на 03:10 UTC
+## Актуальний handoff · 2026-12-07 · перевірка GitHub на 03:12 UTC
 
-Цей блок має пріоритет над нижчими історичними checkpoint-записами. Це snapshot GitHub-стану на 03:10 UTC; статус `in_progress` ніколи не означає PASS. Повна кодова сумісність CML із Contract 12.0 не оголошена.
+Цей блок має пріоритет над нижчими історичними checkpoint-записами. Це snapshot GitHub-стану на 03:12 UTC; статус `in_progress` ніколи не означає PASS. Повна кодова сумісність CML із Contract 12.0 не оголошена.
 
 ### Канон і revision channels
 
@@ -15,13 +15,16 @@
 
 ### CI: фактичні результати на перевірених SHA
 
-- **SENS main:** HEAD `229ebbe06e8ea04b2d2bca485eda1b680c331f1b`. Lisp → SENS run #211 — success; SENS CI #27839 — `in_progress` на момент перевірки. Попередній CI #27838 на батьківському SHA `c77f454a633961736703f88f743ff62996e53f04` — success, але він уже не є HEAD.
-- **CML master:** HEAD `51d5ad142c7e2202585b7c6a3739ea846248331c`. Документний handoff цього файлу вже присутній у його історії (commit `0dd77708f8c0a2377d50cdd31d2abe48010ea51e`).
-- **CML D1:** latest replay #135 на SHA `51d5ad142c7e2202585b7c6a3739ea846248331c` — `in_progress`; PASS не встановлено. Попередній replay #132 на `06beeea652f52f5f0e72cf6a50b3e88fadaf4a84` завершився failure.
-- **CML C1 → C2:** latest run #313 на SHA `51d5ad142c7e2202585b7c6a3739ea846248331c` — `in_progress`; PASS не встановлено. Попередній run #312 на `3472e962c42279c0c6c566aa7e75279d6f2b4269` завершився failure: 24 compile errors, серед них legacy macro/byte-token, `ProjectionSidInput` і несумісність із `CoreDomainIdentity`.
-- **CML x86 bridge:** workflow #80 на SHA `e566b69e2595b91e31db1ba65d580e24ff6c84c6` завершився failure після встановлення pinned Zig; логи все ще містять старі SENS SID API та identity type mismatches. Цей запуск передує останнім комітам master і не є результатом HEAD `51d5ad1`.
-- **Branch-policy gate:** run #17 — failure на створенні `fix/d1-current-rustfmt-import-order` (GitHub actor `juv4uk`). Це окрема заборона створення гілок, не тест компіляції. Саму політику не вимикати.
-- **Останній compatibility transport change:** commit `51d5ad1` додає `Display` для `LegacyByteToken`, лише щоб відтворювати 8-бітний wire spelling. Це не DomainIdentity і не семантичний crosswalk.
+- **SENS main:** HEAD `229ebbe06e8ea04b2d2bca485eda1b680c331f1b`. Run `47739771624` на цьому SHA — success; паралельний SENS CI `47739771677` на тому самому SHA — `in_progress` під час перевірки. Не оголошувати весь latest SENS CI завершеним.
+- **CML master:** HEAD `ed59368d05bed722aa6c1681b109d9766906c866`. Останній code-bearing SHA перед документним оновленням — `4130bbc2b9891ab92045a0b6cf510ee1aac8856e`; саме на ньому запущено нижченаведені D1/C2/diagnostic runs. Поточний gitlink `external/sens` лишається на `a1438816cd3fa4490e592a69dcc2b9084f68d960`.
+- **CML D1, поточний прогін:** run `47740585688` на SHA `4130bbc2b9891ab92045a0b6cf510ee1aac8856e` — `in_progress`; Format пройшов, крок `Target ABI v11 and SENS width authority` ще виконувався. PASS не встановлено.
+- **CML C1 → C2, поточний прогін:** run `47740585737` на SHA `4130bbc2b9891ab92045a0b6cf510ee1aac8856e` — `in_progress` у двох job; обидва перебували на `Test SENS export inventory integration`. Кроки матеріалізації C1 та запуску C2 ще не дали PASS.
+- **Останній завершений D1 на попередньому code SHA:** run `47740326762` на `51d5ad142c7e2202585b7c6a3739ea846248331c` — failure після успішного Format, рівно 9 compile errors. Вони зосереджені в стиках `src/canon.rs:43` (SENS повертає `CoreDomainIdentity`, CML сигнатура очікує legacy `Sid8/LegacyByteToken`), `src/lower.rs:459-465` (Core identity передається у legacy Expr/lower path), `src/sens_compat.rs:63` (legacy macro дає transport token там, де очікується Core identity) та `src/upstream_sid_bridge.rs:29,48,56,82` (Core identity перетворюється на legacy Expr::Sid або передається у API, що вимагає `ProjectionSidInput`). Це root AST/IR/Canon/bridge migration, не форматування.
+- **Останній завершений C1 → C2 на тому самому SHA:** run `47740326736` — failure на `Test SENS export inventory integration`; діагностичний compile вивів ті самі 9 помилок і C1/C2 executable кроки були skipped.
+- **Окремий diagnostic audit:** run `47740585685` на SHA `4130bbc2b9891ab92045a0b6cf510ee1aac8856e` — success. Його назва й призначення обмежують доказ: це `legacy API diagnostic audit`, не production build, не D1, не C2 і не Contract-12 PASS.
+- **Branch-policy gate:** run `47740271791` завершився failure на спробі створити нову гілку. Це навмисний repository policy gate, не помилка мови чи компілятора; gate не вимикати.
+- **Compatibility claim:** `compatibility.lisp` залишається `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`. Не піднімати підтримуваний контракт до завершення exact-domain root pipeline та per-backend доказів.
+- **Висновок:** public legacy API names було перенесено в CML-local transport wrapper, але це не завершило Contract 12. Активні `Expr::Sid`/`Ir::Sid`/Canon/lowering шляхи ще не несуть повний `DomainIdentity`; не додавати `u8`/legacy crosswalk або `ProjectionSidInput` shim для маскування типових помилок.
 
 ### Межа безпечної міграції
 
