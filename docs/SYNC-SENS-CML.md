@@ -31,8 +31,8 @@
 
 - **Legacy carrier не є identity:** `LegacyByteToken` зберігає байти для ізольованого legacy transport. `Display` не надає domain meaning, callable role, law/proof, authority, `ProjectionSidInput` чи backend admission.
 - **Рішення власника в #713 чинне:** AST/IR/Canon мають нести повний SENS `DomainIdentity`; callable role, proof/law/authority provenance та CML mechanism admission — окремі дані. `CoreDomainIdentity` є обмеженою callable/core проєкцією і не заміняє повний identity.
-- **Root port ще не завершений:** на поточному master `src/ir.rs` досі має `Ir::Sid(crate::sens_compat::Sid8)`; `src/ast.rs` зберігає `Expr::Sid` поряд із `Expr::DomainIdentity`; `src/lower.rs` досі маршрутизує legacy SID і відхиляє exact identity, доки немає verified role/mechanism admission. Exact-domain TSV reader не прибирає цей маршрут сам по собі.
-- **Не відновлювати старий макрос:** заміна `sens::sid!` на локальний `crate::sid!` або додавання форматувальних trait-ів — лише транспорт/збірна сумісність; не можна видавати їх за завершення Contract 12.
+- **Root port виконано 2026-12-07:** `src/sens_compat.rs` видалено, `Ir::Sid` несе `sens::DomainIdentity`, `sens::sid!`/`Sid8`/`Sens8` — **0 згадок**. Історичне: `src/ir.rs` мав `Ir::Sid(crate::sens_compat::Sid8)`; `src/ast.rs` зберігає `Expr::Sid` поряд із `Expr::DomainIdentity`; `src/lower.rs` досі маршрутизує legacy SID і відхиляє exact identity, доки немає verified role/mechanism admission. Exact-domain TSV reader не прибирає цей маршрут сам по собі.
+- **Старий макрос видалено:** `crate::sid!` більше не існує; залишкові 25 викликів — fail-closed, бо їхні координати не визначені. Історичне: заміна `sens::sid!` на локальний `crate::sid!` або додавання форматувальних trait-ів — лише транспорт/збірна сумісність; не можна видавати їх за завершення Contract 12.
 - **Відкриті семантичні блокери:** `mod` неоднозначний між D6/D8; `equalp?` не має ратифікованої доменної координати; `defmacro` не має підтвердженої callable/admission координати. Жодних crosswalk або координат за здогадкою.
 - **Fixtures:** зміна corpus 239→42 і арифметичних форм вимагає окремих conformance witnesses; збіг очікуваних чисел не доводить еквівалентність.
 
@@ -44,7 +44,7 @@
 
 ### Наступні безпечні кроки
 
-1. Довести D1 build на exact HEAD без повернення `sens::sid!`, `Sid8` або семантичного `LegacyByteToken` fallback.
+1. Дати координати для 6 літералів (`mod`, `equalp?`, `map`, `def`, `defmacro`, `11111111`) — 25 місць, інакше D1 build не збереться. `sens::sid!`/`Sid8` уже видалені остаточно.yByteToken` fallback.
 2. Виконати root reader/AST/IR вертикальним зрізом, де `DomainIdentity` проходить без втрати domain/width/bits; backend відмовляє для identity без окремого допуску механізму.
 3. Додати негативні свідки для однакових payload між доменами, неправильної ширини, stale provenance, non-admitted identity і blocked backend mechanism.
 4. Отримати власницькі свідки/рішення для `mod`, `equalp?`, `defmacro` і змін fixture corpus.
@@ -60,14 +60,14 @@
 
 - Перевірений SENS Contract 12.0 snapshot / `observed-current`: `a1438816cd3fa4490e592a69dcc2b9084f68d960` (окремо від build pin).
 - Канонічний `contracts/language-contract-12.lisp`: blob `c0732b6403dfaf653415d3b13de94ad35a11202c`.
-- CML `external/sens`, `build-source`, `supported-pin`: `d0787a40fcea36501747732aa61b6de19fe29c70` (SENS 11.8) — тимчасова збірна база старого root pipeline.
+- CML `external/sens`, `build-source`, `supported-pin`: `a1438816cd3fa4490e592a69dcc2b9084f68d960` (SENS Contract 12.0) — підтримку 11.8 заблоковано рішенням власника 2026-12-07. Історичне: `d0787a40` (11.8) — тимчасова збірна база старого root pipeline.
 - CML `observed-current`: `a1438816cd3fa4490e592a69dcc2b9084f68d960` (SENS Contract 12.0; точний перевірений знімок, не рухає build pin).
 - `sens-cml-export.contract`: blob `85b733c304177fb040153fadeb24fc5854cd8793`, digest `c016086d58cbd33b`; це inventory поверхонь/ролей, не compiler semantic admission.
 - `compatibility.lisp`: `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`.
 
 **Примітка про актуальність:** після `a1438816` SENS `main` отримав лише координаційні/CI та документаційні зміни; у перевіреному діапазоні не змінювалися канонічний Contract 12.0, root authority, exact-Q джерело чи `sens-cml-export.contract`. Тому `a1438816` залишається зафіксованим `observed-current` для цього аудиту; це не твердження, що він є поточним `main` HEAD.
 
-**Висновок:** upstream current — Contract 12.0, але CML root production compiler ще не є Contract-12 consumer. Build pin 11.8 тимчасовий і не підвищує support claim.
+**Висновок:** upstream current — Contract 12.0, і CML root більше не тримає 8-бітного носія: `sens_compat.rs` видалено, `sens::sid!`/`Sid8`/`Sens8` — 0 згадок, 233 вживання переведено на `sens::DomainIdentity`. Лишилось 25 місць у 6 літералах без визначеної координати (fail-closed). Build pin 11.8 тимчасовий і не підвищує support claim.
 
 ## Що було виправлено в цьому проході
 
