@@ -1,5 +1,50 @@
 # Синхронізація SENS ↔ CML — Contract 12.0
 
+## Актуальний handoff · 2026-12-07 · перевірка GitHub на 02:17–02:19 UTC
+
+Цей блок має пріоритет над нижчими історичними checkpoint-записами. Він фіксує відокремлені канали SENS authority / CML build pin / verified observed snapshot. Жоден статус `in_progress` не є PASS.
+
+### Точні канали та нормативна межа
+
+- **Мовна влада:** SENS Contract 12.0, owner-ratified; канонічний blob `c0732b6403dfaf653415d3b13de94ad35a11202c`. Contract 12.0 забороняє активні SID8/Sens8/Function8 identity та compatibility fallback у поточному execution path.
+- **Verified observed snapshot CML:** `a1438816cd3fa4490e592a69dcc2b9084f68d960`. Це точний SENS commit, записаний у CML `upstream-revisions.lisp` як `observed-current`; не підміняти його автоматично найновішим рухом `main`.
+- **SENS `main` після цього snapshot:** `212918ba54...` на момент перевірки; SENS CI run `47734506566` ще виконував збірку/перевірку REPL. Новіший HEAD не стає перевіреним pin лише через те, що він новіший.
+- **CML build-source / supported-pin / gitlink:** SENS 11.8, `d0787a40fcea36501747732aa61b6de19fe29c70`. Це тимчасова API-збірна база для legacy root pipeline, не нормативна семантична ціль і не твердження про Contract-12 support.
+- **CML HEAD:** `7c683ba63ede1569d46eb7be39b1af668e8a6590` (`master`). Коміт оновив тільки перевірений `observed-current` до SENS snapshot `a1438816`; build pin залишився на 11.8.
+- **Compatibility claim CML:** `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`. Не піднімати claim або build pin до завершення root exact-domain міграції.
+
+### CI: факти, не припущення
+
+- **CML D1 replay:** run `47734377164` на SHA `fee6ab3204` — `success`. Найновіший replay на HEAD `7c683ba63e`, run `47734615817`, на момент перевірки ще `in_progress`.
+- **CML C1→C2 executable:** run `47734377134` на SHA `fee6ab3204`: обидві матричні jobs `c2-executable (1)` та `c2-executable (2)` завершилися `success`, включно з materialization/run C2 і focused export-consumer tests. Порівняння двох clean runs ще було `in_progress`; це не повний успіх усього workflow.
+- **CML exact HEAD C2:** run `47734615865` на SHA `7c683ba63e` — `in_progress`; дві matrix jobs дійшли до кроку запуску окремого C2. Exact-head PASS ще не оголошено.
+- **SENS main:** run `47734506566` на SHA `212918ba54` — `in_progress`; compile/REPL checks ще не завершені. Окремий Lisp→SENS run `47734334324` на `7e9b341695` — `success`, але він не замінює повний SENS CI.
+- **Виправлені старі RED:** CML D1 run `47734202077` падав на `cargo fmt --check`; після rustfmt D1 replay на `fee6ab3204` зелений. CML C2 runs на `20e69bd2` / `be99d96a` падали через тестовий виклик `crate::sens_compat::sid!`; exported macro належить crate root, виклик виправлено на `crate::sid!`, а обидві C2 matrix jobs на `fee6ab3204` пройшли.
+- **Старий SENS PR RED не є RED main:** run `47733473972` був на застарілому PR head `0c02559b5b` і не знайшов `scripts/generate-flat-semantic-registry.py`. Не переносити цей результат на поточний `main` без повторної перевірки exact HEAD.
+
+### Відкриті експортні зміни та заборонені shortcuts
+
+- SENS PR **#6513** публікує `contracts/sens-domain-export-v1.tsv` (2 558 точних записів із D1–D11) та SENS-owned generator. Це **exact identity inventory**, але сам TSV не містить callability, admission, law/proof/authority або CML mechanism status; це не готовий compiler semantic admission.
+- SENS `sens-cml-export.contract` / CML `contracts/mylisp-cml-export.lisp` — окремий `cml-export-1` surface/role inventory, digest `c016086d58cbd33b`; не змішувати його з typed `compiler-semantic-input/1`.
+- Typed compiler intake наразі `compiler-semantic-input/1`, вузький зріз D3/D4 (9 запитів). PR CML #665 із заголовком `/2` фактично не є доведеним schema v2; не зливати/не називати його v2 без незалежного producer+consumer доказу.
+- CML PR **#714** не приймати як Contract-12 міграцію: його опис спирається на старий slot→domain crosswalk / `sens_legacy_identity`, якого немає в поточному master і який суперечить забороні Contract 12. Його branch-create workflow `47734169313` також спрацював відповідно до чинної заборони створювати нові гілки. Не відновлювати crosswalk заради зеленого CI.
+- CML PR **#710** лишався draft і мав непогашену залежність, зазначену в самому PR; не переносити його legacy surface ID list у Contract-12 identity без exact-domain моделі й доказів.
+
+### Блокери справжнього Contract-12 cutover
+
+1. Root CML AST/IR/parser/lowering/compiler та частина backend paths ще спираються на `Sid8` / `sid!` тимчасового SENS 11.8 build pin.
+2. Потрібно провести SENS-owned exact-domain identity (точний domain + width + bits) через root AST та IR. Identity, callable role, admission law/proof/authority provenance і CML execution-mechanism status — окремі поля/факти, не один legacy ID.
+3. Кожний backend портувати вертикально з позитивними й негативними свідками: однакові payload у різних доменах, неправильна ширина, stale provenance, непідтверджена/недопущена identity, blocked mechanism та runtime behavior.
+4. Лише після exact-head доказів root pipeline можна рухати `external/sens` / supported pin із 11.8 на Contract 12 та піднімати compatibility claim.
+
+### Операційний статус субагентів
+
+Підключені Remote Desktop пристрої під час перевірки були offline. Notion Custom Agent search повернув `entitlement_required` (потрібен Business plan або вище). Тому **субагентів фактично не запущено**; паралельні GitHub API перевірки не видаються за субагентну роботу. Нові гілки не створювалися, force-push і merge не виконувалися.
+
+---
+
+## Історичні checkpoint-записи (зберігаються як provenance; їхні старі статуси не є поточними)
+
 Перевірено 2026-12-07. Цей checkpoint описує фактичний split build pin / observed-current і незавершений root port.
 
 ## Джерела влади та pins
