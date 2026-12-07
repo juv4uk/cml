@@ -2,13 +2,14 @@
 
 **Статус:** план і межі міграції; повна підтримка не реалізована. Перевірено 2026-12-07.
 
-## Канонічні факти
+## Канонічні факти · стан після pin-move
 
-- SENS `main` / нормативна ціль: `a1438816cd3fa4490e592a69dcc2b9084f68d960`, Contract 12.0.
-- CML `external/sens`, `build-source` і `supported-pin`: `d0787a40fcea36501747732aa61b6de19fe29c70` (SENS 11.8), тимчасова збірна база старого root pipeline.
-- CML `observed-current`: `a1438816cd3fa4490e592a69dcc2b9084f68d960`.
-- Contract 12.0 authority blob: `c0732b6403dfaf653415d3b13de94ad35a11202c`.
-- `sens-cml-export.contract` — окремий inventory поверхонь/ролей; він не є compiler semantic admission.
+- SENS Contract 12.0 normative authority blob: `c0732b6403dfaf653415d3b13de94ad35a11202c`; root `language-contract.lisp` blob: `1f4a1bb167c518b31c735249b2a05834c6cb254d`. SENS `main` observed HEAD at this checkpoint: `2c6f25b7164ad1f979e0190e5a412c31f409df1c`.
+- **CML усі build pins уже переведені на SENS 12.0** у owner-directed commit `6fc5a5b09ec5f25929a5063b93ca2ad4d4a9ebdd`: `build-source`, `supported-pin`, `observed-current`, `sens-build-source`, `observed-sens` і `external/sens` gitlink — `a1438816cd3fa4490e592a69dcc2b9084f68d960`. Заборонено повертати 11.8 лише для зеленого CI; очікуваний RED має залишатися видимим до порту.
+- CML Cargo graph синхронізований із SENS 12 package `sens 0.42.3` у `Cargo.lock` (commit `05bf7fc650fac54dbe48d5add99d4201f5c0c2ee`). Dependency resolution не доводить, що CML root compiler компілюється.
+- `compatibility.lisp` навмисно лишається `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`; pin move не є заявою повної Contract-12 сумісності.
+- `sens-cml-export.contract` та `semantic-registry.flat.lisp` є inventory/projection артефактами. Вони не замінюють SENS-owned `DomainIdentity`, law, proof, provenance або compiler admission.
+- Останній CML `master` на момент запису: `cf7f0fc74ae4b7757b98e2a2338d7640da47cdc5`. SENS authority owner і CML compiler implementer залишаються різними межами відповідальності.
 
 ## Чому не можна зробити масову заміну SID8
 
@@ -19,11 +20,11 @@
 - `DomainIdentity` має зберігати точну ширину, payload і домен. Додатково потрібні SENS-owned law/proof/authority provenance і окремий CML mechanism status.
 - `defmacro` не має підтвердженої координати в чинній драбині й лишається fail-closed. `equalp?`, `not-greaterp?` та `not-lessp?` мають окремі exact-Q записи, але їхні історичні восьмибітні поля самі по собі не є Contract-12 `DomainIdentity`; не виводити домен або викличність із цих значень без SENS-owned typed rule/proof.
 
-`src/sens_legacy_identity.rs`, `src/contract12.rs` і `scripts/migrate_contract12_identity.py` вилучені, оскільки містили або могли відтворити legacy slot → domain crosswalk. `src/sens_compat.rs` наразі присутній лише як тимчасовий byte-preserving shim для build pin SENS 11.8: `Sid8`/`Sens8` є aliases до `sens::Sens8`, а `sid!`/`sens!` делегують до `sens::sens!` без remapping. Цей shim не є Contract-12 `DomainIdentity`, не доводить law/proof/authority і не дає права на current-SENS admission чи backend dispatch. Не розширювати його domain mappings і не використовувати в Contract-12 execution path.
+`src/sens_legacy_identity.rs`, `src/contract12.rs` і `scripts/migrate_contract12_identity.py` вилучені, оскільки містили або могли відтворити legacy slot → domain crosswalk. `src/sens_compat.rs` лишився артефактом старого 11.8 build path: його `Sid8`/`Sens8` aliases та `sid!`/`sens!` macros делегують до `sens::Sens8`/`sens::sens!`, яких у SENS 12.0 більше немає. Це підтверджений compile blocker, а не чинний compatibility lane. Не відновлювати старі macros/types і не маскувати цей blocker alias-ом; заміна має провести SENS-owned exact identity та admission через AST/IR.
 
 ## Поточна межа
 
-- Root CML AST/IR, parser, lowering, compiler і бекенди поки використовують `sens::Sid8`/`sens::sid!`/`sens::sens!` від тимчасового SENS 11.8 build pin. Це історичний підтримуваний build path, а не Contract 12 support.
+- Root CML AST/IR, parser, lowering, compiler і бекенди досі мають legacy `Sid8`/`sens::sid!`/`sens::sens!` маршрути. Вони вже не підтримуються активним SENS 12 pin і є основною причиною компіляційного RED.
 - Окремий proof-carrying exact-domain candidate (наприклад, gated `current_exact_model`) не робить root CLI/compiler сумісним, доки не доведено, що production entrypoint реально його використовує.
 - `build.rs` вже розширено для розпізнавання бітових токенів змінної довжини 1–11, але генератор Canon усе ще має legacy SID8 output/consumer. Парсер токенів сам по собі не є міграцією semantic authority.
 - Поточний typed producer/consumer contract — `compiler-semantic-input/1`; не називати PR #665 реалізацією `/2`.
@@ -35,7 +36,7 @@
 2. Зробити CML reader споживачем цього export та розділити `DomainIdentity`, callable core role і admitted execution mechanism у типах, не через aliases.
 3. Провести exact identity крізь AST і IR. Legacy `Sid8` залишати лише в явно окремому 11.8 compatibility lane до видалення цього lane; не конвертувати legacy slots у нові ідентичності.
 4. Портувати кожен backend вертикально. Тести мають охоплювати collision між доменами з однаковим payload, stale provenance, unsupported/research identity, blocked mechanism і фізичне виконання.
-5. Перемістити production build pin на SENS 12 лише після того, як root parser/lowerer/compiler/backend споживають exact-domain шлях і exact-head CI проходить.
+5. **Pin move уже виконаний за прямою директивою власника** до завершення порту. Не відкотити його до 11.8 для зеленого CI; тепер мігрувати root parser/lowerer/compiler/backend на exact-domain шлях і вимагати exact-head CI.
 6. Лише після цих свідчень переглядати global compatibility claim.
 
 ## Операційні застереження
@@ -49,6 +50,9 @@
 
 ## Актуальний checkpoint перевірки · 2026-12-07
 
-- CML C2 run `47734377134`: обидві незалежні clean-run матриці та фінальний `compare-two-clean-runs` завершилися **success**. D1 replay `47734377164` — **success**.
-- SENS producer digest correction виконується вузьким PR #6509 на точній основі `main` `a1438816cd3fa4490e592a69dcc2b9084f68d960`; новий exact-head SENS CI `47734184560` ще виконується. До злиття цього PR чинний inventory artifact/digest CML лишається `c016086d58cbd33b`; producer-boundary correction `634e301e535641f9` ще не є чинним main artifact.
-- Ці результати підтверджують focused checks і дві C2 матриці, але не повний Contract-12 root CLI/compiler/backend cutover. Production pin і global compatibility claim не змінюються.
+- CML HEAD на момент оновлення: `cf7f0fc74ae4b7757b98e2a2338d7640da47cdc5`; SENS `main` HEAD: `2c6f25b7164ad1f979e0190e5a412c31f409df1c`; CML pin/gitlink залишається exact SENS Contract 12 snapshot `a1438816cd3fa4490e592a69dcc2b9084f68d960`.
+- CML `docs/PIN-MOVE-CHECKLIST.md` класифікує 258 різних SID8 literals: 29 мають однозначного кандидата (233 входження), 3 неоднозначні (18 входжень), 3 без кандидата (7 входжень). Кандидатна відповідність назви не є правом механічно конвертувати 8-бітний слот у домен; кожен перенос мусить використовувати SENS-owned exact identity, law/proof та admission.
+- D1 replay `47738542767` на SHA `a05e523` пройшов build.rs, але завершився RED на Rust compile: 353 помилки, переважно відсутні `sens::sid!`, `sens::sens!`, `Sid8`/`Sens8`, плюс застарілий двопольовий match `Value::Pair`.
+- Останній дефект `Value::Pair` виправлено в CML commit `ca68733bfd040b08e933ec4563272485ee409c77`: C1 initializer тепер читає `PairNode.head`/`PairNode.tail`, як визначає SENS 12. Запущені на цьому SHA C1→C2 `47738905322` і fixed-point witness `47738905323` на момент checkpoint ще `in_progress`; результат не заявляти як PASS.
+- Diagnostic audit `47738542754` — success лише для аудиту legacy API, не production build. Global compatibility claim залишається `upgrade-required`.
+- SENS CI на pinned SENS snapshot `b987d273...` завершився success (`47737781047`); SENS `main` після цього отримав документаційний HEAD `2c6f25b...`. Не плутати CI snapshot і новіший docs-only HEAD.
