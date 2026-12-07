@@ -221,9 +221,8 @@ fn contract_version_from(source: &str) -> Option<String> {
     // Contract 12.0 uses quoted decimal strings. Both are metadata only.
     let major = dotted_scalar_field(source, "major")?;
     let minor = dotted_scalar_field(source, "minor")?;
-    let is_decimal = |value: &str| {
-        !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit())
-    };
+    let is_decimal =
+        |value: &str| !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit());
 
     if !is_decimal(&major) || !is_decimal(&minor) {
         return None;
