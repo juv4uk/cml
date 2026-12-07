@@ -247,3 +247,31 @@ Merge review:
 - PR base записаний як `ddbf171429cd6496dc087cc206c4dc4e8a7809dd`, тоді як `master` просунувся до `18c376bdd8a163643e5edcb8329e82f532dc9d15`; перед будь-яким merge потрібні синхронізація з актуальним master і точний повторний CI. PR не злито.
 
 У цьому проході змінено лише CML metadata parser, його unit tests і план `tasks.lisp`; supported pin, legacy AST/IR, backend semantics та global compatibility claim не змінювалися. Ніякого merge не виконано.
+
+---
+
+## [cml] 2026-12-07 — follow-up після синхронізації Contract 12 і CI
+
+Цей запис уточнює попередній checkpoint вище; старі SHA/статуси залишено як історичний знімок.
+
+**Upstream authority та revision channels**
+- SENS `main` observed snapshot: `2986ad677b7f5f14378fce04630041c38be5ea48`.
+- Порівняння з `5a7e4dbb92bdc545167ab02b8234fa6ae4366d42` показує лише зміну `docs/DEAD-WORKFLOWS.md`; SENS `language-contract.lisp` лишився blob `1f4a1bb167c518b31c735249b2a05834c6cb254d`, Contract 12.0.
+- Новий legacy producer artifact `sens-cml-export.contract`: blob `85b733c304177fb040153fadeb24fc5854cd8793`, digest `c016086d58cbd33b`. Цей digest належить окремому `cml-export-1` surface inventory, не Contract 12 semantic authority.
+- CML `observed-current` уже оновлено до SENS SHA вище. `build-source` та `supported-pin` залишаються на `d0787a40fcea36501747732aa61b6de19fe29c70` (11.8). `compatibility.lisp` лишається global `(2 0)`, observed `(12 0)`, `upgrade-required`.
+- CML authority metadata parser приймає старі numeric atom та Contract 12 quoted decimal `major/minor`; три регресійні тести з комітів `a7483d85` / `9c368517` збережені на `master`.
+
+**Root tests та executable gate**
+- На CML commit `7b8a19595d6909896a2d2132651e1d5cb68e6b6c` повний `cargo test --locked -p cml --lib` у двох clean-run jobs: **197 passed / 0 failed** ([Issue 655 run 47725229527](https://github.com/juv4uk/cml/actions/runs/47725229527)). Runtime ABI test тепер перевіряє фактичні `checked_i64_*` / `rational_checked_mul` exports, а x86 test підтверджує fail-closed відмову legacy `Sid8` як `LegacyIdentityForbidden`.
+- Той run усе одно завершився failure після unit tests: workflow шукало test runner у жорстко заданому `target/debug/deps`; фактичний Cargo runner був розміщений інакше.
+- На `master` внесено runner-discovery через точний `Running unittests ... (path)` рядок Cargo output (commit `7055f89c`) і dynamic test-summary guard `passed >= 189, failed = 0` (commit `91c637c8`). Проте [run 47725678231](https://github.com/juv4uk/cml/actions/runs/47725678231) завершився failure і API повернув `total_count=0` jobs; першопричина workflow-level failure не встановлена. Тому root C1→C2 gate **ще не підтверджений зеленим**.
+- Focused witnesses: [Contract 12 D1 target v11 replay 47725392778](https://github.com/juv4uk/cml/actions/runs/47725392778) та [Issue 670 width-authority 47725244399](https://github.com/juv4uk/cml/actions/runs/47725244399) — success на своїх exact SHA. Це не замінює root compiler / backend conformance.
+
+**PR #701 — merge decision**
+- PR лишається open, not merged, GitHub `mergeable=false`; head `5ecabcc377b9f292795c89dbf223af8661c9a218`, base `acc61541897be46c9b0af4f6335b1b4ec1911984`. Порівняно з current CML `master` у PR 4 власні commits і 25 commits behind.
+- PR vendored artifact digest лишається `634e301e535641f9`, тоді як latest SENS producer artifact має `c016086d58cbd33b`; source SHA/digest треба освіжити або явно оголосити незмінною historical snapshot-парою й довести byte-exact equality.
+- Цей PR — Contract 6.0 `cml-export-1` surface/role projection; відсутність explicit DomainIdentity/domain, law/proof та mechanism status не дозволяє використовувати його як Contract 12 source admission або backend selection. Його exact-head run `47725091399` завершився failure на попередньому head; новий PR head не має підтвердженого green exact-head run.
+- Рішення: **не merge**. Спершу синхронізувати з актуальним master, розв'язати producer snapshot/digest, отримати exact-head green CI й окремо довести Contract 12 typed semantic path. Наявність PR або GitHub `mergeable` не є доказом semantic acceptance.
+
+**Додатковий integrity finding**
+- Commit `e19fabba8291d5a34a85dff6d44544efac7ee86b` прибрав зайву `)` із `compatibility.lisp`. Перевірений поточний текст має одну top-level форму, кінцевий баланс дужок 0. Попередній текстовий test не виявляв синтаксичну невалідність; потрібен структурний parse gate для контрактних S-expression у CI.
