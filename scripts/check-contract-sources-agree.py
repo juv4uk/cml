@@ -210,6 +210,43 @@ def main() -> int:
             f"compatibility.lisp: посилається на неіснуючий файл `{path}`"
         )
 
+    # 6. Проєкції C-бекенду в згенерованому контракті мусять збігатися з тим,
+    #    що оголошує генератор `build.rs`, і називати реальні функції.
+    #    Раніше тут стояло шість імен (`prim_atom`, `prim_equalp`, …), яких у
+    #    `src/c_backend.rs` не існувало: контракт описував бекенд, якого немає,
+    #    і жодна перевірка цього не ловила.
+    build_rs = read("build.rs")
+    operations = read("contracts/cml-operations.lisp")
+    backend_src = read("src/c_backend.rs")
+    declared = set(
+        re.findall(r'\("c", "([^"]+)"\)', build_rs)
+    )
+    emitted = set(
+        re.findall(r'\(c \. "([^"]+)"\)', operations)
+    )
+    if declared != emitted:
+        only_declared = sorted(declared - emitted)[:5]
+        only_emitted = sorted(emitted - declared)[:5]
+        failures.append(
+            "build.rs і contracts/cml-operations.lisp розійшлися: "
+            f"лише в генераторі {only_declared}, лише в контракті {only_emitted}"
+        )
+    # Позначки не є іменами функцій — їх не перевіряємо на наявність.
+    C_NOTES = {
+        "unsupported",
+        "if-else-chain",
+        "env_tuple_closure",
+        "frontend_macro_expand",
+        "top_level_def",
+    }
+    for name in sorted(emitted - C_NOTES):
+        for part in name.split("/"):
+            if part not in backend_src:
+                failures.append(
+                    f"contracts/cml-operations.lisp: C-проєкція `{name}` "
+                    f"посилається на `{part}`, якого немає в src/c_backend.rs"
+                )
+
     if failures:
         print("CONTRACT-SOURCES-AGREE: FAIL")
         for f in failures:
