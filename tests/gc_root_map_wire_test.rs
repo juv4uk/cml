@@ -1,8 +1,8 @@
 use cml::compiler_mechanism::RichCompilerMechanismRef;
 use cml::ir::{Ir, PrimOp, Quoted};
-use cml::sens_current_lowering::lower_current_sens_binary_projection;
 use cml::lower;
 use cml::parser;
+use cml::sens_current_lowering::lower_current_sens_binary_projection;
 use cml::x86_freestanding::{CompileError, X86FreestandingBackend};
 use cml::x86_freestanding_metadata::parse_gc_root_map_manifest;
 use std::process::Command;
@@ -199,16 +199,19 @@ fn pair_construct_certificates_project_to_machine_readable_wire() {
     for record in pairs {
         assert_eq!(record.allocator, "wsm_cons");
         assert_eq!(record.register_roots, vec!["%rdx", "%rsi"]);
-        assert!(record
-            .stack_offsets
-            .iter()
-            .all(|offset| offset % 8 == 0 && *offset < record.frame_bytes));
+        assert!(
+            record
+                .stack_offsets
+                .iter()
+                .all(|offset| offset % 8 == 0 && *offset < record.frame_bytes)
+        );
         let call_and_label = format!("    call wsm_cons\n{}:", record.return_label);
         assert!(compiled.assembly.contains(&call_and_label));
     }
 
     let manifest = compiled.gc_root_map_manifest();
-    let decoded = parse_gc_root_map_manifest(&manifest).expect("PairConstruct manifest must decode");
+    let decoded =
+        parse_gc_root_map_manifest(&manifest).expect("PairConstruct manifest must decode");
     assert_eq!(decoded, compiled.gc_root_maps);
     assert_eq!(
         decoded
@@ -239,7 +242,6 @@ fn legacy_sid8_list_fixture_is_rejected_before_root_map_projection() {
 
     assert_eq!(error, CompileError::LegacyIdentityForbidden);
 }
-
 
 fn pinned_compiler_export() -> &'static str {
     static EXPORT: OnceLock<String> = OnceLock::new();
@@ -342,8 +344,7 @@ fn pinned_sens_pair_construct_source_projects_to_x86_root_map_wire() {
     // the pinned SENS binary reader and SLOT bridge. This test intentionally
     // does NOT hand-build Ir::Prim: role admission must come from the real
     // pinned SENS compiler export consumed by CML's verified registry.
-    let source =
-        "10 100 00 10 111 00 10 111 00 000 00 000 01 00 000 01 01";
+    let source = "10 100 00 10 111 00 10 111 00 000 00 000 01 00 000 01 01";
     let lowered = lower_current_sens_binary_projection(source, pinned_compiler_export())
         .expect("pinned SENS canonical PairConstruct source must lower");
 
@@ -393,8 +394,8 @@ fn pinned_sens_pair_construct_source_projects_to_x86_root_map_wire() {
     }
 
     let manifest = compiled.gc_root_map_manifest();
-    let decoded = parse_gc_root_map_manifest(&manifest)
-        .expect("SENS PairConstruct manifest decodes");
+    let decoded =
+        parse_gc_root_map_manifest(&manifest).expect("SENS PairConstruct manifest decodes");
     assert_eq!(decoded, compiled.gc_root_maps);
     assert_eq!(
         decoded
