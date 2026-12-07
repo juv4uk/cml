@@ -83,7 +83,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::App(Sid(00000010))",
         backend_projections: &[
             ("fpga-lisp", "OP_ATOM"),
-            ("c", "prim_atom"),
+            ("c", "builtin_atom"),
             ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "supported",
@@ -96,7 +96,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::App(Sid(00000011))",
         backend_projections: &[
             ("fpga-lisp", "OP_EQ"),
-            ("c", "prim_eq"),
+            ("c", "builtin_eq"),
             ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "supported",
@@ -213,7 +213,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::App(Sid(00001100))",
         backend_projections: &[
             ("fpga-lisp", "OP_ADD"),
-            ("c", "prim_add"),
+            ("c", "builtin_add"),
             ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "supported",
@@ -226,7 +226,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::App(Sid(00001101))",
         backend_projections: &[
             ("fpga-lisp", "OP_SUB"),
-            ("c", "prim_sub"),
+            ("c", "builtin_subtract"),
             ("x86_freestanding", "unsupported-legacy-flat-identity"),
         ],
         status: "supported",
@@ -356,7 +356,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::App(Sid(00100010))",
         backend_projections: &[
             ("fpga-lisp", "cml_equal"),
-            ("c", "prim_equalp"),
+            ("c", "builtin_equalp"),
             ("x86_freestanding", "unsupported"),
         ],
         status: "supported",
@@ -369,7 +369,7 @@ const OPERATIONS: &[OperationSpec] = &[
         cml_ir_projection: "Ir::App(Sid(01011001))",
         backend_projections: &[
             ("fpga-lisp", "unsupported"),
-            ("c", "cml_numeric_buffer_map"),
+            ("c", "unsupported"),
             ("x86_freestanding", "unsupported"),
         ],
         status: "supported",
