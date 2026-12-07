@@ -574,7 +574,10 @@ fn fnv1a64(bytes: &[u8]) -> u64 {
 #[allow(dead_code)]
 fn read_domain_export_tsv(path: &std::path::Path) -> Vec<DomainExportRow> {
     let source = std::fs::read_to_string(path).unwrap_or_else(|error| {
-        panic!("cml#14: cannot read domain export {}: {error}", path.display())
+        panic!(
+            "cml#14: cannot read domain export {}: {error}",
+            path.display()
+        )
     });
     let mut rows = Vec::new();
     for (index, line) in source.lines().enumerate() {
