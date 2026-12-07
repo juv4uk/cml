@@ -111,4 +111,4 @@
                     (fpga-job-protocol . "src/fpga_transport.rs")
                     (differential-oracle . "my-lisp path dev-dependency")
                     (physical-fpga-bridge . "../fpga-lisp/job_transport.py")
-                    (tests . "tests/compute_analysis_test.rs tests/typed_buffer_ir_test.rs tests/cpu_compute_backend_test.rs tests/cpu_compute_differential_test.rs tests/execution_graph_test.rs tests/execution_graph_cuda_live_test.rs tests/execution_graph_fpga_test.rs tests/execution_graph_fpga_live_test.rs tests/execution_graph_heterogeneous_live_test.rs tests/fpga_transport_test.rs"))))
+                    (tests . "tests/compute_analysis_test.rs tests/typed_buffer_ir_test.rs tests/cpu_compute_backend_test.rs tests/cpu_compute_differential_test.rs tests/execution_graph_test.rs tests/execution_graph_cuda_live_test.rs tests/execution_graph_fpga_test.rs tests/execution_graph_fpga_live_test.rs tests/execution_graph_heterogeneous_live_test.rs tests/fpga_transport_test.rs")))

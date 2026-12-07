@@ -53,6 +53,42 @@ def status_of(text: str, label: str) -> str:
     return rest[: rest.find(")")].strip()
 
 
+def s_expr_depth(text: str) -> int:
+    """Глибина дужок поза рядками й коментарями. 0 = збалансовано."""
+    depth = 0
+    in_str = in_comment = escaped = False
+    for ch in text:
+        if in_comment:
+            if ch == "\n":
+                in_comment = False
+            continue
+        if in_str:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == ";":
+            in_comment = True
+        elif ch == '"':
+            in_str = True
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+    return depth
+
+
+CONTRACT_FILES = (
+    "compatibility.lisp",
+    "capability-matrix.lisp",
+    "claim-authority.lisp",
+    "compute-contract.lisp",
+)
+
+
 def main() -> int:
     matrix = read("capability-matrix.lisp")
     compat = read("compatibility.lisp")
@@ -130,6 +166,17 @@ def main() -> int:
                 f"{label}: статус `{st}` не містить partial/unsupported/subset — "
                 "це мовчки піднімає глобальну заявку"
             )
+
+    # 4. Кожен контрактний файл мусить бути валідним S-виразом. Файл, який
+    #    читають лише як текст, може роками мати зайву дужку й ніхто не бачить.
+    for name in CONTRACT_FILES:
+        try:
+            text = read(name)
+        except SystemExit:
+            continue
+        depth = s_expr_depth(text)
+        if depth != 0:
+            failures.append(f"{name}: незбалансовані дужки, глибина {depth}")
 
     if failures:
         print("CONTRACT-SOURCES-AGREE: FAIL")
