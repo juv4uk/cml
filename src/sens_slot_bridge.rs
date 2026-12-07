@@ -150,7 +150,9 @@ impl Builder {
             CExpr::DottedList(_, _) => Err(SlotBridgeError::UnsupportedCanonicalForm(
                 "dotted source form",
             )),
-            CExpr::Sid(_) => Err(SlotBridgeError::UnsupportedCanonicalForm("legacy LegacyByteToken")),
+            CExpr::Sid(_) => Err(SlotBridgeError::UnsupportedCanonicalForm(
+                "legacy LegacyByteToken",
+            )),
             CExpr::Integer(_) => Err(SlotBridgeError::UnsupportedCanonicalForm("integer")),
             CExpr::Rational(_, _) => Err(SlotBridgeError::UnsupportedCanonicalForm("rational")),
             CExpr::Symbol(_) => Err(SlotBridgeError::UnsupportedCanonicalForm("surface symbol")),
