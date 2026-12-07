@@ -793,6 +793,13 @@ static Value *sw_decode_expr(const uint8_t *bytes, size_t len, size_t *pos, unsi
         case 0x59u: {
             if (*pos + 2 > len) runtime_error("Wire", "truncated DomainIdentity");
             uint8_t width = bytes[(*pos)++];
+            /* Кодек SENS пише один байт payload для ширини 1..=8 і ДВА для 9..=10.
+             * Цей рантайм знає лише одно-байтовий варіант, тому ширина 9/10 тут
+             * мусить відмовити явно: інакше потік зсувається на байт і решта
+             * програми розбирається хибно — мовчки, без жодної діагностики. */
+            if (width > 8)
+                runtime_error("Wire",
+                    "DomainIdentity wider than 8 bits is not representable in the C runtime");
             uint8_t payload = bytes[(*pos)++];
             return mk_domain_identity(width, payload);
         }
@@ -982,7 +989,6 @@ static void print_value(Value *v) {
                 case (5 << 16) | 0b10110: label = "*"; break;
                 case (8 << 16) | 0b11110110: label = "/"; break;
                 case (5 << 16) | 0b11010: label = "<"; break;
-                case 0b00011100: label = "="; break;
                 case (8 << 16) | 0b11110111: label = "equal?"; break;
                 default: break;
             }

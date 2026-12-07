@@ -87,9 +87,11 @@ fn top_level_definition_name(expr: &Expr) -> Option<String> {
     match name {
         Expr::Symbol(s) => Some(s.to_uppercase()),
         // A SID-keyed define (key_definition_by_sid after #239) uses the
-        // typed DomainIdentity's own bit pattern as the def's internal key -- no
-        // surface/registry lookup.
-        Expr::Sid(sid) => Some(sid.to_string()),
+        // typed DomainIdentity as the def's internal key -- no surface/registry
+        // lookup. The key must carry the domain: `to_string()` prints only the
+        // bits, so D3:010 and D4:0010 would both read back as the integer 10
+        // and two different definitions would share one key.
+        Expr::Sid(sid) => Some(format!("D{}:{}", sid.width(), sid)),
         _ => None,
     }
 }
@@ -797,9 +799,10 @@ fn lower_let_star(args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
 fn lower_def(args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
     let name = match &args[0] {
         Expr::Symbol(name) => name.to_uppercase(),
-        // A SID-keyed define uses the typed DomainIdentity's own bit pattern as the
-        // def key (key_definition_by_sid, #239) -- no surface registry.
-        Expr::Sid(sid) => sid.to_string(),
+        // A SID-keyed define uses the typed DomainIdentity as the def key
+        // (key_definition_by_sid, #239) -- no surface registry. Domain is part
+        // of the key: bits alone collide across domains.
+        Expr::Sid(sid) => format!("D{}:{}", sid.width(), sid),
         _ => {
             return Err(LowerError::invalid_form(
                 "def expects a symbol or SENS code name",
@@ -910,7 +913,7 @@ mod sid_head_tests {
         let ir = lower_expr_admitted(&expr, &Env::default()).expect("SID define row lowers");
         match ir {
             Ir::Def { name, value } => {
-                assert_eq!(name, "00100111");
+                assert_eq!(name, "D4:1110");
                 assert!(matches!(
                     *value,
                     Ir::Lambda {
@@ -936,7 +939,7 @@ mod sid_head_tests {
         ]);
         assert_eq!(
             top_level_definition_name(&expr),
-            Some("00100111".to_string())
+            Some("D4:1110".to_string())
         );
     }
 
