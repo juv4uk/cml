@@ -115,7 +115,7 @@
              (eq . supported)
              (atom . supported)
              (equal? . supported)
-             (defmacro . unsupported)
+             (defmacro . supported)
              (def . supported)
              (recursive-def-letrec . supported)
              (let . supported)
@@ -138,7 +138,8 @@
              (string . "tests/string_values_test.rs: literal, quoted string, eq, and string-in-cons; tests/core_values_test.rs")
              (first-class-builtins . "c_backend_test.rs: builtin_value, builtin_shadowing, higher_order_builtin")
              (let . "c_backend_test.rs: compiles_let_to_c_and_runs_it")
-             (structural-equal? . "c_backend_test.rs: structural_equal_*")))))
+             (structural-equal? . "c_backend_test.rs: structural_equal_*")
+             (defmacro . "tests/macro_pipeline_test.rs:35 — макрос розгортається у спільному frontend (src/build.rs:95 expand_macros) до C-емісії, і тест виконує C-бінарник")))))
 
      (x86-freestanding
       . ((contract . (2 0))
@@ -184,6 +185,15 @@
              (error-kind-numericoverflow . unsupported)
              (error-kind-parse . unsupported)
              (error-kind-invalidform . supported)))
+         ; Ті самі frontend-рівневі розбіжності, що й у fpga-lisp вище.
+         (known-stale-claims
+          . ((defmacro . ((declared . unsupported)
+                          (contradiction . "fpga-lisp і c-backend заявляють supported для тієї самої можливості")
+                          (code . "src/build.rs:95 — expand_macros виконується ДО вибору бекенда, тож defmacro не може залежати від бекенда")
+                          (why-not-changed . "немає тесту, що виконує defmacro на x86-freestanding")))
+             (error-kind-parse . ((declared . unsupported)
+                                  (code . "src/parser.rs:66-71 — reader спільний для всіх бекендів")
+                                  (why-not-changed . "frontend-рівень, не per-backend властивість")))))
          (evidence
           . ((integer . "x86_freestanding_test.rs: fixnum_range_is_owned_by_the_target_contract")
              (add . "x86_freestanding_test.rs: named_definition_uses_a_lexical_let_binding; checked_add_and_sub_produce_inline_arithmetic; fixnum_range_is_owned_by_the_target_contract")
