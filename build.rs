@@ -868,31 +868,40 @@ fn main() {
     });
 
     let forms = parse_all(&source);
-    let root: &[Sexp] = forms
-        .iter()
-        .find_map(|form| match form {
-            // Legacy schema: (sr/1 (id ...) ...)
-            Sexp::List(items)
-                if !items.is_empty() && matches!(&items[0], Sexp::Atom(a) if a == "sr/1") =>
-            {
-                Some(&items[1..])
-            }
-            // Current schema: rows start directly with an opaque 8-bit semantic ID.
+    let root: &[Sexp] = if let Some(root) = forms.iter().find_map(|form| match form {
+        // Legacy schema: (sr/1 (id ...) ...)
+        Sexp::List(items)
+            if !items.is_empty() && matches!(&items[0], Sexp::Atom(a) if a == "sr/1") =>
+        {
+            Some(&items[1..])
+        }
+        // Historical aggregate form: ((id ...) (id ...) ...)
+        Sexp::List(items)
+            if !items.is_empty()
+                && matches!(&items[0], Sexp::List(first)
+                    if matches!(&first.first(), Some(Sexp::Atom(id))
+                        if is_semantic_id(id))) =>
+        {
+            Some(items.as_slice())
+        }
+        _ => None,
+    }) {
+        root
+    } else if !forms.is_empty()
+        && forms.iter().all(|form| matches!(
+            form,
+            // Contract-12 flat projection: one complete row per top-level form.
             Sexp::List(items)
                 if !items.is_empty()
-                    && matches!(&items[0], Sexp::List(first)
-                        if matches!(&first.first(), Some(Sexp::Atom(id))
-                            if is_semantic_id(id))) =>
-            {
-                Some(items.as_slice())
-            }
-            _ => None,
-        })
-        .unwrap_or_else(|| {
-            panic!(
-                "cml#14: no top-level (sr/1 ...) or headerless row list found in semantic-registry"
-            )
-        });
+                    && matches!(&items[0], Sexp::Atom(id) if is_semantic_id(id))
+        ))
+    {
+        forms.as_slice()
+    } else {
+        panic!(
+            "cml#14: no (sr/1 ...), aggregate row list, or top-level flat rows found in semantic-registry"
+        );
+    };
 
     let build_source_semantic_ids = collect_build_source_semantic_ids(root);
     let build_source_semantic_id_set: BTreeSet<u8> =
