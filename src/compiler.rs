@@ -510,13 +510,6 @@ impl Compiler {
         }
     }
 
-    fn compile_caddr_mechanism(&mut self, args: &[Ir]) {
-        self.compile_expr(&args[0], "R1");
-        self.emit("CDR R1");
-        self.emit("CDR R1");
-        self.emit("CAR R1");
-    }
-
     fn compile_cadddr_mechanism(&mut self, args: &[Ir], target_reg: &str) {
         self.compile_expr(&args[0], "R1");
         self.emit("CDR R1");
