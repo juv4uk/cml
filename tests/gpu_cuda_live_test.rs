@@ -23,12 +23,12 @@ fn lower_one(source: &str) -> Ir {
 
 fn map_ir(buffer: BufferLiteral, offset: i64) -> Ir {
     Ir::App {
-        func: Box::new(Ir::Sid(sens::sens!(01011001))),
+        func: Box::new(Ir::Sid(crate::sens!(01011001))),
         args: vec![
             Ir::Lambda {
                 params: Params::Fixed(vec!["X".to_string()]),
                 body: Box::new(Ir::App {
-                    func: Box::new(Ir::Sid(sens::sens!(00001100))),
+                    func: Box::new(Ir::Sid(crate::sens!(00001100))),
                     args: vec![Ir::Var("X".to_string()), Ir::Int(offset)],
                 }),
             },

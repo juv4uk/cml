@@ -8,11 +8,11 @@ fn exact_q_compare_family_is_admitted_by_distinct_semantic_identity() {
     // Three GREEN slices promote 1014 (<), 1017 (<=), and 1018 (>=) to
     // explicit comparison IR; 1015/1016 remain admitted-but-partial generic Apps.
     let cases = [
-        ("<", "lessp?", sens::sid!(00011010)),
-        (">", "greaterp?", sens::sid!(00011011)),
-        ("=", "equalp?", sens::sid!(00011100)),
-        ("<=", "not-greaterp?", sens::sid!(00011101)),
-        (">=", "not-lessp?", sens::sid!(00011110)),
+        ("<", "lessp?", crate::sid!(00011010)),
+        (">", "greaterp?", crate::sid!(00011011)),
+        ("=", "equalp?", crate::sid!(00011100)),
+        ("<=", "not-greaterp?", crate::sid!(00011101)),
+        (">=", "not-lessp?", crate::sid!(00011110)),
     ];
 
     for (surface, canonical_name, semantic_id) in cases {

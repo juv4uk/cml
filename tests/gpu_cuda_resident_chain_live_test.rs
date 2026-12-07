@@ -13,7 +13,7 @@ fn lower_one(source: &str) -> Ir {
 
 fn map_ir(function: &Ir, input: BufferLiteral) -> Ir {
     Ir::App {
-        func: Box::new(Ir::Sid(sens::sens!(01011001))),
+        func: Box::new(Ir::Sid(crate::sens!(01011001))),
         args: vec![function.clone(), Ir::Buffer(input)],
     }
 }
