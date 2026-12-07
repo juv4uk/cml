@@ -73,6 +73,16 @@ jobs:
         with:
           components: rustfmt
 
+      # The SENS submodule has its own rust-toolchain.toml (1.99.0).
+      # cargo invoked inside external/sens obeys that pin; install it explicitly
+      # before graph capture rather than relying on an implicit rustup auto-install.
+      - name: Install SENS-pinned Rust 1.99.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.99.0 --profile minimal --component clippy --component rustfmt --no-self-update
+          rustup toolchain list
+
       - name: Install repository-pinned Zig 0.16.0 required by SENS build.rs
         shell: bash
         run: |
