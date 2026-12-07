@@ -69,16 +69,28 @@ pub struct CapabilityProvenance {
 }
 
 impl CpuProfile {
-    /// Parses a `cpu-profile/1` S-expression string into a structured `CpuProfile`.
+    /// Parses a CPU-profile S-expression string into a structured `CpuProfile`.
+    ///
+    /// Приймає **обидві** кореневі форми: `(cpu-profile/1 ...)` (SENS Contract 11.8)
+    /// і `(cpu-profile-1 ...)` (Contract 12.0, де `/` у назві кореня прибрано).
+    /// Приймати обидві — свідоме рішення: це не змінює семантики профілю, але
+    /// дозволяє одному коду читати профіль з обох пінів, тож перехід на 12.0 не
+    /// вимагає одночасної правки парсера й піна.
+    const ROOT_FORMS: [&str; 2] = ["cpu-profile/1", "cpu-profile-1"];
+
     pub fn parse(source: &str) -> Result<Self, String> {
         let exprs = parse(source).map_err(|e| format!("parse error in cpu profile: {e}"))?;
         let root = exprs
             .into_iter()
             .find(|e| match e {
-                Expr::List(items) => items.first().is_some_and(|h| h.is_symbol("cpu-profile/1")),
+                Expr::List(items) => items
+                    .first()
+                    .is_some_and(|h| Self::ROOT_FORMS.iter().any(|f| h.is_symbol(f))),
                 _ => false,
             })
-            .ok_or_else(|| "missing (cpu-profile/1 ...) root form".to_string())?;
+            .ok_or_else(|| {
+                "missing (cpu-profile/1 ...) or (cpu-profile-1 ...) root form".to_string()
+            })?;
 
         let items = match root {
             Expr::List(list) => list,
