@@ -167,7 +167,11 @@ fn c1_driver_body(
         c_string(bundle.authority_path),
         c_string(&bundle.authority_sha256),
         c_string(bundle.language_contract_version),
-        c_string(&bundle.compiler_nucleus_sha256),
+        // Обчислюємо локально, а не беремо з `bundle`: у SENS Contract 12.0
+        // поле `compiler_nucleus_sha256` зі структури прибрано. Байти ті самі —
+        // `PINNED_NUCLEUS` вказує на той самий файл, який SENS і хешує, — тож на
+        // 11.8 значення збігається з тим, що давало поле.
+        c_string(&sha256_hex(PINNED_NUCLEUS.as_bytes())),
     ]);
     let args = c_list(&[
         "mk_builtin(\"domain-identity-shape-or-empty\", builtin_domain_identity_shape_or_empty)"
