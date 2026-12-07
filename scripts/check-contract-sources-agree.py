@@ -247,6 +247,34 @@ def main() -> int:
                     f"посилається на `{part}`, якого немає в src/c_backend.rs"
                 )
 
+    # 7. Кожне поле операції мусить бути однаковим у генераторі й контракті.
+    #    `cml-operations.lisp` генерується `build.rs`, але лежить у дереві
+    #    джерел і комітиться руками. Якщо правити лише один бік, наступна
+    #    збірка поверне інше — і жоден тест цього не побачить.
+    FIELD_SPECS = [
+        (r'canonical_name: "([^"]+)"', "(canonical-name . \"{}\")"),
+        (r'cml_ir_projection: "([^"]+)"', "(cml-ir-projection . \"{}\")"),
+        (r'formal_action: "([^"]+)"', "(formal-action . \"{}\")"),
+        (r'status: "([^"]+)"', "(status . {})"),
+        (r'authority_owner: "([^"]+)"', "(authority-owner . \"{}\")"),
+        (r'provenance_witness: "([^"]+)"', "(provenance-witness . \"{}\")"),
+    ]
+    # Порівнюємо КІЛЬКІСТЬ, а не наявність: значення `supported` трапляється
+    # 24 рази, і перевірка «чи є хоч одне» не помітила б, що одне з них
+    # замінене на `partial`. Саме так і виглядав перший варіант цієї перевірки.
+    for pattern, template in FIELD_SPECS:
+        from collections import Counter
+        want = Counter(re.findall(pattern, build_rs))
+        got = Counter()
+        for value, count in want.items():
+            got[value] = operations.count(template.format(value))
+        for value, count in want.items():
+            if got[value] != count:
+                failures.append(
+                    f"contracts/cml-operations.lisp: поле {template.format(value)[:44]} "
+                    f"трапляється {got[value]} разів, а в build.rs — {count}"
+                )
+
     if failures:
         print("CONTRACT-SOURCES-AGREE: FAIL")
         for f in failures:
