@@ -18,7 +18,13 @@ fn exact_q_compare_family_is_admitted_by_distinct_semantic_identity() {
             "greaterp?",
             sens::DomainIdentity::D5(sens::CoreD5::from_word(sens::Bit5::new(0b11011).unwrap())),
         ),
-        ("=", "equalp?", sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap()))),
+        (
+            "=",
+            "equalp?",
+            sens::DomainIdentity::D8(sens::CoreD8::from_word(
+                sens::Bit8::new(0b11110111).unwrap(),
+            )),
+        ),
         (
             "<=",
             "not-greaterp?",

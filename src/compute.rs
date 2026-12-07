@@ -264,10 +264,16 @@ fn extract_region(ir: &Ir) -> Option<ComputeRegion> {
         // numeric buffer can never reach the bulk path under the wrong exact
         // identity (cml#344). Without list evidence this fails closed.
         (Ir::Sid(sid), [function, input])
-            if *sid == sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101000).unwrap())) && has_linked_list_evidence(input) =>
+            if *sid
+                == sens::DomainIdentity::D6(sens::CoreD6::from_word(
+                    sens::Bit6::new(0b101000).unwrap(),
+                ))
+                && has_linked_list_evidence(input) =>
         {
             Some(ComputeRegion {
-                identity: sens::DomainIdentity::D6(sens::CoreD6::from_word(sens::Bit6::new(0b101000).unwrap())),
+                identity: sens::DomainIdentity::D6(sens::CoreD6::from_word(
+                    sens::Bit6::new(0b101000).unwrap(),
+                )),
                 operation: BulkOperation::Map,
                 function: function.clone(),
                 input: input.clone(),

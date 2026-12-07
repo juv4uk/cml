@@ -993,7 +993,9 @@ mod sid_head_tests {
         let ir = lower_expr_admitted(&expr, &Env::default()).expect("builtin call lowers");
         match ir {
             Ir::App { func, args } => {
-                assert!(matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap()))));
+                assert!(
+                    matches!(func.as_ref(), Ir::Sid(sid) if *sid == sens::DomainIdentity::D8(sens::CoreD8::from_word(sens::Bit8::new(0b11110111).unwrap())))
+                );
                 assert_eq!(args.len(), 2);
             }
             other => panic!("expected SENS code App, got {other:?}"),
