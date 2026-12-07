@@ -119,8 +119,12 @@ pub enum BufferLiteral {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Ir {
-    /// Exact Lisp-owned semantic/function identity after surface resolution.
-    /// Backends must route this value by its exact 8 bits, never by a name.
+    /// Transitional pre-Contract-12 SID8 carrier retained while legacy frontends
+    /// and IR consumers are migrated. SID8 is not a current SENS identity and
+    /// cannot prove Contract-12 admission, law, authority, or mechanism status.
+    /// Current SENS lowering must carry exact DomainIdentity plus separately
+    /// verified authority/role and an admitted CML mechanism; Contract-12
+    /// backends must reject this legacy node rather than route or reinterpret it.
     Sid(sens::Sid8),
     Int(i64),
     Float(f64),
