@@ -1,4 +1,6 @@
-use cml::sens_compiler_export::{CompilerExportError, parse_compiler_export, verify_exported_request};
+use cml::sens_compiler_export::{
+    CompilerExportError, parse_compiler_export, verify_exported_request,
+};
 use std::collections::BTreeSet;
 use std::fs;
 
@@ -14,7 +16,11 @@ fn observed_current_contract_12_export_parses_but_is_not_admitted_by_the_11_8_su
     let requests = parse_compiler_export(&text)
         .expect("observed-current compiler-semantic-input/1 must parse");
 
-    assert_eq!(requests.len(), 9, "the observed-current producer corpus is nine rows");
+    assert_eq!(
+        requests.len(),
+        9,
+        "the observed-current producer corpus is nine rows"
+    );
 
     let mut d3 = 0usize;
     let mut d4 = 0usize;
@@ -35,8 +41,14 @@ fn observed_current_contract_12_export_parses_but_is_not_admitted_by_the_11_8_su
             "the export must identify the exact SENS authority file"
         );
         assert_eq!(request.provenance.authority_sha256.len(), 64);
-        assert!(!request.law_ref.is_empty(), "SENS law reference is required");
-        assert!(!request.proof_ref.is_empty(), "SENS proof reference is required");
+        assert!(
+            !request.law_ref.is_empty(),
+            "SENS law reference is required"
+        );
+        assert!(
+            !request.proof_ref.is_empty(),
+            "SENS proof reference is required"
+        );
         assert_eq!(
             request.compiler_nucleus_sha256.len(),
             64,
@@ -50,8 +62,9 @@ fn observed_current_contract_12_export_parses_but_is_not_admitted_by_the_11_8_su
         }
         roles.insert(format!("{:?}", request.lowering_role));
 
-        let error = verify_exported_request(request)
-            .expect_err("Contract-12 observed-current export must not be admitted by the 11.8 production pin");
+        let error = verify_exported_request(request).expect_err(
+            "Contract-12 observed-current export must not be admitted by the 11.8 production pin",
+        );
         assert_eq!(
             error,
             CompilerExportError::CompilerNucleusDigestMismatch,
@@ -59,8 +72,14 @@ fn observed_current_contract_12_export_parses_but_is_not_admitted_by_the_11_8_su
         );
     }
 
-    assert_eq!(d3, 7, "the observed-current compiler corpus has seven D3 identities");
-    assert_eq!(d4, 2, "the observed-current compiler corpus has two D4 identities");
+    assert_eq!(
+        d3, 7,
+        "the observed-current compiler corpus has seven D3 identities"
+    );
+    assert_eq!(
+        d4, 2,
+        "the observed-current compiler corpus has two D4 identities"
+    );
     assert_eq!(
         roles.len(),
         9,
