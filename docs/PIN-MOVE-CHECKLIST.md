@@ -201,6 +201,22 @@ if let Some(sid) = sens::semantic_registry_export::semantic_id_for_admitted_surf
 `sens_compat` мав таблицю зіставлення — і саме тому без неї міграція не
 завершується.
 
+### Чи немає готового моста в API 12.0 — перевірено
+
+| Функція | Підпис | Чи дає байт |
+| :--- | :--- | :--- |
+| `semantic_id_for_admitted_surface` | `-> Option<CoreDomainIdentity>` | ні, домен |
+| `semantic_id_bits` | `impl ProjectionSidInput -> String` | рядок бітів, не байт |
+| `admitted_surfaces_for_semantic_id` | `-> Vec<SurfaceRow>` | ні, поверхні |
+
+`ProjectionSidInput` реалізовано **лише** для `CoreDomainIdentity`
+(`lib.rs`, `#[doc(hidden)]`). Тобто SENS дає шлях «поверхня → домен», але **не дає
+«домен → легасі-байт»**: зворотне відображення — це і є таблиця проєкції, якої в
+API немає.
+
+**Висновок:** моста в API 12.0 немає. Його треба або побудувати в CML (таблиця
+зворотного зіставлення), або прибрати потребу в ньому (перевести IR на домени).
+
 ## A. Механічне — не залежить від рішення власника
 
 | № | Що | Де | Стан |
