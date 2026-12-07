@@ -15,11 +15,25 @@ pub type Sens8 = sens::Sens8;
 /// Preserve the exact eight source bits. No byte-to-domain remapping occurs here.
 #[macro_export]
 macro_rules! sid {
-    ($bits:literal) => {{ sens::sens!($bits) }};
+    ($bits:literal) => {{
+        sens::sens!($bits)
+    }};
 }
 
 /// Preserve the exact eight source bits. This is not a Contract-12 identity constructor.
 #[macro_export]
 macro_rules! sens {
-    ($bits:literal) => {{ sens::sens!($bits) }};
+    ($bits:literal) => {{
+        sens::sens!($bits)
+    }};
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn legacy_sid_macro_preserves_the_exact_eight_bit_carrier() {
+        let identity = crate::sens_compat::sid!(01011001);
+        assert_eq!(identity.packed_byte(), 0b01011001);
+        assert_eq!(identity, sens::sens!(01011001));
+    }
 }
