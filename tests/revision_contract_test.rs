@@ -130,6 +130,21 @@ fn compatibility_my_contract_version_matches_observed_current_language_contract(
     let language_contract =
         fs::read_to_string(lang_file).expect("my-lisp language contract should be readable");
 
+    let normative_contract = fs::read_to_string(
+        my_lisp.join("contracts/language-contract-12.lisp"),
+    )
+    .expect("observed SENS must expose the normative Contract 12.0 file");
+    for declaration in [
+        "(schema . sens-language-contract-12/1)",
+        "(version . \"12.0\")",
+        "(status . owner-ratified-active)",
+    ] {
+        assert!(
+            normative_contract.contains(declaration),
+            "normative Contract 12.0 is missing {declaration}",
+        );
+    }
+
     let major = extract_field(&language_contract, "major")
         .expect("language contract should have a (major . N) field");
     let minor = extract_field(&language_contract, "minor")
