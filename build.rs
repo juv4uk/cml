@@ -856,6 +856,7 @@ fn main() {
         .find(|candidate| candidate.exists())
         .cloned()
         .unwrap_or_else(|| registry_root.join("semantic-registry.lisp"));
+    println!("cargo:rerun-if-changed={}", registry_path.display());
 
     let source = fs::read_to_string(&registry_path).unwrap_or_else(|e| {
         panic!(
