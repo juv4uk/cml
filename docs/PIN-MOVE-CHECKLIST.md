@@ -165,6 +165,42 @@ D8, D10 (`domain_identity.rs:183-186`). Будувати треба через �
 Міграція виконана приблизно наполовину. Лишилось перевести 120 входжень на
 `crate::`-шлях — це механічна заміна шляху, без зміни типів.
 
+## A0. ЗНАЙДЕНО: типи не сходяться на 6 сайтах — це справжній блокер
+
+**Статичний аналіз знайшов те, що синтаксис не бачить.**
+
+| Джерело | Тип |
+| :--- | :--- |
+| `semantic_id_for_admitted_surface(name)` на 12.0 | `Option<CoreDomainIdentity>` |
+| `has_sid_keyed_def(&self, sid: …)` (`lower.rs:261`) | `crate::sens_compat::Sens8` = `LegacyByteToken` |
+| `Ir::Sid(…)` (`ir.rs:128`) | `crate::sens_compat::Sid8` = `LegacyByteToken` |
+
+`lower.rs:458` робить:
+
+```rust
+if let Some(sid) = sens::semantic_registry_export::semantic_id_for_admitted_surface(func) {
+    if env.has_sid_keyed_def(sid) {   // ← CoreDomainIdentity туди, де чекають LegacyByteToken
+```
+
+**Це помилка типів.** `CoreDomainIdentity` не конвертується в `LegacyByteToken`
+автоматично, і такого перетворення в коді немає.
+
+**Де ще:** `canon.rs:43,47,61`, `lower.rs:454,899,912,930`,
+`upstream_sid_bridge.rs:80` — усього 6–7 сайтів.
+
+**Чому це фундаментально, а не косметично:** Contract 12 каже, що 8-бітний байт —
+це **легасі-транспорт без доменного значення** (шапка `sens_compat`), а реєстр
+повертає **доменну тотожність**. Це два різні простори.
+
+Місток між ними — або явна проєкція `CoreDomainIdentity → LegacyByteToken` (і тоді
+треба вирішити, що робити з D9+, які в байт не влізають), або перехід CML-IR на
+`CoreDomainIdentity` повністю (тоді `LegacyByteToken` лишається лише для
+серіалізації).
+
+**Це рішення про архітектуру, а не перетворення.** Саме тому попередній шар
+`sens_compat` мав таблицю зіставлення — і саме тому без неї міграція не
+завершується.
+
 ## A. Механічне — не залежить від рішення власника
 
 | № | Що | Де | Стан |
