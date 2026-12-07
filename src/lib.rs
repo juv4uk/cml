@@ -22,6 +22,10 @@ pub mod current_exact_optimizer;
 pub mod elf64;
 pub mod exact_q_rep;
 pub mod execution;
+// Внутрішній місток: спадковий 8-бітний слот -> точна доменна тотожність.
+// Свідомо НЕ pub: коміт 63d8a6b прибрав SID8-подібні містки з публічного API,
+// і це рішення лишається чинним. Але модуль мусить компілюватися й тестуватися,
+// інакше перевірені відповідності ніхто ніколи не прогонить.
 mod execution_scheduler;
 mod execution_store;
 pub mod fpga_transport;
@@ -53,11 +57,12 @@ pub mod runtime_abi;
 pub mod semantic;
 pub mod semantic_export;
 pub mod sens_c1_artifact;
+pub mod sens_compat;
 pub mod sens_compiler_export;
 pub mod sens_current_lowering;
 pub mod sens_domain_bridge;
+mod sens_legacy_identity;
 pub mod sens_rich_bridge;
-pub mod sens_legacy_identity;
 pub mod sens_slot_bridge;
 pub mod slot_vm;
 pub mod substrate_dispatch;

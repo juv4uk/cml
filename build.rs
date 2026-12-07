@@ -393,30 +393,69 @@ fn parse_all(source: &str) -> Vec<Sexp> {
     forms
 }
 
+/// Токенізатор, який знає про рядки.
+///
+/// Стара версія різала `;` усередині лапок і трактувала `(`/`)` усередині
+/// лапок як структуру. На поточному реєстрі (SENS 11.8) це непомітно: жоден
+/// рядок не містить `;`, `(` чи `)` у лапках — перевірено, вихід ідентичний
+/// на всіх 6502 токенах.
+///
+/// Але на `lib/domains/*.lisp` (Contract 12.0) це дає:
+///   d4:19  (sym ":;")           -> обрізано, +1 незакрита дужка
+///   d7:59  (ук ";")             -> ламає дерево
+///   d8:253 (en "any(not p)?")   -> ТИХА КОРУПЦІЯ: 4 токени замість одного
+///
+/// Рядковий літерал збирається в один токен РАЗОМ із лапками — точно як
+/// робила стара версія, тож поведінка сьогодні не змінюється.
 fn tokenize(source: &str) -> Vec<String> {
     let mut tokens = Vec::new();
     let mut current = String::new();
-    for line in source.lines() {
-        let line = line.split(';').next().unwrap_or("");
-        for ch in line.chars() {
-            match ch {
-                '(' | ')' => {
-                    if !current.is_empty() {
-                        tokens.push(std::mem::take(&mut current));
-                    }
-                    tokens.push(ch.to_string());
+    let mut chars = source.chars().peekable();
+    while let Some(ch) = chars.next() {
+        match ch {
+            '"' => {
+                if !current.is_empty() {
+                    tokens.push(std::mem::take(&mut current));
                 }
-                c if c.is_whitespace() => {
-                    if !current.is_empty() {
-                        tokens.push(std::mem::take(&mut current));
+                let mut literal = String::from("\"");
+                while let Some(c) = chars.next() {
+                    if c == '\\' {
+                        literal.push(c);
+                        if let Some(next) = chars.next() {
+                            literal.push(next);
+                        }
+                    } else {
+                        literal.push(c);
+                        if c == '"' {
+                            break;
+                        }
                     }
                 }
-                c => current.push(c),
+                tokens.push(literal);
             }
+            ';' => {
+                for c in chars.by_ref() {
+                    if c == '\n' {
+                        break;
+                    }
+                }
+            }
+            '(' | ')' => {
+                if !current.is_empty() {
+                    tokens.push(std::mem::take(&mut current));
+                }
+                tokens.push(ch.to_string());
+            }
+            c if c.is_whitespace() => {
+                if !current.is_empty() {
+                    tokens.push(std::mem::take(&mut current));
+                }
+            }
+            c => current.push(c),
         }
-        if !current.is_empty() {
-            tokens.push(std::mem::take(&mut current));
-        }
+    }
+    if !current.is_empty() {
+        tokens.push(current);
     }
     tokens.reverse();
     tokens

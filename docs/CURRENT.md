@@ -1,8 +1,19 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
+## Негайний checkpoint: Contract 12 як ціль · 2026-12-07
+
+- **Нормативна влада:** SENS Contract 12.0, blob `c0732b6403dfaf653415d3b13de94ad35a11202c`; observed-current = SENS `a78e1e92db64d5c0e6920a7c0f86937beeed1c31`. CML `contracts/my-lisp/language-contract.lisp` і SENS root `language-contract.lisp` мають однаковий blob `1f4a1bb167c518b31c735249b2a05834c6cb254d`.
+- **Розділені revision channels:** build-source, supported-pin і gitlink `external/sens` нині на SENS 11.8, SHA `d0787a40fcea36501747732aa61b6de19fe29c70`; observed-current лишається на Contract 12.0, SHA `a78e1e92db64d5c0e6920a7c0f86937beeed1c31`. Це тимчасова збірна база, а не зміна нормативної мовної цілі й не заява про підтримку Contract 12.
+- **Інвентарний export синхронізовано:** SENS `sens-cml-export.contract` і CML `contracts/mylisp-cml-export.lisp` мають blob `85b733c304177fb040153fadeb24fc5854cd8793`; схема `cml-export-1`, версія 6.0, digest `c016086d58cbd33b`. Це лише surface/role inventory, не Contract 12 semantic intake. CML #701 і SENS coordination PR #6510 (`ce4bb49`) уже злиті.
+- **Typed compiler intake:** producer/consumer лишаються на `compiler-semantic-input/1`, нині вузько D3/D4 (9 запитів) із SENS law/proof/authority та окремою CML mechanism verification. PR #665 названий `/2`, але diff усе ще реалізує `/1`; не зливати й не називати v2.
+- **C2/toolchain перевірка:** старий run `47731440537` на SENS 12.0 pin зупинився до тестів, коли Cargo всередині `external/sens` викликав власний toolchain `1.99.0`, не встановлений у runner. Поточний master явно встановлює SENS `1.99.0`; exact-head run `47732314157` на SHA `4ccf47451fef50086e81a930210b88261a15ff74` на момент перевірки ще виконувався. Статус C2 — **PENDING/NOT_VERIFIED**, не PASS.
+- **Legacy межа:** root `Ir::Sid(Sid8)`, parser/compiler та частина бекендів ще містять історичні шляхи; повне усунення SID8/Sens8/Function8 із production pipeline не доведено, global release — NO-GO. `src/sens_legacy_identity.rs` підключено як приватний Rust-модуль для внутрішніх fail-closed тестів, не як публічний API або production dispatcher; цей crosswalk не дозволяє повертати SID8 у reader/evaluator/compiler.
+- **Compatibility claim:** `compatibility.lisp` лишається `contract=(2 0)`, `observed-upstream-contract=(12 0)`, `status=upgrade-required`. Підняти підтримуваний контракт можна лише після повного exact-domain порту й відповідних тестів усіх заявлених бекендів.
+- **SENS CI:** run `47730736554` на SENS SHA `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` — success. Діагностичний inventory checker вказує mismatch 42 проти 239 записів; це не підтверджено як обов'язковий CI gate.
+
 ## Синхронізація SENS main → CML · 2026-12-07
 
-- **Піни переведено на Contract 12.0 (2026-12-07, вказівка власника):** build-source, supported-pin, observed-current і gitlink — `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` (SENS `main`). Попередній відкат на 11.8 скасовано вказівкою власника.
+- **Поточний розподіл пінів (2026-12-07):** build-source/supported-pin/gitlink — `d0787a40fcea36501747732aa61b6de19fe29c70` (SENS 11.8, тимчасова збірна база); observed-current — `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` (SENS Contract 12.0). Спроба збирати CML без порту на 12.0 була скасована; 12.0 лишається нормативною ціллю.
 - **Причина відкату:** на 12.0 зникли `sens::sid!`, `sens::sens!`, типи `Sid8`/`Sens8` (203 рядки в `src/` і `build.rs`), а `lib/surface/semantic-registry.lisp` став заглушкою 919 байтів, на якій падає `build.rs:767`. Порт — окрема робота, що потребує Rust-тулчейну.
 - Перевірені незмінні upstream blobs: Contract 12.0 `c0732b6403dfaf653415d3b13de94ad35a11202c`, root authority `1f4a1bb167c518b31c735249b2a05834c6cb254d`, `sens-cml-export.contract` `85b733c304177fb040153fadeb24fc5854cd8793`, compiler nucleus `1beb73e7bce4543cffeb047e79552a169be77a10`.
 - CML compiler consumer лишається на `compiler-semantic-input/1`: 9 запитів, D3/D4, SENS law/proof/authority та окремо перевірений CML mechanism. Це вузький compiler nucleus, не повна реалізація всіх доменів.
@@ -19,7 +30,7 @@
 Цей checkpoint має пріоритет над датованими CI/PR записами нижче, які збережені як історія.
 
 - **Семантична влада:** SENS Contract 12.0, normative blob c0732b6403dfaf653415d3b13de94ad35a11202c. CML не підвищує власний semantic authority.
-- **Історія пінів (2026-12-07):** `d0787a40` (11.8) → `2986ad67` (12.0) → `3c301487` → `4e21074f` → відкат на `d0787a40` → і остаточно `a78e1e92db64d5c0e6920a7c0f86937beeed1c31` (12.0) вказівкою власника. Твердження про Contract 12 у `compatibility.lisp` лишаються `not-claimed`: пін каже, на чому збираємось, а не що підтримуємо.
+- **Історія пінів (2026-12-07):** `d0787a40` (11.8) → проміжні спроби `2986ad67` / `3c301487` / `4e21074f` на 12.0 → повернення на `d0787a40` для build-source/supported-pin; `observed-current` лишився `a78e1e92` (12.0). Спостереження за upstream не означає, що CML уже підтримує цей контракт.
 
   **Незавершене:** експорт (contracts/compiler-nucleus-identity-corpus-v1.tsv і похідні) НЕ перегенеровано — у середовищі виконання немає cargo. `src/sens_compiler_export.rs:16` включає `../external/sens/lib/compiler-nucleus.lisp` і звіряє його sha256, тож до перегенерації (`cargo xtask compiler-export`) збірка буде червоною.
 - **Typed compiler intake:** окремий SENS compiler-semantic-input/1 шлях не підмінюється поверхневим cml-export-1 inventory. Поточний SENS producer надає дев'ять compiler requests D3/D4 (7 D3, 2 D4), із law/proof/authority provenance; це межа нинішнього compiler-lowering nucleus, а не дозвіл CML вручну додавати D1/D2/D5–D10. D10 має typed DomainD10/DomainCoordinate шлях, D11 є похідною композицією селекторів.
@@ -87,6 +98,38 @@ $ python3 -c "..."   # yaml.safe_load кожного .github/workflows/*.yml
 вичерпаний API GitHub (0/5000) встановити не вдалося. Це важливо, бо саме
 `ci.yml` виконує `cargo test --verbose --no-fail-fast` (усі тести, включно з
 `tests/`), тоді як C2 — лише `cargo test -p cml --lib`.
+
+## 1.2 Чому Contract 12 не можна закріпити негайно (виміряно 2026-12-07)
+
+Перехід `d0787a40` (11.8) → `a78e1e92` (12.0) — це **11 891 файл**, не один. Три
+місця ламають збірку CML:
+
+| Що | 11.8 | 12.0 |
+| :--- | :--- | :--- |
+| `crates/sens/src/sens.rs` | 5 335 Б, `macro_rules! sens`, `Sens8` | **338 Б**, API видалено |
+| `crates/sens/src/sid.rs` | існує (shim `Sid8`/`sid!`) | **відсутній** |
+| `lib/surface/semantic-registry.lisp` | 26 904 Б, headerless-рядки | **919 Б**, заголовок-вказівник на `lib/domains/*.lisp` |
+| закон `compiler-lowering-role-from-laws` у `compiler-nucleus.lisp` | є | **немає** |
+
+**Це не недогляд SENS, а свідоме рішення.** Шапка `sens.rs` на 12.0 каже прямо:
+«The `sens!` macro belonged to the historical exact-eight carrier. It is
+removed: the canonical semantic identity is the exact-domain carrier
+`CoreDomainIdentity` (D1-D9). No historical eight-bit carrier remains.»
+
+Тобто CML мусить перейти з 8-бітної коробки `Sid8`/`sens!` на точну доменну
+тотожність `CoreDomainIdentity`. Це **семантична міграція, а не перейменування**:
+94 входження `sens::sid!` і 49 `sens::sens!` у 22 файлах не мають механічного
+відповідника.
+
+**Тому піни розділено:** `build-source`/`supported-pin`/gitlink лишаються на
+`d0787a40` (11.8) — на чому CML реально збирається; `observed-current` — на
+`a78e1e92` (12.0), щоб рух уперед було видно.
+
+**Для справжнього переходу потрібно:** спроєктувати відображення кожного
+виклику на `CoreDomainIdentity`, переписати `build.rs` під реєстр-вказівник,
+відновити або замінити закон у `compiler-nucleus.lisp`, перегенерувати корпус
+ідентичностей. Усе це потребує `cargo` і рішень про семантику — не механічна
+робота.
 
 ## 2. Перевірені upstream pins
 
