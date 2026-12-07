@@ -1,6 +1,8 @@
 use cml::sens_compiler_export::{
     CompilerExportError, parse_compiler_export, verify_exported_request,
 };
+use cml::sens_domain_bridge::BridgeError;
+use cml::sens_rich_bridge::RichBridgeError;
 use std::collections::BTreeSet;
 use std::fs;
 
@@ -15,10 +17,11 @@ const OBSERVED_CURRENT_SENS_SHA: &str = "229ebbe06e8ea04b2d2bca485eda1b680c331f1
 // ревізію експорту з production-піном замість observed-current і перевіряв би
 // не те, що треба.
 //
-// Дрейф, який цей тест ловить, існує: observed `229ebbe0` != supported `a1438816`.
+// Дрейф ловиться на рівні authority provenance: compiler-nucleus bytes зараз однакові,
+// але observed revision `229ebbe0` не є закріпленою production revision `a1438816`.
 #[test]
 #[ignore = "requires the exact observed-current SENS compiler export supplied by its dedicated CI workflow"]
-fn observed_current_contract_12_export_parses_but_is_not_admitted_when_pinned_nucleus_digest_differs() {
+fn observed_current_contract_12_export_parses_but_is_rejected_for_stale_authority_revision() {
     let export_path = std::env::var("CML_OBSERVED_CURRENT_SENS_COMPILER_EXPORT")
         .expect("workflow must provide the exact observed-current SENS compiler export");
     let text = fs::read_to_string(export_path)
@@ -73,12 +76,14 @@ fn observed_current_contract_12_export_parses_but_is_not_admitted_when_pinned_nu
         roles.insert(format!("{:?}", request.lowering_role));
 
         let error = verify_exported_request(request).expect_err(
-            "Contract-12 observed-current export must not be admitted by the 11.8 production pin",
+            "observed-current export must not be admitted until its authority revision is pinned",
         );
         assert_eq!(
             error,
-            CompilerExportError::CompilerNucleusDigestMismatch,
-            "the 12.0 compiler nucleus must remain isolated from the checked-in 11.8 nucleus"
+            CompilerExportError::Verification(RichBridgeError::Authority(
+                BridgeError::StaleAuthorityRevision
+            )),
+            "the source revision, not the matching compiler-nucleus digest, is the provenance boundary"
         );
     }
 
