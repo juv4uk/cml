@@ -64,12 +64,29 @@ pub struct ExactDomainRow {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExportError {
     MissingHeader,
-    WrongColumnCount { line: usize, got: usize },
-    BadDomain { line: usize, value: String },
-    BadBits { line: usize, value: String },
-    WidthMismatch { line: usize, bits: String, width: u8 },
-    MissingAuthority { line: usize },
-    MissingProvenance { line: usize },
+    WrongColumnCount {
+        line: usize,
+        got: usize,
+    },
+    BadDomain {
+        line: usize,
+        value: String,
+    },
+    BadBits {
+        line: usize,
+        value: String,
+    },
+    WidthMismatch {
+        line: usize,
+        bits: String,
+        width: u8,
+    },
+    MissingAuthority {
+        line: usize,
+    },
+    MissingProvenance {
+        line: usize,
+    },
 }
 
 impl fmt::Display for ExportError {
@@ -82,12 +99,17 @@ impl fmt::Display for ExportError {
                 SCHEMA_HEADER.len()
             ),
             Self::BadDomain { line, value } => {
-                write!(f, "exact-domain export: рядок {line} має некоректний домен {value:?}")
+                write!(
+                    f,
+                    "exact-domain export: рядок {line} має некоректний домен {value:?}"
+                )
             }
-            Self::BadBits { line, value } => write!(
-                f,
-                "exact-domain export: рядок {line} має некоректні біти {value:?}"
-            ),
+            Self::BadBits { line, value } => {
+                write!(
+                    f,
+                    "exact-domain export: рядок {line} має некоректні біти {value:?}"
+                )
+            }
             Self::WidthMismatch { line, bits, width } => write!(
                 f,
                 "exact-domain export: рядок {line} має ширину {width}, але {} бітів",
@@ -194,7 +216,8 @@ mod tests {
 
     #[test]
     fn vendored_export_parses() {
-        let rows = parse_export(VENDORED_EXPORT).expect("вендорений експорт мусить читатися");
+        let rows =
+            parse_export(VENDORED_EXPORT).expect("вендорений експорт мусить читатися");
         assert_eq!(rows.len(), 1022, "1022 ратифіковані рядки D1-D9");
     }
 
@@ -207,7 +230,11 @@ mod tests {
                 "{} без влади",
                 row.provenance
             );
-            assert!(!row.authority_file.is_empty(), "{} без файлу влади", row.provenance);
+            assert!(
+                !row.authority_file.is_empty(),
+                "{} без файлу влади",
+                row.provenance
+            );
             assert!(
                 row.provenance.starts_with("lib/domains/d"),
                 "{} має provenance не з таблиці домену",
