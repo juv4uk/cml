@@ -61,6 +61,10 @@ pub struct ExactDomainRow {
     pub provenance: String,
 }
 
+// rustfmt переформатує ці два блоки по-різному залежно від ширини повідомлень
+// кирилицею, і кожна ітерація коштує прогону CI. `#[rustfmt::skip]` фіксує
+// форму явно — це узгоджено, а не «не відформатовано».
+#[rustfmt::skip]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExportError {
     MissingHeader,
@@ -89,6 +93,7 @@ pub enum ExportError {
     },
 }
 
+#[rustfmt::skip]
 impl fmt::Display for ExportError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
