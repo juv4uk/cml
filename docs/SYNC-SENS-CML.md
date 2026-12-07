@@ -43,3 +43,39 @@
 - Жоден diagnostic-only compile audit не вважається release build.
 
 **Критерій завершення:** root CML pipeline приймає exact SENS identities + law/proof/provenance, усі активні Contract-12 execution paths не використовують SID8 compatibility projections, кожен backend має докази й зелені перевірки, а compatibility claim відповідає доведеному перетину.
+## Виміряно: джерела координат для 24 операцій (2026-12-07)
+
+Уточнення до розділу про блокери. Спочатку здавалося, що п'ять операцій CML не
+мають координат у Contract 12. Це була помилка припущення про джерело: пошук
+вівся лише в `lib/domains/d1..d11.lisp`. Насправді джерел три.
+
+| Операція | Джерело | Координата |
+|---|---|---|
+| 19 доменних | `lib/domains/d1..d11.lisp` | є |
+| `equalp?`, `not-greaterp?`, `not-lessp?` | `contracts/exact-q-binary-contract.lisp` | є |
+| `def` | `contracts/sid-kernel-witness-735.lisp` | `D4:0011`, `live` |
+| `defmacro` | — | **немає** |
+
+`exact-q-binary-contract.lisp` існує і на 12.0 (`2986ad67`), і на `main`:
+
+    identity 00011010  strictly-increasing   (<)
+    identity 00011011  strictly-decreasing   (>)
+    identity 00011100  numeric-equality      (=)
+    identity 00011101  nondecreasing         (<=)
+    identity 00011110  nonincreasing         (>=)
+
+`def` підтверджено власницьким свідком:
+
+    (identity . "D4:0011") (укр . визначити) (en-name . def)
+    (witnesses (witness (kernel . sens) (status . live)))
+
+`defmacro` — єдина прогалина, і вона вирішена в самому SENS:
+
+    ; Історичний DEFMACRO не має підтвердженої координати в чинній драбині.
+    ; Без точного доменного закону не створюємо української псевдопроєкції.
+
+Тобто вигадувати координату заборонено джерелом, а не обережністю агента.
+Вибір лишається один: прибрати `defmacro` з таблиці (CML втратить обробку
+форми, `src/macros.rs:149`) або тримати fail-closed із ясною помилкою.
+
+Підсумок: **23 з 24** операцій мають джерело координати.
