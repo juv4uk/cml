@@ -65,28 +65,21 @@ jobs:
           echo "$RUNNER_TEMP/zig-x86_64-linux-0.16.0" >> "$GITHUB_PATH"
           echo "ZIG=$zig_bin" >> "$GITHUB_ENV"
 
-      # This exact upstream checkout is a forward-drift witness only; it
-      # must never replace external/sens or the supported build denominator.
-      - name: Checkout candidate SENS Contract 12.0 snapshot (verification only)
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          repository: juv4uk/sens
-          ref: 3c30148749a1011e6ef5710562809772d4c79e67
-          path: sens-candidate
-          token: ${{ secrets.SUBMODULE_READ_TOKEN || secrets.SENS_READ_TOKEN }}
-
-      - name: Produce observed-current SENS compiler-semantic-input v1
-        working-directory: sens-candidate
+      - name: Produce compiler-semantic-input v1 from the exact supported SENS pin
+        working-directory: external/sens
         run: |
+          pin="$(git rev-parse HEAD)"
+          expected="$(grep -oE '\\(supported-pin-sha \\. \"[0-9a-f]{40}\"\\)' ../upstream-revisions.lisp | grep -oE '[0-9a-f]{40}')"
+          test "$pin" = "$expected"
           cargo fetch --locked
-          cargo run --quiet --locked -p xtask -- compiler-export > "$RUNNER_TEMP/observed-current-compiler-export.lisp"
-          test -s "$RUNNER_TEMP/observed-current-compiler-export.lisp"
-          grep -Fq "(schema . compiler-semantic-input/1)" "$RUNNER_TEMP/observed-current-compiler-export.lisp"
-          grep -Fq "(contract . 12.0)" "$RUNNER_TEMP/observed-current-compiler-export.lisp"
+          cargo run --quiet --locked -p xtask -- compiler-export > "$RUNNER_TEMP/pinned-sens-compiler-export.lisp"
+          test -s "$RUNNER_TEMP/pinned-sens-compiler-export.lisp"
+          grep -Fq "(schema . compiler-semantic-input/1)" "$RUNNER_TEMP/pinned-sens-compiler-export.lisp"
+          grep -Fq "(contract . 12.0)" "$RUNNER_TEMP/pinned-sens-compiler-export.lisp"
 
-      - name: Parse current Contract 12 export and reject admission against the 11.8 pin
+      - name: Admit all nine roles from the exact pinned Contract 12 export
         env:
-          CML_OBSERVED_CURRENT_COMPILER_EXPORT: ${{ runner.temp }}/observed-current-compiler-export.lisp
+          CML_PINNED_SENS_COMPILER_EXPORT: ${{ runner.temp }}/pinned-sens-compiler-export.lisp
         run: cargo test -j 1 -p cml --test observed_current_sens_export_drift_test -- --ignored --nocapture --test-threads=1
 
       - name: Focused formatting
@@ -95,6 +88,8 @@ jobs:
           rustfmt --edition 2024 --check
           src/sens_compiler_export.rs
           tests/sens_compiler_export_consumer_test.rs
+          src/sens_domain_bridge.rs
+          tests/observed_current_sens_export_drift_test.rs
 
       - name: Transport parser unit tests
         run: >-
