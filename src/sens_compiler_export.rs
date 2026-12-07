@@ -292,7 +292,10 @@ mod tests {
         );
     }
 
-    fn request_with_container_keys(identity_key: Option<&str>, provenance_key: Option<&str>) -> String {
+    fn request_with_container_keys(
+        identity_key: Option<&str>,
+        provenance_key: Option<&str>,
+    ) -> String {
         let identity = identity_key
             .map(|key| format!("({key} . ((domain . D3) (bits . 010)))"))
             .unwrap_or_default();
