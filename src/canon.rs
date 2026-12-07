@@ -123,7 +123,11 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
         }
     }
 
-    fn walk(ir: &Ir, ids: &mut Vec<sens::DomainIdentity>, seen: &mut HashSet<sens::DomainIdentity>) {
+    fn walk(
+        ir: &Ir,
+        ids: &mut Vec<sens::DomainIdentity>,
+        seen: &mut HashSet<sens::DomainIdentity>,
+    ) {
         match ir {
             Ir::Quote(_) => {
                 record(
