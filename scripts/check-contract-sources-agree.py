@@ -13,6 +13,7 @@ Contract 5.0 і 6.0 як «not implemented», тоді як код і тести
 
 Запуск: python3 scripts/check-contract-sources-agree.py
 """
+import re
 import sys
 from pathlib import Path
 
@@ -87,6 +88,25 @@ CONTRACT_FILES = (
     "claim-authority.lisp",
     "compute-contract.lisp",
 )
+
+
+# Шляхи, які декларація згадує як місце реалізації чи доказу.
+REFERENCED_PATH = re.compile(
+    r"(?<![\w/.-])((?:src|tests|contracts|scripts)/[\w./-]+\.(?:rs|lisp|my|py|toml))"
+)
+
+
+def referenced_paths(text: str) -> list[str]:
+    """Витягує шляхи з полів `implemented-in` і `verified`.
+
+    Свідомо не чіпає зовнішні артефакти без слеша (напр. `conformance.my`):
+    вони лежать поза цим репозиторієм, і вимога їх існування тут була б хибною.
+    """
+    found: list[str] = []
+    for field in ("implemented-in", "verified"):
+        for match in re.finditer(rf"\({field}\b(.*?)\)\s*\)", text, re.S):
+            found.extend(REFERENCED_PATH.findall(match.group(1)))
+    return sorted(set(found))
 
 
 def main() -> int:
@@ -177,6 +197,18 @@ def main() -> int:
         depth = s_expr_depth(text)
         if depth != 0:
             failures.append(f"{name}: незбалансовані дужки, глибина {depth}")
+
+    # 5. Кожен шлях, на який посилається `implemented-in` / `verified`, мусить
+    #    існувати. Раніше цього ніхто не перевіряв: запис міг роками вказувати
+    #    на видалений файл, а статус `partial-implemented-pending-ci` проходив
+    #    за побудовою — жодна перевірка не вимагала, щоб обіцяне підвищення
+    #    колись відбулося.
+    referenced = referenced_paths(read("compatibility.lisp"))
+    missing = [path for path in referenced if not (ROOT / path).exists()]
+    for path in missing:
+        failures.append(
+            f"compatibility.lisp: посилається на неіснуючий файл `{path}`"
+        )
 
     if failures:
         print("CONTRACT-SOURCES-AGREE: FAIL")
