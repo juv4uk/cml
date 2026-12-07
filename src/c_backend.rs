@@ -1167,7 +1167,10 @@ impl CBackend {
 
     fn compile_expr(&mut self, ir: &Ir, env: &str) -> Result<String, CompileError> {
         match ir {
-            Ir::Sid(sid) => Ok(format!("mk_sid_callable({})", callable_identity_literal(sid))),
+            Ir::Sid(sid) => Ok(format!(
+                "mk_sid_callable({})",
+                callable_identity_literal(sid)
+            )),
             Ir::Int(n) => Ok(format!("mk_int({})", c_i64_literal(*n))),
             Ir::Float(_) => Err(CompileError::UnsupportedVariant("Float")),
             Ir::Rational(num, den) => c_rational_expr(*num, *den),
