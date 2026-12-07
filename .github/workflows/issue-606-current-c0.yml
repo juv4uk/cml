@@ -28,9 +28,16 @@ jobs:
 
       - name: Verify canonical producer-owned SENS pin
         run: |
-          test "$(git -C external/sens rev-parse HEAD)" = "f2e7797283c8dfc2aa67935a02b3735a8290041f"
-          grep -q '(build-source-sha . "f2e7797283c8dfc2aa67935a02b3735a8290041f")' upstream-revisions.lisp
-          grep -q '(supported-pin-sha . "f2e7797283c8dfc2aa67935a02b3735a8290041f")' upstream-revisions.lisp
+          # Пін виводиться з фактичного gitlink, а не пишеться літералом:
+          # f2e77972… був мертвий уже в коміті, що створив цей файл.
+          # -F критичний: у '(build-source-sha . "…")' крапка є regex-метасимволом.
+          set -euo pipefail
+          pin="$(git -C external/sens rev-parse HEAD)"
+          test -n "$pin"
+          grep -Fq "(build-source-sha . \"$pin\")" upstream-revisions.lisp
+          grep -Fq "(supported-pin-sha . \"$pin\")" upstream-revisions.lisp
+          grep -Eq '\(observed-current-sha \. "[0-9a-f]{40}"\)' upstream-revisions.lisp
+          echo "SENS_PIN_VERIFIED=$pin"
 
       - name: Focused formatting
         run: >-
