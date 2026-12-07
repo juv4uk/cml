@@ -1,36 +1,35 @@
-//! End-to-end: my-lisp semantic export slice-1 program shape through CML C path.
+//! Contract 6.0 SENS export-inventory parser/pin tests plus separate C-path smoke witnesses.
 //!
-//! Fixture #69 mechanism shape (named def + recursion), replayed through
-//! the current predicate surface with an explicit YES fallback.
-//! Forms covered by export: quote, cond, lambda, define, equality, subtraction.
+//! The inventory parser and the compile_and_run smoke tests below are
+//! independent checks: compile_and_run does not consume the parsed export.
+//! Fixture #69 has the named-definition + recursion shape. These tests do
+//! not establish Contract 12 source admission or typed backend integration.
 
 use cml::build::{Observation, compile_and_run};
 use cml::semantic_export::{check_digest, parse_export, validate_slice1};
 
 const EXPORT: &str = include_str!("../contracts/mylisp-cml-export.lisp");
 
-/// Real producer digest (my-lisp `cml-export` binary output), vendored into
-/// `contracts/mylisp-cml-export.wsm` -- issue cml#3 item 1. This is a
-/// separate constant, not read off the file itself, so a drifted vendor
-/// copy actually fails this test instead of trivially agreeing with itself.
+/// Producer digest pinned independently of the vendored file, so drift
+/// between the inventory artifact and its expected producer snapshot fails.
 const EXPECTED_PRODUCER_DIGEST: &str = "c016086d58cbd33b";
 
 #[test]
-fn export_slice1_validates() {
-    let export = parse_export(EXPORT).expect("parse export");
-    validate_slice1(&export).expect("validate slice1");
+fn export_slice1_inventory_validates() {
+    let export = parse_export(EXPORT).expect("parse export inventory");
+    validate_slice1(&export).expect("validate inventory slice 1");
 }
 
 #[test]
 fn export_digest_matches_pinned_producer_digest() {
-    let export = parse_export(EXPORT).expect("parse export");
+    let export = parse_export(EXPORT).expect("parse export inventory");
     check_digest(&export, EXPECTED_PRODUCER_DIGEST)
-        .expect("digest must match the pinned producer run");
+        .expect("digest must match the pinned producer snapshot");
 }
 
 #[test]
 fn export_digest_check_fails_closed_on_drift() {
-    let export = parse_export(EXPORT).expect("parse export");
+    let export = parse_export(EXPORT).expect("parse export inventory");
     let result = check_digest(&export, "some-other-digest-entirely");
     assert!(
         result.is_err(),
@@ -40,7 +39,7 @@ fn export_digest_check_fails_closed_on_drift() {
 
 #[test]
 fn count_down_compiles_and_returns_done() {
-    // Small N so the test stays fast; same shape as fixture #69.
+    // Separate C-path smoke check; same source shape as fixture #69.
     let src = r#"
 (def count-down
   (lambda (n)
