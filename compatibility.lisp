@@ -236,4 +236,4 @@
                                   (typed-buffer . ((i32 . supported) (f32 . UnsupportedTypedBuffer)))
                                   (numeric-buffer-map . ((i32 . supported) (f32 . UnsupportedTypedBuffer) (allocation-failure . OutOfMemory)))
                                   (verified . "tests/c_backend_test.rs's 4 macro_*/nested_def_returns_graceful_error tests")))
-               (not-wired-into-cml . "macros.my (a separate .my-hosted defmacro-expander, docs/tooling-language-priority.md) is unrelated to c-backend and not consumed by it either -- c-backend uses the same Rust macros.rs pipeline as fpga-lisp does"))))
+               (not-wired-into-cml . "macros.my (a separate .my-hosted defmacro-expander, docs/tooling-language-priority.md) is unrelated to c-backend and not consumed by it either -- c-backend uses the same Rust macros.rs pipeline as fpga-lisp does")))
