@@ -129,6 +129,16 @@ fn callable_identity_literal(identity: &sens::CoreDomainIdentity) -> String {
     format!("{}, 0b{:b}", identity.width(), identity.packed_bits())
 }
 
+/// `Ir::Sid` несе ширший `DomainIdentity`; виклична тотожність існує лише для
+/// тих слів, які SENS допускає як core operation. Звуження — fail-closed:
+/// слово без допущеної координати не стає викликом.
+fn callable_sid_literal(identity: &sens::DomainIdentity) -> String {
+    let core = identity.core_operation().unwrap_or_else(|| {
+        panic!("cml: domain word {identity:?} has no admitted core-operation identity")
+    });
+    callable_identity_literal(&core)
+}
+
 const RUNTIME: &str = r##"
 #if defined(__wasi__)
 #include <errno.h>
@@ -1167,10 +1177,7 @@ impl CBackend {
 
     fn compile_expr(&mut self, ir: &Ir, env: &str) -> Result<String, CompileError> {
         match ir {
-            Ir::Sid(sid) => Ok(format!(
-                "mk_sid_callable({})",
-                callable_identity_literal(sid)
-            )),
+            Ir::Sid(sid) => Ok(format!("mk_sid_callable({})", callable_sid_literal(sid))),
             Ir::Int(n) => Ok(format!("mk_int({})", c_i64_literal(*n))),
             Ir::Float(_) => Err(CompileError::UnsupportedVariant("Float")),
             Ir::Rational(num, den) => c_rational_expr(*num, *den),
@@ -1431,7 +1438,7 @@ impl CBackend {
         }
         Ok(format!(
             "v_apply(mk_sid_callable({}), ({args_list}))",
-            callable_identity_literal(sid)
+            callable_sid_literal(sid)
         ))
     }
 
