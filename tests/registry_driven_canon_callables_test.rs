@@ -2,7 +2,7 @@ use cml::canon::{
     CANON_OPERATIONS_TABLE, callable_semantic_id, find_operation_by_id, find_operation_by_surface,
 };
 use cml::ir::{Ir, PrimOp};
-use cml::sens_compat::LegacyByteToken;
+use ::sens::CoreDomainIdentity;
 use cml::{lower, parser};
 
 fn lower_one(source: &str) -> Ir {
@@ -17,15 +17,15 @@ fn callable_resolution_is_owned_by_my_lisp_registry_not_a_cml_allowlist() {
     // FILTER was never present in CML's historical CALLABLE_IDS allowlist.
     // Its identity must nevertheless be available because my-lisp owns the
     // admitted surface -> SID projection.
-    assert_eq!(callable_semantic_id("filter"), Some(cml::sid!(00111000)));
+    assert_eq!(callable_semantic_id("filter"), Some(crate::exact!(D6, 0b101001)));
     assert_eq!(
         callable_semantic_id("FILTER"),
-        Some(cml::sid!(00111000)),
+        Some(crate::exact!(D6, 0b101001)),
         "ordinary Latin Lisp lookup remains case-insensitive"
     );
     assert_eq!(
         callable_semantic_id("відсіяти"),
-        Some(cml::sid!(00111000)),
+        Some(crate::exact!(D6, 0b101001)),
         "Ukrainian surface comes from the same Lisp-owned registry row"
     );
 
@@ -44,24 +44,24 @@ fn callable_resolution_is_owned_by_my_lisp_registry_not_a_cml_allowlist() {
 fn list_sid_is_generated_as_a_callable_and_lowers_through_sid_identity() {
     assert_eq!(
         callable_semantic_id("list"),
-        Some(cml::sid!(00100111)),
+        Some(crate::exact!(D4, 0b1110)),
         "LIST must be admitted from the upstream registry, not a spelling special case"
     );
     assert_eq!(
         callable_semantic_id("LIST"),
-        Some(cml::sid!(00100111)),
+        Some(crate::exact!(D4, 0b1110)),
         "Latin callable lookup remains case-folded"
     );
 
     let lowered = lower_one("(list (quote A) (quote B) (quote C))");
     assert!(
-        matches!(lowered, Ir::App { ref func, ref args } if matches!(func.as_ref(), Ir::Sid(sid) if *sid == cml::sid!(00100111)) && args.len() == 3),
+        matches!(lowered, Ir::App { ref func, ref args } if matches!(func.as_ref(), Ir::Sid(sid) if *sid == crate::exact!(D4, 0b1110)) && args.len() == 3),
         "LIST call must lower to Ir::App with LegacyByteToken function key (SID8 contract #246); got {lowered:?}"
     );
 
     let empty = lower_one("(list)");
     assert!(
-        matches!(empty, Ir::App { ref func, ref args } if matches!(func.as_ref(), Ir::Sid(sid) if *sid == cml::sid!(00100111)) && args.is_empty()),
+        matches!(empty, Ir::App { ref func, ref args } if matches!(func.as_ref(), Ir::Sid(sid) if *sid == crate::exact!(D4, 0b1110)) && args.is_empty()),
         "zero-arity LIST must lower to Ir::App with LegacyByteToken function key (SID8 contract #246); got {empty:?}"
     );
 }
@@ -71,41 +71,41 @@ fn every_admitted_canon_callable_surface_lowers_to_one_semantic_operation() {
     // Registry-driven Canon dispatch:
     // These peer spellings are the stable surfaces of semantic IDs 0002..0006, 0104, 1001, 1022
     // in my-lisp/lib/surface/semantic-registry.wsm.
-    let cases: &[(cml::sens_compat::LegacyByteToken, &str, &str, &[&str])] = &[
-        (cml::sid!(00000010), "atom?", "1", &["атом?", "aṇu", ".?"]),
+    let cases: &[(::sens::CoreDomainIdentity, &str, &str, &[&str])] = &[
+        (crate::exact!(D3, 0b010), "atom?", "1", &["атом?", "aṇu", ".?"]),
         (
-            cml::sid!(00000011),
+            crate::exact!(D3, 0b101),
             "eq?",
             "1 1",
             &["тотожне?", "abheda", "=?"],
         ),
         (
-            cml::sid!(00000100),
+            crate::exact!(D3, 0b111),
             "cons",
             "1 (quote ())",
             &["сполучити", "saṃyuj"],
         ),
         (
-            cml::sid!(00000101),
+            crate::exact!(D3, 0b100),
             "car",
             "(quote (1 2))",
             &["перше", "ādi", ":п"],
         ),
         (
-            cml::sid!(00000110),
+            crate::exact!(D3, 0b011),
             "cdr",
             "(quote (1 2))",
             &["решта", "śeṣa", ":р"],
         ),
-        (cml::sid!(00001100), "plus", "1 2", &["додати", "yoga", "+"]),
+        (crate::exact!(D5, 0b01010), "plus", "1 2", &["додати", "yoga", "+"]),
         (
-            cml::sid!(00001101),
+            crate::exact!(D5, 0b01011),
             "difference",
             "3 1",
             &["відняти", "viyoga", "-"],
         ),
         (
-            cml::sid!(00100010),
+            crate::exact!(D8, 0b11110111),
             "equal?",
             "(quote (1 2)) (quote (1 2))",
             &["однакові?", "tulya?"],
@@ -129,19 +129,19 @@ fn every_admitted_canon_callable_surface_is_the_same_first_class_value() {
     // Call-position identity is not enough: Canon callables are first-class.
     // A peer surface used as a value must therefore lower to the same builtin
     // identity as its English peer instead of becoming a spelling-named Var.
-    let cases: &[(cml::sens_compat::LegacyByteToken, &str, &[&str])] = &[
-        (cml::sid!(00000010), "atom?", &["атом?", "aṇu", ".?"]),
-        (cml::sid!(00000011), "eq?", &["тотожне?", "abheda", "=?"]),
-        (cml::sid!(00000100), "cons", &["сполучити", "saṃyuj"]),
-        (cml::sid!(00000101), "car", &["перше", "ādi", ":п"]),
-        (cml::sid!(00000110), "cdr", &["решта", "śeṣa", ":р"]),
-        (cml::sid!(00001100), "plus", &["додати", "yoga", "+"]),
+    let cases: &[(::sens::CoreDomainIdentity, &str, &[&str])] = &[
+        (crate::exact!(D3, 0b010), "atom?", &["атом?", "aṇu", ".?"]),
+        (crate::exact!(D3, 0b101), "eq?", &["тотожне?", "abheda", "=?"]),
+        (crate::exact!(D3, 0b111), "cons", &["сполучити", "saṃyuj"]),
+        (crate::exact!(D3, 0b100), "car", &["перше", "ādi", ":п"]),
+        (crate::exact!(D3, 0b011), "cdr", &["решта", "śeṣa", ":р"]),
+        (crate::exact!(D5, 0b01010), "plus", &["додати", "yoga", "+"]),
         (
-            cml::sid!(00001101),
+            crate::exact!(D5, 0b01011),
             "difference",
             &["відняти", "viyoga", "-"],
         ),
-        (cml::sid!(00100010), "equal?", &["однакові?", "tulya?"]),
+        (crate::exact!(D8, 0b11110111), "equal?", &["однакові?", "tulya?"]),
     ];
 
     for (semantic_id, english, peers) in cases {
@@ -165,7 +165,7 @@ fn canon_operations_table_is_fully_populated_and_queryable() {
 
     // Verify lookup by ID and by surface
     let add_op =
-        find_operation_by_id(cml::sid!(00001100)).expect("0104 (+) must exist in operations table");
+        find_operation_by_id(crate::exact!(D5, 0b01010)).expect("0104 (+) must exist in operations table");
     assert_eq!(add_op.canonical_name, "plus");
     assert_eq!(add_op.formal_action, "primitive:add");
     assert_eq!(
@@ -184,7 +184,7 @@ fn canon_operations_table_is_fully_populated_and_queryable() {
         "Symbol surface + must resolve to 0104"
     );
 
-    let equal_op = find_operation_by_id(cml::sid!(00100010))
+    let equal_op = find_operation_by_id(crate::exact!(D8, 0b11110111))
         .expect("1022 (equal?) must exist in operations table");
     assert_eq!(equal_op.canonical_name, "equal?");
     assert_eq!(

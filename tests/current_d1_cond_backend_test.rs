@@ -158,7 +158,7 @@ fn compatibility_cond_remains_default_and_isolated() {
     );
 
     let legacy_yes = Ir::App {
-        func: Box::new(Ir::Sid(cml::sid!(00000011))),
+        func: Box::new(Ir::Sid(crate::exact!(D3, 0b101))),
         args: vec![Ir::Int(1), Ir::Int(1)],
     };
     let program = [Ir::Cond {

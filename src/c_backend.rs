@@ -1395,7 +1395,7 @@ impl CBackend {
 
     fn compile_sid8_runtime_apply(
         &mut self,
-        sid: crate::sens_compat::LegacyByteToken,
+        sid: ::sens::CoreDomainIdentity,
         args: &[Ir],
         env: &str,
     ) -> Result<String, CompileError> {
@@ -1409,11 +1409,11 @@ impl CBackend {
 
     fn compile_sid8_call(
         &mut self,
-        sid: crate::sens_compat::LegacyByteToken,
+        sid: ::sens::CoreDomainIdentity,
         args: &[Ir],
         env: &str,
     ) -> Result<String, CompileError> {
-        if args.is_empty() && sid == crate::sid!(00100111) {
+        if args.is_empty() && sid == crate::exact!(D4, 0b1110) {
             return Ok("&NIL_V".to_string());
         }
 
@@ -1429,34 +1429,34 @@ impl CBackend {
         // first-class and higher-order application. The callable identity is
         // the LegacyByteToken payload; arity/type rules live in the existing runtime
         // mechanism selected only after that SID dispatch.
-        if sid == crate::sid!(00000010)
-            || sid == crate::sid!(00000011)
-            || sid == crate::sid!(00000100)
-            || sid == crate::sid!(00000101)
-            || sid == crate::sid!(00000110)
-            || sid == crate::sid!(00001100)
-            || sid == crate::sid!(00001101)
-            || sid == crate::sid!(00001110)
-            || sid == crate::sid!(00001111)
-            || sid == crate::sid!(00011010)
+        if sid == crate::exact!(D3, 0b010)
+            || sid == crate::exact!(D3, 0b101)
+            || sid == crate::exact!(D3, 0b111)
+            || sid == crate::exact!(D3, 0b100)
+            || sid == crate::exact!(D3, 0b011)
+            || sid == crate::exact!(D5, 0b01010)
+            || sid == crate::exact!(D5, 0b01011)
+            || sid == crate::exact!(D5, 0b10110)
+            || sid == crate::exact!(D8, 0b11110110)
+            || sid == crate::exact!(D5, 0b11010)
             || sid == crate::sid!(00011100)
-            || sid == crate::sid!(00100010)
+            || sid == crate::exact!(D8, 0b11110111)
         {
             return self.compile_sid8_runtime_apply(sid, args, env);
         }
 
-        if sid == crate::sid!(01011001) {
+        if sid == crate::exact!(D9, 0b110011111) {
             require_arity(2)?;
             let function = self.compile_expr(&args[0], env)?;
             let buffer = self.compile_expr(&args[1], env)?;
             return Ok(format!("v_map_i32_buffer({function}, {buffer})"));
         }
 
-        if sid == crate::sid!(00010100) {
+        if sid == crate::exact!(D5, 0b10111) {
             return Err(CompileError::UnsupportedVariant("quotient in C backend"));
         }
 
-        if sid == crate::sid!(00011101) {
+        if sid == crate::exact!(D6, 0b110100) {
             require_arity(2)?;
             let a = self.compile_expr(&args[0], env)?;
             let b = self.compile_expr(&args[1], env)?;
@@ -1465,7 +1465,7 @@ impl CBackend {
             ));
         }
 
-        if sid == crate::sid!(00011110) {
+        if sid == crate::exact!(D6, 0b110110) {
             require_arity(2)?;
             let a = self.compile_expr(&args[0], env)?;
             let b = self.compile_expr(&args[1], env)?;
@@ -1474,7 +1474,7 @@ impl CBackend {
             ));
         }
 
-        if sid == crate::sid!(00100111) {
+        if sid == crate::exact!(D4, 0b1110) {
             // Variadic list: build a chain of mk_cons ending in &NIL_V.
             let mut list = "&NIL_V".to_string();
             for arg in args.iter().rev() {
@@ -1484,25 +1484,25 @@ impl CBackend {
             return Ok(list);
         }
 
-        if sid == crate::sid!(00110011) {
+        if sid == crate::exact!(D4, 0b1000) {
             require_arity(1)?;
             let x = self.compile_expr(&args[0], env)?;
             return Ok(format!("v_car(v_car({x}))"));
         }
 
-        if sid == crate::sid!(00110100) {
+        if sid == crate::exact!(D4, 0b1001) {
             require_arity(1)?;
             let x = self.compile_expr(&args[0], env)?;
             return Ok(format!("v_car(v_cdr({x}))"));
         }
 
-        if sid == crate::sid!(00110101) {
+        if sid == crate::exact!(D4, 0b0111) {
             require_arity(1)?;
             let x = self.compile_expr(&args[0], env)?;
             return Ok(format!("v_cdr(v_cdr({x}))"));
         }
 
-        if sid == crate::sid!(00110110) {
+        if sid == crate::exact!(D6, 0b100111) {
             require_arity(1)?;
             let x = self.compile_expr(&args[0], env)?;
             return Ok(format!("v_car(v_cdr(v_cdr(v_cdr({x}))))"));

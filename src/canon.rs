@@ -23,7 +23,7 @@ pub fn is_canon_form(name: &str, upper: &[&str], exact: &[&str]) -> bool {
 /// generated from my-lisp's authoritative registry. The compiler may choose
 /// a mechanism for a known ID, but it does not get to invent identity from a
 /// human-facing spelling.
-pub fn callable_semantic_id(name: &str) -> Option<LegacyByteToken> {
+pub fn callable_semantic_id(name: &str) -> Option<::sens::CoreDomainIdentity> {
     // Structural forms are resolved by the parser/lowering rules above the
     // ordinary callable layer; they must never be reclassified as function
     // values merely because they also have registry surfaces.
@@ -64,7 +64,7 @@ pub fn callable_semantic_id(name: &str) -> Option<LegacyByteToken> {
 }
 
 /// Map an admitted semantic ID to its canonical uppercase target builtin name.
-pub fn canonical_builtin_name(semantic_id: LegacyByteToken) -> Option<&'static str> {
+pub fn canonical_builtin_name(semantic_id: ::sens::CoreDomainIdentity) -> Option<&'static str> {
     CANON_BUILTIN_NAMES
         .iter()
         .find_map(|(id, name)| (*id == semantic_id).then_some(*name))
@@ -74,13 +74,13 @@ pub fn canonical_builtin_name(semantic_id: LegacyByteToken) -> Option<&'static s
 pub fn find_operation_by_surface(name: &str) -> Option<&'static CanonOperation> {
     let id = callable_semantic_id(name).or_else(|| {
         if is_canon_form(name, CANON_QUOTE_UPPER, CANON_QUOTE_EXACT) {
-            Some(crate::sid!(00000001))
+            Some(crate::exact!(D3, 0b001))
         } else if is_canon_form(name, CANON_COND_UPPER, CANON_COND_EXACT) {
-            Some(crate::sid!(00000111))
+            Some(crate::exact!(D3, 0b110))
         } else if is_canon_form(name, CANON_LAMBDA_UPPER, CANON_LAMBDA_EXACT) {
-            Some(crate::sid!(00001000))
+            Some(crate::exact!(D4, 0b0010))
         } else if is_canon_form(name, CANON_DEFINE_UPPER, CANON_DEFINE_EXACT) {
-            Some(crate::sid!(00001001))
+            Some(crate::exact!(D4, 0b0011))
         } else if is_canon_form(name, CANON_DEFMACRO_UPPER, CANON_DEFMACRO_EXACT) {
             Some(crate::sid!(00001010))
         } else {
@@ -91,7 +91,7 @@ pub fn find_operation_by_surface(name: &str) -> Option<&'static CanonOperation> 
 }
 
 /// Find the full machine-readable Canon operation entry by semantic ID.
-pub fn find_operation_by_id(semantic_id: LegacyByteToken) -> Option<&'static CanonOperation> {
+pub fn find_operation_by_id(semantic_id: ::sens::CoreDomainIdentity) -> Option<&'static CanonOperation> {
     CANON_OPERATIONS_TABLE
         .iter()
         .find(|op| op.semantic_id == semantic_id)
@@ -105,30 +105,30 @@ pub fn collect_program_operations(program: &[crate::ir::Ir]) -> Vec<&'static Can
     let mut ids = Vec::new();
     let mut seen = HashSet::new();
 
-    fn record(sid: LegacyByteToken, ids: &mut Vec<LegacyByteToken>, seen: &mut HashSet<LegacyByteToken>) {
+    fn record(sid: ::sens::CoreDomainIdentity, ids: &mut Vec<::sens::CoreDomainIdentity>, seen: &mut HashSet<::sens::CoreDomainIdentity>) {
         if seen.insert(sid) {
             ids.push(sid);
         }
     }
 
-    fn walk(ir: &Ir, ids: &mut Vec<LegacyByteToken>, seen: &mut HashSet<LegacyByteToken>) {
+    fn walk(ir: &Ir, ids: &mut Vec<::sens::CoreDomainIdentity>, seen: &mut HashSet<::sens::CoreDomainIdentity>) {
         match ir {
             Ir::Quote(_) => {
-                record(crate::sid!(00000001), ids, seen);
+                record(crate::exact!(D3, 0b001), ids, seen);
             }
             Ir::Cond { branches } => {
-                record(crate::sid!(00000111), ids, seen);
+                record(crate::exact!(D3, 0b110), ids, seen);
                 for (test, body) in branches {
                     walk(test, ids, seen);
                     walk(body, ids, seen);
                 }
             }
             Ir::Lambda { body, .. } => {
-                record(crate::sid!(00001000), ids, seen);
+                record(crate::exact!(D4, 0b0010), ids, seen);
                 walk(body, ids, seen);
             }
             Ir::Def { value, .. } => {
-                record(crate::sid!(00001001), ids, seen);
+                record(crate::exact!(D4, 0b0011), ids, seen);
                 walk(value, ids, seen);
             }
             Ir::Let { bindings, body } => {

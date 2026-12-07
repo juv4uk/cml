@@ -108,7 +108,7 @@ pub struct ComputeRegion {
     /// one shared bulk operation (cml#344). `00110111` (map over a list) and
     /// `01011001` (numeric-buffer-map) are DIFFERENT functions: a shared
     /// `BulkOperation::Map` below is a mechanism category, never an identity.
-    pub identity: crate::sens_compat::LegacyByteToken,
+    pub identity: ::sens::CoreDomainIdentity,
     pub operation: BulkOperation,
     pub function: Ir,
     pub input: Ir,
@@ -241,7 +241,7 @@ fn extract_region(ir: &Ir) -> Option<ComputeRegion> {
         return None;
     };
     match (&**func, args.as_slice()) {
-        (Ir::Sid(sid), [function, input]) if *sid == crate::sid!(01011001) => Some(ComputeRegion {
+        (Ir::Sid(sid), [function, input]) if *sid == crate::exact!(D9, 0b110011111) => Some(ComputeRegion {
             identity: crate::sens!(01011001),
             operation: BulkOperation::Map,
             function: function.clone(),
@@ -255,7 +255,7 @@ fn extract_region(ir: &Ir) -> Option<ComputeRegion> {
         // numeric buffer can never reach the bulk path under the wrong exact
         // identity (cml#344). Without list evidence this fails closed.
         (Ir::Sid(sid), [function, input])
-            if *sid == crate::sid!(00110111) && has_linked_list_evidence(input) =>
+            if *sid == crate::exact!(D6, 0b101000) && has_linked_list_evidence(input) =>
         {
             Some(ComputeRegion {
                 identity: crate::sens!(00110111),
@@ -266,7 +266,7 @@ fn extract_region(ir: &Ir) -> Option<ComputeRegion> {
                 kernel: lower_kernel(function, 1),
             })
         }
-        (Ir::Sid(sid), [function, initial, input]) if *sid == crate::sid!(00111001) => {
+        (Ir::Sid(sid), [function, initial, input]) if *sid == crate::exact!(D6, 0b101110) => {
             Some(ComputeRegion {
                 identity: crate::sens!(00111001),
                 operation: BulkOperation::Reduce,
@@ -764,7 +764,7 @@ fn lower_kernel(function: &Ir, expected_parameters: usize) -> Option<ComputeKern
     if expected_parameters == 2 {
         let is_add = matches!(
             function,
-            Ir::Sid(sid) if *sid == crate::sid!(00001100)
+            Ir::Sid(sid) if *sid == crate::exact!(D5, 0b01010)
         );
         if is_add {
             return Some(ComputeKernel {
@@ -797,7 +797,7 @@ fn lower_kernel(function: &Ir, expected_parameters: usize) -> Option<ComputeKern
 /// semantic registry the lowering itself uses -- no invented SIDs. None
 /// means the surface is not an admitted callable, and the operation simply
 /// does not lower into the compute region. GPU-2 / #368 / #379.
-fn surface_sid(surface: &str) -> Option<crate::sens_compat::LegacyByteToken> {
+fn surface_sid(surface: &str) -> Option<::sens::CoreDomainIdentity> {
     crate::canon::callable_semantic_id(surface)
 }
 
@@ -812,7 +812,7 @@ fn lower_scalar_expr(ir: &Ir, parameters: &[String]) -> Option<ScalarExpr> {
             .position(|parameter| parameter == name)
             .map(ScalarExpr::Parameter),
         Ir::App { func, args }
-            if matches!(&**func, Ir::Sid(sid) if *sid == crate::sid!(00001100))
+            if matches!(&**func, Ir::Sid(sid) if *sid == crate::exact!(D5, 0b01010))
                 && args.len() == 2 =>
         {
             Some(ScalarExpr::CheckedAdd(
@@ -909,7 +909,7 @@ fn effect_of(ir: &Ir) -> EffectClass {
         Ir::App { func, args } => {
             if matches!(
                 &**func,
-                Ir::Sid(sid) if *sid == crate::sid!(00000100)
+                Ir::Sid(sid) if *sid == crate::exact!(D3, 0b111)
             ) {
                 return EffectClass::Allocating;
             }
@@ -927,14 +927,14 @@ fn effect_of(ir: &Ir) -> EffectClass {
             let known_pure = matches!(
                 &**func,
                 Ir::Sid(sid)
-                    if *sid == crate::sid!(00001100)
-                        || *sid == crate::sid!(00001101)
-                        || *sid == crate::sid!(00001110)
-                        || *sid == crate::sid!(00001111)
-                        || *sid == crate::sid!(00010101)
-                        || *sid == crate::sid!(00110111)
-                        || *sid == crate::sid!(01011001)
-                        || *sid == crate::sid!(00111001)
+                    if *sid == crate::exact!(D5, 0b01010)
+                        || *sid == crate::exact!(D5, 0b01011)
+                        || *sid == crate::exact!(D5, 0b10110)
+                        || *sid == crate::exact!(D8, 0b11110110)
+                        || *sid == crate::exact!(D8, 0b00001110)
+                        || *sid == crate::exact!(D6, 0b101000)
+                        || *sid == crate::exact!(D9, 0b110011111)
+                        || *sid == crate::exact!(D6, 0b101110)
             );
             if known_pure {
                 join_effects(args.iter().map(effect_of))
@@ -1598,7 +1598,7 @@ mod f32_map_kernel_tests {
         assert_eq!(fused.to_bits(), 0x3979611e);
     }
 
-    fn surface(name: &str) -> crate::sens_compat::LegacyByteToken {
+    fn surface(name: &str) -> ::sens::CoreDomainIdentity {
         surface_sid(name).unwrap_or_else(|| panic!("'{name}' must be an admitted surface"))
     }
 

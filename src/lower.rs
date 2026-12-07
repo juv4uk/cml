@@ -92,7 +92,7 @@ fn top_level_definition_name(expr: &Expr) -> Option<String> {
 
 /// Returns the SID used as a definition key, if this top-level form is a
 /// define whose name is a typed LegacyByteToken. Name-keyed surface defines return `None`.
-fn sid_keyed_definition_name(expr: &Expr) -> Option<crate::sens_compat::LegacyByteToken> {
+fn sid_keyed_definition_name(expr: &Expr) -> Option<::sens::CoreDomainIdentity> {
     use crate::canon::{CANON_DEFINE_EXACT, CANON_DEFINE_UPPER, is_canon_form};
 
     let Expr::List(items) = expr else {
@@ -250,7 +250,7 @@ struct Env {
     /// byte-SID `define` rows). A name-keyed call is lowered to `App(Sid)`
     /// only when the target def is actually registered under that SID, so
     /// the call identity matches the def identity (#238).
-    sid_keyed_defs: std::collections::HashSet<crate::sens_compat::LegacyByteToken>,
+    sid_keyed_defs: std::collections::HashSet<::sens::CoreDomainIdentity>,
 }
 
 impl Env {
@@ -258,7 +258,7 @@ impl Env {
         self.bound.iter().any(|b| b == name)
     }
 
-    fn has_sid_keyed_def(&self, sid: crate::sens_compat::LegacyByteToken) -> bool {
+    fn has_sid_keyed_def(&self, sid: ::sens::CoreDomainIdentity) -> bool {
         self.sid_keyed_defs.contains(&sid)
     }
 }
@@ -370,7 +370,7 @@ fn lower_list(list: &[Expr], env: &Env) -> Result<Ir, LowerError> {
 /// `Ir::App { func: Ir::Sid(sid), .. }` for the direct-SENS code dispatch
 /// (#238), never a SID-to-name fallback.
 fn lower_sid_head(
-    sid: crate::sens_compat::LegacyByteToken,
+    sid: ::sens::CoreDomainIdentity,
     args: &[Expr],
     env: &Env,
 ) -> Result<Ir, LowerError> {
@@ -556,7 +556,7 @@ pub(crate) fn target_abi_mechanism_arity(op: MachineOp) -> usize {
 }
 
 fn lower_sid_call(
-    sid: crate::sens_compat::LegacyByteToken,
+    sid: ::sens::CoreDomainIdentity,
     args: &[Expr],
     env: &Env,
 ) -> Result<Ir, LowerError> {
