@@ -172,10 +172,15 @@ fn extract_field(text: &str, name: &str) -> Option<i64> {
     let marker = format!("({name} . ");
     let start = text.find(&marker)? + marker.len();
     let end = text[start..].find(')')? + start;
-    text[start..end]
-        .trim()
-        .strip_prefix("#d")
-        .unwrap_or(text[start..end].trim())
-        .parse()
-        .ok()
+    let raw = text[start..end].trim();
+    // Три форми, які реально трапляються:
+    //   (major . 12)      — голий десятковий
+    //   (major . #d12)    — десятковий префікс
+    //   (major . "12")    — РЯДОК, і саме так пише SENS 12.0
+    //                      (language-contract.lisp:48)
+    // Без третьої форми ця функція повертала None, тест панікував у .expect(),
+    // і саме тому розбіжність (observed 9.0) роками не ловилася.
+    let raw = raw.strip_prefix("#d").unwrap_or(raw);
+    let raw = raw.trim_matches('"');
+    raw.parse().ok()
 }
