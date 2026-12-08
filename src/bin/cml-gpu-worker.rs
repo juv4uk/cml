@@ -4,12 +4,18 @@ fn main() {
     std::process::exit(2);
 }
 
-#[cfg(feature = "gpu-cuda")]
+#[cfg(all(feature = "gpu-cuda", unix))]
 fn main() {
     enabled::main();
 }
 
-#[cfg(feature = "gpu-cuda")]
+#[cfg(all(feature = "gpu-cuda", not(unix)))]
+fn main() {
+    eprintln!("cml-gpu-worker requires Unix domain sockets");
+    std::process::exit(2);
+}
+
+#[cfg(all(feature = "gpu-cuda", unix))]
 mod enabled {
     use cml::gpu_admission::{
         AdmissionProvenance, GpuAdmissionGuard, gpu_admission_lock_path, gpu_resource_key,

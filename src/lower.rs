@@ -965,7 +965,7 @@ mod sid_head_tests {
         let mut env = Env::default();
         let sid = sens::semantic_registry_export::semantic_id_for_admitted_surface("reverse")
             .expect("reverse has an admitted surface SID");
-        env.sid_keyed_defs.insert(sid);
+        env.sid_keyed_defs.insert(sid.into());
         let expr = Expr::List(vec![
             Expr::Symbol("reverse".into()),
             Expr::Symbol("x".into()),
@@ -980,6 +980,7 @@ mod sid_head_tests {
                             "reverse"
                         )
                         .expect("reverse has an admitted surface SID")
+                        .into()
                 ));
                 assert_eq!(args.len(), 1);
             }

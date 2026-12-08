@@ -20,8 +20,8 @@ pub mod current_exact_model;
 #[cfg(feature = "core1-t5-candidate")]
 pub mod current_exact_optimizer;
 pub mod elf64;
-pub mod exact_q_rep;
 pub mod exact_domain_export;
+pub mod exact_q_rep;
 pub mod execution;
 mod execution_scheduler;
 mod execution_store;
@@ -36,6 +36,7 @@ pub mod gpu_host;
 #[cfg(feature = "gpu-wgpu")]
 pub mod gpu_wgpu_runtime;
 pub mod gpu_wgsl;
+#[cfg(unix)]
 pub mod gpu_worker_client;
 pub mod ir;
 pub mod lisp_asm_vertical;
@@ -63,6 +64,7 @@ pub mod slot_vm;
 pub mod substrate_dispatch;
 pub mod upstream_sid_bridge;
 pub mod witness_bridge;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub mod x86_avx2;
 pub mod x86_elf;
 pub mod x86_freestanding;

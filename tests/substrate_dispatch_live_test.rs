@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use cml::gpu_worker_client::gpu_worker_socket_path;
 use cml::ir::{BufferLiteral, Ir, Params};
 use cml::placement::{PlacementConfig, PlacementOverride};

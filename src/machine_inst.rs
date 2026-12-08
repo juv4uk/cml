@@ -1342,8 +1342,10 @@ pub fn assemble_program(items: &[MachineItem]) -> Result<Vec<u8>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     use std::process::Command;
 
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     fn assemble_gnu_as(text: &str) -> Vec<u8> {
         use std::io::Write;
         use std::time::{SystemTime, UNIX_EPOCH};
@@ -1420,6 +1422,7 @@ mod tests {
         );
     }
 
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     #[test]
     fn test_byte_encoding_exact_gnu_as_oracle() {
         let insts = select_machine_primitive(MachineOp::Rdtsc, 1);
@@ -1434,6 +1437,7 @@ mod tests {
         }
     }
 
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     #[test]
     fn test_alu_and_mov_encoding_oracle() {
         let prov = Provenance::new(None, "alu test");
@@ -1669,6 +1673,7 @@ mod tests {
         assert_eq!(i32::from_le_bytes(bytes[6..10].try_into().unwrap()), 15);
     }
 
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     #[test]
     fn test_assemble_program_and_run_native_elf() {
         use crate::elf64::Elf64Executable;

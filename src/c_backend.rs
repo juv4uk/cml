@@ -125,8 +125,17 @@ pub struct CBackend {
 /// `width` бітів, тому після переходу на доменні тотожності `car` (D3:100)
 /// давав `0b100` = 4 і виконував `cons`. Тепер ширина й біти передаються
 /// окремо, і C-рантайм адресує за парою, а не за плоским байтом.
-fn callable_identity_literal(identity: &sens::CoreDomainIdentity) -> String {
-    format!("{}, 0b{:b}", identity.width(), identity.packed_bits())
+fn callable_identity_literal(identity: sens::DomainIdentity) -> Result<String, CompileError> {
+    let callable = identity
+        .core_operation()
+        .ok_or(CompileError::UnsupportedVariant(
+            "non-core domain identity is not a callable value",
+        ))?;
+    Ok(format!(
+        "{}, 0b{:b}",
+        callable.width(),
+        callable.packed_bits()
+    ))
 }
 
 const RUNTIME: &str = r##"
@@ -1169,7 +1178,7 @@ impl CBackend {
         match ir {
             Ir::Sid(sid) => Ok(format!(
                 "mk_sid_callable({})",
-                callable_identity_literal(sid)
+                callable_identity_literal(*sid)?
             )),
             Ir::Int(n) => Ok(format!("mk_int({})", c_i64_literal(*n))),
             Ir::Float(_) => Err(CompileError::UnsupportedVariant("Float")),
@@ -1431,7 +1440,7 @@ impl CBackend {
         }
         Ok(format!(
             "v_apply(mk_sid_callable({}), ({args_list}))",
-            callable_identity_literal(sid)
+            callable_identity_literal(sid)?
         ))
     }
 
@@ -1634,5 +1643,27 @@ impl CBackend {
         }
         out.push_str(" else { _c = &NIL_V; } _c; })");
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod callable_identity_tests {
+    use super::callable_identity_literal;
+    use crate::c_backend::CompileError;
+
+    #[test]
+    fn callable_literals_require_core_domain_identity() {
+        let callable =
+            sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap()));
+        assert_eq!(callable_identity_literal(callable).unwrap(), "3, 0b10");
+
+        let predicate =
+            sens::DomainIdentity::D1(sens::PredicateBit::from_word(sens::Bit1::new(1).unwrap()));
+        assert!(matches!(
+            callable_identity_literal(predicate),
+            Err(CompileError::UnsupportedVariant(
+                "non-core domain identity is not a callable value"
+            ))
+        ));
     }
 }

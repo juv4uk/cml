@@ -14,6 +14,9 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 
+#[allow(dead_code)]
+const RETIRED_SEMANTIC_IDS: &[&str] = &["1153"];
+
 /// Current SENS names whose admitted exact surfaces feed Canon reservation.
 const TARGET_SURFACES: &[&str] = &["quote", "atom?", "eq?", "cons", "car", "cdr", "cond"];
 

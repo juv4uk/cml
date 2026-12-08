@@ -11,12 +11,14 @@ use crate::execution::{
     ParallelCpuNodeExecutor, PlanNode,
 };
 use crate::fpga_transport::FpgaJobV1;
+#[cfg(unix)]
 use crate::gpu_worker_client::SharedCudaWorkerNodeExecutor;
 use crate::ir::{BufferLiteral, Ir};
 use crate::placement::{
     AcceleratorCapabilityEvidence, PlacementConfig, PlacementDecision, PlacementInputs,
     PlacementOverride, PlacementRejection, place,
 };
+#[cfg(unix)]
 use std::path::PathBuf;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -102,6 +104,7 @@ impl SubstrateDispatcher {
     /// Register the persistent shared CUDA worker without granting semantic
     /// authority. `parity_proven` is caller evidence for the admitted workload,
     /// not a property inferred from the socket existing.
+    #[cfg(unix)]
     pub fn register_shared_cuda_worker(
         &mut self,
         backend: impl Into<String>,

@@ -5,6 +5,7 @@
 
 use std::fs::File;
 use std::io::Write;
+#[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
@@ -131,16 +132,19 @@ impl Elf64Executable {
         bytes
     }
 
-    /// Write executable to path and grant execution permissions (`0o755`).
+    /// Write an ELF image to path and grant execution permissions where supported.
     pub fn write_executable<P: AsRef<Path>>(&self, path: P) -> std::io::Result<()> {
         let bytes = self.to_bytes();
         let path = path.as_ref();
         let mut file = File::create(path)?;
         file.write_all(&bytes)?;
         file.sync_all()?;
-        let mut perms = file.metadata()?.permissions();
-        perms.set_mode(0o755);
-        file.set_permissions(perms)?;
+        #[cfg(unix)]
+        {
+            let mut perms = file.metadata()?.permissions();
+            perms.set_mode(0o755);
+            file.set_permissions(perms)?;
+        }
         drop(file);
         Ok(())
     }
@@ -149,6 +153,7 @@ impl Elf64Executable {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     use std::process::Command;
 
     #[test]
@@ -165,6 +170,7 @@ mod tests {
         assert_eq!(bytes[TOTAL_HEADERS_SIZE], 0x90);
     }
 
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     #[test]
     fn test_native_standalone_elf_execution_without_linker() {
         // x86-64 machine code:

@@ -18,6 +18,8 @@
 //! (Phase B: векторні цикли по 8 елементів зі скалярним хвостом), порівняння з оракулом `my-lisp`
 //! та вимірювання точки перетину ефективності (crossover threshold).
 
+#![cfg(all(target_os = "linux", target_arch = "x86_64"))]
+
 use cml::compute::ComputeBackend;
 use cml::cpu_profile::{AVX2_CROSSOVER_THRESHOLD, CpuProfile, VectorMode};
 use cml::ir::BufferLiteral;
