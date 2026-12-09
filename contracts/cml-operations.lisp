@@ -101,8 +101,12 @@
       (formal-action . "syntax:defmacro")
       (surfaces . ((en . "defmacro") (ук . "визначити-макрос") (укр . "визначити-макрос")))
       (cml-ir-projection . "macro_expansion")
-      (backend-projections . ((fpga-lisp . "frontend_macro_expand") (c . "frontend_macro_expand") (x86_freestanding . "frontend_macro_expand")))
-      (status . supported)
+      ;; Контракт 12 не ратифікував координати для defmacro: в експорті SENS
+      ;; немає ні defmacro, ні рядка, що його означає (D5 00011 — це macro,
+      ;; D6 000111 — macroexpand, обидва ІНШІ операції). Тому статус не може
+      ;; бути supported: це була б обіцянка, яку компілятор не виконує.
+      (backend-projections . ((fpga-lisp . "unsupported") (c . "unsupported") (x86_freestanding . "unsupported")))
+      (status . partial)
       (authority-owner . "sens:language-core cml:compiler-middle-end")
       (provenance-witness . "lib/surface/semantic-registry.lisp tests/macro_pipeline_test.rs"))
      ((canonical-name . "plus")
