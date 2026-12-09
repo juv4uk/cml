@@ -208,10 +208,18 @@ static void c1_canonical_emit(C1CanonicalBuffer *out, Value *value) {
         case TAG_SYM: c1_canon_puts(out, value->u.sym); break;
         case TAG_STRING: c1_canonical_string(out, value->u.str); break;
         case TAG_PREDICATE_BIT: c1_canon_putc(out, value->u.predicate_bit ? '1' : '0'); break;
-        case TAG_DOMAIN_IDENTITY:
+        case TAG_DOMAIN_IDENTITY: {
+            /* Тотожність — це (домен, біти). Друк лише бітів втрачав домен:
+             * D3:010 і D4:0010 давали б різні рядки, які читаються назад як
+             * те саме число. Тому домен пишеться явно. */
+            char domain_prefix[8];
+            snprintf(domain_prefix, sizeof(domain_prefix), "D%u:",
+                     (unsigned)value->u.domain_identity.width);
+            c1_canon_puts(out, domain_prefix);
             for (int bit=(int)value->u.domain_identity.width-1; bit>=0; --bit)
                 c1_canon_putc(out, (value->u.domain_identity.packed_bits & (1u << bit)) ? '1' : '0');
             break;
+        }
         case TAG_CONS: c1_canonical_pair(out, value); break;
         default: runtime_error("Canonical", "unsupported C1 value in canonical artifact"); break;
     }
