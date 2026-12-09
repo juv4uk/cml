@@ -279,3 +279,29 @@ Merge review:
 ## SENS/CML compiler pin sync · 2026-12-07
 
 CML `master` now tracks SENS `main@4e21074fc18eeeb768191a50c4a3a41b6f5e7c9f` in `external/sens`, `upstream-revisions.lisp`, and the exact pinned-export test. Relative to the former pin `3c30148749a1011e6ef5710562809772d4c79e67`, the sole upstream commit adds 16 lines to `knowledge/agent-discoveries.lisp`; Contract 12.0, root authority, the surface inventory, compiler nucleus and machine-lowering source files are unchanged. The pinned compiler-export workflow must verify the nine D3/D4 requests and provenance on this exact SHA before treating the sync as CI-verified. CML's global claim remains `(2 0)` / `upgrade-required`; the regular CLI still has a legacy SID8 source path.
+
+---
+
+## [cml ↔ sens] 2026-12-09 — Contract 13 preparation baseline
+
+CML `master` was fast-forwarded from `d0f1fe4e355d25082f0f24b68ad19daaf41de5c1` to `d3d74112be3c1de87b1594165f73abeb268c48f3`; the exact commit adds only `docs/contract-13-preparation.uk.md`. `origin/master` matched that SHA after fetch. The Contract 13 document is explicitly a preparation note, not a compatibility claim.
+
+На isolated detached worktree з точним CML SHA `d3d74112be3c1de87b1594165f73abeb268c48f3` і SENS gitlink `a1438816cd3fa4490e592a69dcc2b9084f68d960` (Contract 12.0) на Windows `x86_64-pc-windows-msvc`, rustc 1.100.1 (`20ddd01716a87c0fcf06ae4752d85a4abc15bcdf`) / cargo 1.100.1 (`3acc79c0c841844675bc53a605922dbfc441e750`): `cargo check --locked --all-targets` пройшов; `cargo test --locked` завершився `177 passed / 24 failed` за 220.94s. Повний список тестів і помилки наведено в [CML #735](https://github.com/juv4uk/cml/issues/735#issuecomment-7537132535). Для цього exact SHA hosted CML Actions run відсутній.
+
+Targeted C1 run із `CML_PRODUCER_SHA` рівним точному CML SHA: `2 passed / 4 failed`; чотири лишкові відмови — `UnknownLawReference`, отже одного середовищного SHA недостатньо для поточного law handoff. Два x86 witness тести також не мають sibling `wsm-my-lisp/asm/nucleus.s`. Збої `UnknownLawReference`, неприйняті Contract 12 операції та legacy `Sens8` очікування не виправляли обходом/послабленням authority; жоден тест не видалявся або вимикався.
+
+Поточний CML consumer handoff і розподіл власності опубліковано в [SENS #6604](https://github.com/juv4uk/sens/issues/6604#issuecomment-7537164086): SENS володіє domain-table reader/schema, функціональними визначеннями, translator і whole-program export; CML споживає лише узгоджений typed artifact та володіє IR/optimization/backend lowering. SENS PR #6609 лишається draft proposal; `compiler-program/1`, final table grammar, фізичне trit framing і T5M cutover не ратифіковані. Поточний Contract 12 tests зберігаються як evidence/history до migration map, замінних Contract 13 witnesses і окремого owner-approved cutover.
+
+У цьому проході кодові файли, pins і tests не змінювалися; нових branches і pushes не створював. Незалежні локальні `contracts/cml-operations.lisp`, `src/sens_rich_bridge.rs` та staged/untracked `.idea`-зміни лишилися недоторканими.
+
+---
+
+## [cml ↔ sens] 2026-12-09 — Contract 12 D1 source-to-WASI slice
+
+CML commit `b67288d87b3725b803a14e54bac2d29a83a2c724` was pushed to the existing `master` from its exact parent `d3d74112be3c1de87b1594165f73abeb268c48f3`; no branch creation or force push. The SENS build-source gitlink remains `a1438816cd3fa4490e592a69dcc2b9084f68d960` (Contract 12.0). Staged and untracked `.idea` files were intentionally excluded.
+
+`parse_exact_domain_source` now feeds current SENS D1 values into a dedicated `Ir::PredicateBit(bool)`: only the exact SENS D1 word is carried; C lowers it to the existing `mk_predicate_bit(0|1)` representation, while non-C backends reject the node. Unqualified decimal literals are rejected by the exact reader; an explicit D24+ `#d` carrier parses as `BinaryNumber` and remains fail-closed because no numeric-domain mechanism is admitted. WASI source witness uses pair construction, exact D1 EQ and two-field COND with quoted symbols; it does not claim D24+ arithmetic or full Contract 12 parity.
+
+Local verification on Windows: `cargo check --locked --all-targets` passed; `current_sens_c0_lowering_test` **3/3 passed**; pinned `wasi_backend_test` with `wasi-e2e` **6/6 passed**, including CLI compile/run whose output matches the SENS oracle byte-for-byte (`(A . B)\nA\n`); `git diff --check` passed. Focused `rustfmt --check` passed for the formatted changed-file subset. No hosted Actions replay for this commit is recorded here.
+
+Open RED is explicit: the current C1 whole-program executable replay returns SENS `compiler-program-rejected` for its minimal quote witness (**0/1**); changing the test wire to the exact reader did not resolve it. `registry_driven_canon_callables_test` is **4/10**: six failures depend on the old Canon/SID8 operation registry/surface assumptions, while the Contract 12 generator now emits no legacy operation rows because the pinned SENS authority admits none. No legacy identity mapping or fallback was restored; these tests and C1 replay need an owner-approved Contract 12 replacement/handoff. This is a bounded current-source WASI witness, not a global compatibility upgrade.
