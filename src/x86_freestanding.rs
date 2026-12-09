@@ -771,6 +771,7 @@ fn preflight_env(
         }
         Ir::String(_) => return Err(CompileError::UnsupportedVariant("String")),
         Ir::Nil | Ir::True => {}
+        Ir::PredicateBit(_) => return Err(CompileError::UnsupportedVariant("PredicateBit")),
         Ir::Quote(value) => preflight_quoted(value, symbols, slots)?,
         Ir::Prim {
             op: PrimOp::CompilerMechanism(mechanism),
@@ -1683,6 +1684,7 @@ impl Emitter {
                 self.emit_immediate(CANONICAL_T);
                 Ok(())
             }
+            Ir::PredicateBit(_) => Err(CompileError::UnsupportedVariant("PredicateBit")),
             Ir::Var(name) => {
                 if let Some(&slot) = self.env.get(name) {
                     self.line(&format!("    movq {}(%rsp), %rax", Self::slot_offset(slot)));

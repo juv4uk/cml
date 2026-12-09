@@ -113,6 +113,7 @@ fn validate_ir(ir: &Ir) -> Result<(), CompileError> {
         Ir::String(_) => Err(CompileError::UnsupportedVariant("String")),
         Ir::Buffer(_) => Err(CompileError::UnsupportedNumericBuffer),
         Ir::Nil | Ir::True | Ir::Var(_) => Ok(()),
+        Ir::PredicateBit(_) => Err(CompileError::UnsupportedVariant("PredicateBit")),
         Ir::Builtin(_) => Err(CompileError::UnsupportedVariant("Builtin")),
         Ir::Quote(q) => validate_quoted(q),
         Ir::Lambda { body, .. } => validate_ir(body),
@@ -345,6 +346,7 @@ impl Compiler {
                 self.emit(&format!("LOADI {} 0", target_reg));
                 self.emit(&format!("ATOM {} {}", target_reg, target_reg));
             }
+            Ir::PredicateBit(_) => unreachable!("exact D1 predicate rejected by validate_ir"),
             Ir::Var(s) => {
                 self.used_lookup = true;
                 self.emit(&format!("; LOOKUP {}", s));

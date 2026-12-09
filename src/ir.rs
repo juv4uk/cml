@@ -138,6 +138,9 @@ pub enum Ir {
     /// Historical literal `t` compatibility value. Canonical current control
     /// does not treat this IR node as semantic authority for truth.
     True,
+    /// Exact SENS D1 predicate value. The bool stores only its one-bit word;
+    /// it is not host-language truthiness or a numeric coercion.
+    PredicateBit(bool),
     /// A variable reference, resolved by the backend's own env mechanism
     /// (an alist walk on fpga-lisp today; a stack slot or register for a
     /// future C backend -- deliberately not specified here).

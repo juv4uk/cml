@@ -15,11 +15,11 @@
 use crate::compiler_mechanism::RichCompilerMechanismRef;
 use crate::ir::{Ir, Params, PrimOp, Quoted};
 use crate::sens_compiler_export::{
-    CompilerExportError, parse_compiler_export, verify_exported_request,
+    parse_compiler_export, verify_exported_request, CompilerExportError,
 };
 use crate::sens_domain_bridge::AuthorityProvenance;
 use crate::sens_rich_bridge::{
-    RichBridgeError, VerifiedRichMechanism, bind_sens_verified_program_request,
+    bind_sens_verified_program_request, RichBridgeError, VerifiedRichMechanism,
 };
 use sens::syntax::{Exactness, Expr, ExprKind};
 use std::fmt;
@@ -246,89 +246,15 @@ impl From<RichBridgeError> for CurrentLowerError {
     }
 }
 
-const MAX_EXACT_CML_INTEGER: i64 = 9_007_199_254_740_992;
-
-fn exact_int(value: f64) -> Option<i64> {
-    if !value.is_finite() || value.fract() != 0.0 {
-        return None;
-    }
-    let max_exact = MAX_EXACT_CML_INTEGER as f64;
-    if value < -max_exact || value > max_exact {
-        return None;
-    }
-    Some(value as i64)
-}
-
-fn exact_source_integer(source: &str, expr: &Expr) -> Option<i64> {
-    let token = source.get(expr.span.start..expr.span.end)?;
-    let token = token.strip_prefix("#d").unwrap_or(token);
-    let rational = if token.contains(['.', ',', 'e', 'E']) {
-        sens::Rational::from_decimal_literal(&token.replace(',', ".")).ok()?
-    } else {
-        sens::Rational::from_literal(token, "1")?
-    };
-    let value = rational.as_precise_i64()?;
-    (-MAX_EXACT_CML_INTEGER..=MAX_EXACT_CML_INTEGER)
-        .contains(&value)
-        .then_some(value)
-}
-
-fn validate_exact_numbers(source: &str, expr: &Expr) -> Result<(), CurrentLowerError> {
-    match &expr.kind {
-        ExprKind::Number(value, Exactness::Exact) => {
-            let exact =
-                exact_source_integer(source, expr).ok_or(CurrentLowerError::UnsupportedLiteral(
-                    "exact number outside supported CML integer subset",
-                ))?;
-            if *value != exact as f64 {
-                return Err(CurrentLowerError::UnsupportedLiteral(
-                    "exact number does not match its source literal",
-                ));
-            }
-        }
-        ExprKind::Rational(value) => {
-            let minimum = sens::Rational::new(-MAX_EXACT_CML_INTEGER, 1)
-                .expect("the minimum exact CML integer is a valid rational");
-            let maximum = sens::Rational::new(MAX_EXACT_CML_INTEGER, 1)
-                .expect("the maximum exact CML integer is a valid rational");
-            if value.is_integer() && (value < &minimum || value > &maximum) {
-                return Err(CurrentLowerError::UnsupportedLiteral(
-                    "exact number outside supported CML integer subset",
-                ));
-            }
-        }
-        ExprKind::List(items) => {
-            for item in items.iter() {
-                validate_exact_numbers(source, item)?;
-            }
-        }
-        ExprKind::Pair(head, tail) => {
-            validate_exact_numbers(source, head)?;
-            validate_exact_numbers(source, tail)?;
-        }
-        ExprKind::Call(_, arguments) | ExprKind::DomainCall(_, arguments) => {
-            for argument in arguments.iter() {
-                validate_exact_numbers(source, argument)?;
-            }
-        }
-        _ => {}
-    }
-    Ok(())
-}
-
 fn symbol_name(symbol: &str) -> Ir {
     Ir::Var(symbol.to_uppercase())
 }
 
 fn lower_quoted(expr: &Expr) -> Result<Quoted, CurrentLowerError> {
     match &expr.kind {
-        ExprKind::Number(value, Exactness::Exact) => {
-            exact_int(*value)
-                .map(Quoted::Int)
-                .ok_or(CurrentLowerError::UnsupportedLiteral(
-                    "exact number outside supported CML integer subset",
-                ))
-        }
+        ExprKind::Number(_, Exactness::Exact) => Err(CurrentLowerError::UnsupportedLiteral(
+            "unqualified exact number; numeric source requires an admitted D24+ carrier",
+        )),
         ExprKind::Number(value, Exactness::Inexact) if value.is_finite() => {
             Ok(Quoted::Float(*value))
         }
@@ -371,13 +297,9 @@ fn lower_quoted(expr: &Expr) -> Result<Quoted, CurrentLowerError> {
 
 fn lower_expr(expr: &Expr, registry: &VerifiedCurrentRegistry) -> Result<Ir, CurrentLowerError> {
     match &expr.kind {
-        ExprKind::Number(value, Exactness::Exact) => {
-            exact_int(*value)
-                .map(Ir::Int)
-                .ok_or(CurrentLowerError::UnsupportedLiteral(
-                    "exact number outside supported CML integer subset",
-                ))
-        }
+        ExprKind::Number(_, Exactness::Exact) => Err(CurrentLowerError::UnsupportedLiteral(
+            "unqualified exact number; numeric source requires an admitted D24+ carrier",
+        )),
         ExprKind::Number(value, Exactness::Inexact) if value.is_finite() => Ok(Ir::Float(*value)),
         ExprKind::Number(_, Exactness::Inexact) => Err(CurrentLowerError::UnsupportedLiteral(
             "non-finite inexact number",
@@ -433,6 +355,9 @@ fn lower_expr(expr: &Expr, registry: &VerifiedCurrentRegistry) -> Result<Ir, Cur
         ExprKind::NumericBuffer(_) => Err(CurrentLowerError::UnsupportedLiteral("numeric buffer")),
         ExprKind::Sid(_) | ExprKind::Call(_, _) => {
             Err(CurrentLowerError::UnsupportedLegacyIdentity)
+        }
+        ExprKind::DomainIdentity(sens::DomainIdentity::D1(bit)) => {
+            Ok(Ir::PredicateBit(bit.word().packed_bits() == 1))
         }
         ExprKind::DomainIdentity(_) => Err(CurrentLowerError::UnsupportedDomainIdentity),
         ExprKind::DomainCall(identity, arguments) => {
@@ -593,11 +518,8 @@ pub fn lower_current_sens_source_with_registry(
     source: &str,
     registry: &VerifiedCurrentRegistry,
 ) -> Result<CurrentSensProgram, CurrentLowerError> {
-    let parsed =
-        sens::parse(source).map_err(|error| CurrentLowerError::Parse(error.to_string()))?;
-    for expression in &parsed {
-        validate_exact_numbers(source, expression)?;
-    }
+    let parsed = sens::parse_exact_domain_source(source)
+        .map_err(|error| CurrentLowerError::Parse(error.to_string()))?;
     let lowered = sens::lower_program(&parsed);
 
     Ok(CurrentSensProgram {
@@ -632,6 +554,50 @@ pub fn lower_current_sens_binary_projection(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn unchecked_artifact(
+        requests: Vec<sens::VerifiedCompilerProgramRequest>,
+    ) -> sens::VerifiedCompilerProgramArtifact {
+        let pinned = crate::sens_domain_bridge::pinned_authority().unwrap();
+        sens::VerifiedCompilerProgramArtifact {
+            program_wire_sha256: "0".repeat(64),
+            sens_revision: pinned.revision,
+            authority_path: pinned.authority_path,
+            authority_sha256: pinned.authority_sha256,
+            language_contract_version: pinned.language_contract_version,
+            semantic_requests_sha256: "0".repeat(64),
+            semantic_requests: sens::Value::Nil,
+            requests,
+        }
+    }
+
+    fn verified_requests() -> Vec<sens::VerifiedCompilerProgramRequest> {
+        let identities = [
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b001).unwrap())),
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap())),
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap())),
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap())),
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap())),
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b110).unwrap())),
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap())),
+            sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0010).unwrap())),
+            sens::CoreDomainIdentity::D4(sens::CoreD4::from_word(sens::Bit4::new(0b0011).unwrap())),
+        ];
+
+        identities
+            .into_iter()
+            .map(|identity| {
+                let input = sens::compiler_semantic_input_from_sens(identity)
+                    .unwrap()
+                    .unwrap();
+                sens::VerifiedCompilerProgramRequest {
+                    identity,
+                    lowering_role: input.lowering_role,
+                    proof_ref: input.proof_ref.to_string(),
+                }
+            })
+            .collect()
+    }
 
     #[test]
     fn production_source_has_no_semantic_reconstruction_route() {
@@ -679,5 +645,54 @@ mod tests {
             lower_domain_call(identity, &[], &registry).unwrap_err(),
             CurrentLowerError::MissingVerifiedIdentity
         );
+    }
+
+    #[test]
+    fn forged_verified_program_role_is_rechecked_against_pinned_sens_law() {
+        let identity =
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap()));
+        let authoritative = sens::compiler_semantic_input_from_sens(identity)
+            .unwrap()
+            .unwrap();
+        let artifact = unchecked_artifact(vec![sens::VerifiedCompilerProgramRequest {
+            identity,
+            lowering_role: sens::CompilerLoweringRole::DefineForm,
+            proof_ref: authoritative.proof_ref.to_string(),
+        }]);
+
+        assert_eq!(
+            VerifiedCurrentRegistry::from_verified_program_artifact(&artifact).unwrap_err(),
+            CurrentLowerError::Rich(RichBridgeError::LoweringRoleMismatch)
+        );
+    }
+
+    #[test]
+    fn forged_verified_program_proof_is_rechecked_against_pinned_sens_law() {
+        let identity =
+            sens::CoreDomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap()));
+        let authoritative = sens::compiler_semantic_input_from_sens(identity)
+            .unwrap()
+            .unwrap();
+        let artifact = unchecked_artifact(vec![sens::VerifiedCompilerProgramRequest {
+            identity,
+            lowering_role: authoritative.lowering_role,
+            proof_ref: "forged-proof-reference".into(),
+        }]);
+
+        assert_eq!(
+            VerifiedCurrentRegistry::from_verified_program_artifact(&artifact).unwrap_err(),
+            CurrentLowerError::Rich(RichBridgeError::Authority(
+                crate::sens_domain_bridge::BridgeError::UnknownProofReference
+            ))
+        );
+    }
+
+    #[test]
+    fn whole_program_registry_accepts_pinned_sens_role_and_proof_pairs() {
+        let artifact = unchecked_artifact(verified_requests());
+
+        let registry = VerifiedCurrentRegistry::from_verified_program_artifact(&artifact).unwrap();
+
+        assert_eq!(registry.entries.len(), CURRENT_COMPILER_CLOSURE_SIZE);
     }
 }

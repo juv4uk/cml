@@ -6,19 +6,11 @@
 //! the single #605 binding layer. No domain bits, surface names or legacy
 //! callable identity are interpreted here.
 
-use crate::compiler_mechanism::{RichCompilerMechanismRef, select_rich_compiler_mechanism};
+use crate::compiler_mechanism::{select_rich_compiler_mechanism, RichCompilerMechanismRef};
 use crate::sens_domain_bridge::{
-    AuthorityProvenance, BridgeError, MechanismStatus, SemanticStatus, verify_authority_provenance,
+    verify_authority_provenance, AuthorityProvenance, BridgeError, MechanismStatus, SemanticStatus,
 };
 use std::fmt;
-
-const COMPILER_NUCLEUS: &str = include_str!("../external/sens/lib/compiler-nucleus.lisp");
-const D3_PROOF: &str = include_str!("../external/sens/contracts/bija3-l1-l5-ratification.lisp");
-const D4_PROOF: &str = include_str!("../external/sens/contracts/d4-bootstrap-ratification.lisp");
-
-const COMPILER_ROLE_LAW_REF: &str = "lib/compiler-nucleus.lisp:compiler-lowering-role-from-laws";
-const D3_PROOF_REF: &str = "contracts/bija3-l1-l5-ratification.lisp";
-const D4_PROOF_REF: &str = "contracts/d4-bootstrap-ratification.lisp";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct RichSemanticRequest {
@@ -107,22 +99,31 @@ impl From<BridgeError> for RichBridgeError {
     }
 }
 
-/// Ask the pinned SENS compiler law for the complete current nucleus role.
+/// Ask pinned SENS for the complete current compiler-law input.
 ///
-/// This is the only semantic admission query in the rich selfhost bridge.
-pub fn authoritative_lowering_role(
+/// SENS derives the role and selects its law/proof references; CML only checks
+/// that transported evidence matches this exact result before choosing a
+/// private mechanism.
+fn authoritative_compiler_input(
     identity: sens::DomainIdentity,
-) -> Result<sens::CompilerLoweringRole, RichBridgeError> {
+) -> Result<sens::CompilerSemanticInput, RichBridgeError> {
     let core = identity
         .core_operation()
         .ok_or(RichBridgeError::UnsupportedOrResearchIdentity)?;
-    sens::compiler_lowering_role_from_sens(core)
+    sens::compiler_semantic_input_from_sens(core)
         .map_err(|error| RichBridgeError::RoleProjectionFailure(error.to_string()))?
         .ok_or(RichBridgeError::UnsupportedLoweringRole)
 }
 
+/// Ask the pinned SENS compiler law for the complete current nucleus role.
+pub fn authoritative_lowering_role(
+    identity: sens::DomainIdentity,
+) -> Result<sens::CompilerLoweringRole, RichBridgeError> {
+    Ok(authoritative_compiler_input(identity)?.lowering_role)
+}
+
 fn verify_role_evidence(
-    role: sens::CompilerLoweringRole,
+    authoritative: &sens::CompilerSemanticInput,
     law_ref: &str,
     proof_ref: &str,
 ) -> Result<(), RichBridgeError> {
@@ -132,54 +133,41 @@ fn verify_role_evidence(
     if proof_ref.trim().is_empty() {
         return Err(BridgeError::MissingProofReference.into());
     }
-    if law_ref != COMPILER_ROLE_LAW_REF
-        || !COMPILER_NUCLEUS.contains("compiler-lowering-role-from-laws")
-    {
+    if law_ref != authoritative.authority_ref {
         return Err(BridgeError::UnknownLawReference.into());
     }
-
-    let proof_ok = match role {
-        sens::CompilerLoweringRole::LambdaForm | sens::CompilerLoweringRole::DefineForm => {
-            proof_ref == D4_PROOF_REF
-                && D4_PROOF.contains("(status . owner-ratified)")
-                && D4_PROOF.contains("(domain . D4)")
-        }
-        sens::CompilerLoweringRole::QuoteForm
-        | sens::CompilerLoweringRole::AtomPredicate
-        | sens::CompilerLoweringRole::SelectorTail
-        | sens::CompilerLoweringRole::SelectorHead
-        | sens::CompilerLoweringRole::AtomEquality
-        | sens::CompilerLoweringRole::CondForm
-        | sens::CompilerLoweringRole::PairConstruct => {
-            proof_ref == D3_PROOF_REF
-                && D3_PROOF.contains("(status . owner-ratified)")
-                && D3_PROOF.contains("(domain . D3)")
-        }
-    };
-
-    if !proof_ok {
+    if proof_ref != authoritative.proof_ref {
         return Err(BridgeError::UnknownProofReference.into());
     }
     Ok(())
 }
 
-/// Verify one carried current-domain lowering request before IR construction.
-/// Bind one request that has already passed the SENS-owned whole-program
-/// artifact verifier to a CML-private mechanism.
+/// Bind one SENS whole-program request to a CML-private mechanism before IR
+/// construction.
 ///
-/// Semantic admission is complete before this boundary. CML verifies only that
-/// the carried root provenance matches its exact pinned SENS denominator, then
-/// selects the private mechanism for the already-verified abstract role.
+/// The public SENS transport structs are constructible by callers, so CML
+/// rechecks the carried role and proof against the exact pinned SENS law before
+/// selecting a private mechanism.
 pub(crate) fn bind_sens_verified_program_request(
     request: &sens::VerifiedCompilerProgramRequest,
     provenance: &AuthorityProvenance,
 ) -> Result<VerifiedRichMechanism, RichBridgeError> {
     let pinned = verify_authority_provenance(provenance)?;
-    let mechanism_ref = select_rich_compiler_mechanism(request.lowering_role);
+    let identity: sens::DomainIdentity = request.identity.into();
+    let authoritative = authoritative_compiler_input(identity)?;
+
+    if authoritative.lowering_role != request.lowering_role {
+        return Err(RichBridgeError::LoweringRoleMismatch);
+    }
+    if authoritative.proof_ref != request.proof_ref {
+        return Err(BridgeError::UnknownProofReference.into());
+    }
+
+    let mechanism_ref = select_rich_compiler_mechanism(authoritative.lowering_role);
 
     Ok(VerifiedRichMechanism {
-        identity: request.identity.into(),
-        lowering_role: request.lowering_role,
+        identity,
+        lowering_role: authoritative.lowering_role,
         mechanism_ref,
         provenance: pinned,
     })
@@ -196,18 +184,18 @@ pub fn verify_rich_request(
     }
 
     let pinned = verify_authority_provenance(&request.provenance)?;
-    let authoritative_role = authoritative_lowering_role(request.identity)?;
+    let authoritative = authoritative_compiler_input(request.identity)?;
 
-    if authoritative_role != request.lowering_role {
+    if authoritative.lowering_role != request.lowering_role {
         return Err(RichBridgeError::LoweringRoleMismatch);
     }
 
-    verify_role_evidence(authoritative_role, &request.law_ref, &request.proof_ref)?;
-    let mechanism_ref = select_rich_compiler_mechanism(authoritative_role);
+    verify_role_evidence(&authoritative, &request.law_ref, &request.proof_ref)?;
+    let mechanism_ref = select_rich_compiler_mechanism(authoritative.lowering_role);
 
     Ok(VerifiedRichMechanism {
         identity: request.identity,
-        lowering_role: authoritative_role,
+        lowering_role: authoritative.lowering_role,
         mechanism_ref,
         provenance: pinned,
     })
@@ -231,19 +219,13 @@ mod tests {
     }
 
     fn current(identity: sens::DomainIdentity) -> RichSemanticRequest {
-        let lowering_role = authoritative_lowering_role(identity)
+        let authoritative = authoritative_compiler_input(identity)
             .expect("test identity has SENS-derived selfhost role");
-        let proof_ref = match lowering_role {
-            sens::CompilerLoweringRole::LambdaForm | sens::CompilerLoweringRole::DefineForm => {
-                D4_PROOF_REF
-            }
-            _ => D3_PROOF_REF,
-        };
         RichSemanticRequest {
             identity,
-            lowering_role,
-            law_ref: COMPILER_ROLE_LAW_REF.into(),
-            proof_ref: proof_ref.into(),
+            lowering_role: authoritative.lowering_role,
+            law_ref: authoritative.authority_ref.into(),
+            proof_ref: authoritative.proof_ref.into(),
             semantic_status: SemanticStatus::Current,
             mechanism_status: MechanismStatus::Admitted,
             provenance: pinned_authority().expect("pinned authority parses"),
@@ -292,11 +274,19 @@ mod tests {
             RichBridgeError::Authority(BridgeError::MissingLawReference)
         );
 
+        let d3_proof_ref = current(d3(0b010)).proof_ref;
         let mut request = current(d4(0b0010));
-        request.proof_ref = D3_PROOF_REF.into();
+        request.proof_ref = d3_proof_ref;
         assert_eq!(
             verify_rich_request(request).unwrap_err(),
             RichBridgeError::Authority(BridgeError::UnknownProofReference)
+        );
+
+        let mut request = current(d3(0b010));
+        request.law_ref = "lib/compiler-nucleus.lisp:compiler-lowering-role-from-laws".into();
+        assert_eq!(
+            verify_rich_request(request).unwrap_err(),
+            RichBridgeError::Authority(BridgeError::UnknownLawReference)
         );
     }
 
@@ -337,7 +327,7 @@ mod tests {
                 "rich bridge reintroduced forbidden semantic route: {forbidden}"
             );
         }
-        assert!(source.contains("sens::compiler_lowering_role_from_sens("));
-        assert!(source.contains("select_rich_compiler_mechanism(authoritative_role)"));
+        assert!(source.contains("sens::compiler_semantic_input_from_sens("));
+        assert!(source.contains("select_rich_compiler_mechanism(authoritative.lowering_role)"));
     }
 }

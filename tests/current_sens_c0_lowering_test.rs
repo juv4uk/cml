@@ -95,6 +95,7 @@ fn collect_mechanisms(ir: &Ir, out: &mut Vec<RichCompilerMechanismRef>) {
         | Ir::Buffer(_)
         | Ir::Nil
         | Ir::True
+        | Ir::PredicateBit(_)
         | Ir::Var(_)
         | Ir::Builtin(_)
         | Ir::Sid(_)
@@ -146,10 +147,23 @@ fn assert_no_legacy(ir: &Ir) {
         | Ir::Buffer(_)
         | Ir::Nil
         | Ir::True
+        | Ir::PredicateBit(_)
         | Ir::Var(_)
         | Ir::MachinePrim { .. }
         | Ir::TailSelfCall { .. } => {}
     }
+}
+
+#[test]
+fn current_sens_d1_surface_values_lower_as_exact_predicate_bits() {
+    let lowered =
+        cml::sens_current_lowering::lower_current_sens_source("так ні", pinned_compiler_export())
+            .expect("SENS exact reader resolves the Ukrainian D1 values");
+
+    assert_eq!(
+        lowered.ir,
+        [Ir::PredicateBit(true), Ir::PredicateBit(false)]
+    );
 }
 
 #[test]

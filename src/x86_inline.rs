@@ -70,6 +70,7 @@ pub fn ir_cost(ir: &Ir) -> usize {
         | Ir::Buffer(_)
         | Ir::Nil
         | Ir::True
+        | Ir::PredicateBit(_)
         | Ir::Var(_)
         | Ir::Builtin(_)
         | Ir::Quote(_) => 1,
@@ -117,6 +118,7 @@ fn substitute_vars(ir: &Ir, mapping: &HashMap<String, String>) -> Ir {
         Ir::Buffer(b) => Ir::Buffer(b.clone()),
         Ir::Nil => Ir::Nil,
         Ir::True => Ir::True,
+        Ir::PredicateBit(bit) => Ir::PredicateBit(*bit),
         Ir::Builtin(b) => Ir::Builtin(b.clone()),
         Ir::Quote(q) => Ir::Quote(q.clone()),
         Ir::Prim { op, args } => Ir::Prim {

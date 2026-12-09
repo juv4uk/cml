@@ -533,6 +533,7 @@ fn collect_backend_symbol_names(ir: &Ir, out: &mut BTreeSet<String>) {
         | Ir::Buffer(_)
         | Ir::Nil
         | Ir::True
+        | Ir::PredicateBit(_)
         | Ir::Var(_)
         | Ir::Builtin(_) => {}
     }

@@ -1,6 +1,6 @@
 use cml::ir::{Ir, PrimOp};
 use cml::sens_current_lowering::lower_current_sens_source;
-use cml::{lower, macros::MacroExpander, parser, wasi_backend::WasiBackend};
+use cml::wasi_backend::WasiBackend;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
@@ -152,44 +152,21 @@ fn compile_and_run(program: &[Ir], module: &TempModule) -> std::process::Output 
 }
 
 #[test]
-fn wasi_preview1_matches_sens_for_cons_and_full_width_integer() {
-    let pair_source = "(cons (quote A) (quote B))";
-    let integer_source = "(+ 9223372036854775806 1)";
-    let typed_source = "(numeric-buffer-map (lambda (x) (+ x 1)) #i32(1 -2 3))";
-    let parsed = parser::parse(&format!("{pair_source}\n{integer_source}\n{typed_source}"))
-        .expect("witness source parses");
-    let expanded = MacroExpander::new()
-        .process(&parsed)
-        .expect("witness macro expansion succeeds");
-    let program = lower::lower_program(&expanded).expect("witness lowers to shared IR");
+fn wasi_preview1_preserves_full_width_cml_integer() {
+    let program = [Ir::Int(i64::MAX)];
     let module = TempModule::new();
-
-    let mut sens_session = sens::Session::default();
-    let sens_pair = sens::eval_program(pair_source, &mut sens_session)
-        .expect("SENS evaluates the cons witness");
-    let sens_integer = sens::eval_program(integer_source, &mut sens_session)
-        .expect("SENS evaluates the 64-bit integer witness");
-    let sens_typed = sens::eval_program(typed_source, &mut sens_session)
-        .expect("SENS evaluates the typed i32 map witness");
     let result = compile_and_run(&program, &module);
     assert!(
         result.status.success(),
         "Wasmtime failed: {}",
         String::from_utf8_lossy(&result.stderr)
     );
-    assert_eq!(
-        String::from_utf8(result.stdout).expect("WASI stdout is UTF-8"),
-        format!(
-            "{}\n{}\n{}\n",
-            sens_pair.value, sens_integer.value, sens_typed.value
-        ),
-        "WASI output must match canonical SENS values"
-    );
+    assert_eq!(result.stdout, b"9223372036854775807\n");
 }
 
 #[test]
 fn wasi_preview1_preserves_exact_d1_eq_and_two_field_cond() {
-    let source = "(тотожне? (як-є A) (як-є A))\n(за-умовою ((тотожне? (як-є A) (як-є A)) 23) ((тотожне? (як-є A) (як-є B)) 31))";
+    let source = "(тотожне? (як-є A) (як-є A))\n(за-умовою ((тотожне? (як-є A) (як-є B)) (як-є B)) ((тотожне? (як-є A) (як-є A)) (як-є A)))";
     let current = lower_current_sens_source(source, pinned_compiler_export())
         .expect("SENS-verified D1 EQ and two-field COND lower to current mechanism IR");
     let module = TempModule::new();
@@ -200,14 +177,14 @@ fn wasi_preview1_preserves_exact_d1_eq_and_two_field_cond() {
         "Wasmtime failed: {}",
         String::from_utf8_lossy(&result.stderr)
     );
-    assert_eq!(result.stdout, b"#<d1 1>\n23\n");
+    assert_eq!(result.stdout, b"#<d1 1>\nA\n");
 }
 
 #[test]
 fn wasi_cli_compiles_verified_current_sens_source() {
     let source = concat!(
         "(сполучити (як-є A) (як-є B))\n",
-        "(за-умовою ((тотожне? (як-є A) (як-є A)) 23) ((тотожне? (як-є A) (як-є B)) 31))\n",
+        "(за-умовою ((тотожне? (як-є A) (як-є B)) (як-є B)) ((тотожне? (як-є A) (як-є A)) (як-є A)))\n",
     );
     let directory = TempDirectory::new();
     let source_path = directory.0.join("program.lisp");
@@ -253,25 +230,21 @@ fn wasi_cli_compiles_verified_current_sens_source() {
 }
 
 #[test]
-fn current_sens_lowering_checks_exact_integer_source_range() {
-    let boundary = lower_current_sens_source("9007199254740992", pinned_compiler_export())
-        .expect("the inclusive exact-integer boundary remains admitted");
-    assert_eq!(boundary.ir, vec![Ir::Int(9_007_199_254_740_992)]);
-
-    let source = "9007199254740993";
-    let lowered = lower_current_sens_source(source, pinned_compiler_export());
-
+fn current_sens_lowering_requires_an_explicit_numeric_domain_carrier() {
+    let unqualified = lower_current_sens_source("23", pinned_compiler_export());
     assert!(
         matches!(
-            lowered.as_ref(),
-            Err(
-                cml::sens_current_lowering::CurrentLowerError::UnsupportedLiteral(
-                    "exact number outside supported CML integer subset"
-                )
-            )
+            unqualified,
+            Err(cml::sens_current_lowering::CurrentLowerError::Parse(_))
         ),
-        "integer literal beyond the exact f64 range must be rejected, got {lowered:?}"
+        "unqualified decimal literals must be rejected by the exact SENS reader"
     );
+
+    let qualified = format!("#d24:{:024b}", 23);
+    assert!(matches!(
+        lower_current_sens_source(&qualified, pinned_compiler_export()),
+        Err(cml::sens_current_lowering::CurrentLowerError::UnsupportedLiteral("binary number"))
+    ));
 }
 
 #[test]
@@ -297,7 +270,7 @@ fn wasi_cli_rejects_unadmitted_binary_number_without_writing_module() {
     );
     assert!(
         String::from_utf8_lossy(&compile.stderr)
-            .contains("current SENS nucleus literal is unsupported in CML IR: binary number"),
+            .contains("арифметичні літерали поза явно кваліфікованим D24+ заборонені"),
         "unexpected rejection diagnostic: {}",
         String::from_utf8_lossy(&compile.stderr)
     );

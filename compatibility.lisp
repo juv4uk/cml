@@ -70,7 +70,7 @@
                   (sens-source-admission . ((command . "cml wasi-sens")
                                             (requires . proof-carrying-compiler-export)
                                             (verified-source-forms . (current-pair-construct current-d1-eq current-two-field-cond))
-                                            (exact-source-integer-range . (-9007199254740992 9007199254740992))
+                                            (numeric-source . (explicit-d24plus-carrier-only unqualified-decimal-rejected binary-number-ir-unadmitted))
                                             (verified-by . "tests/wasi_backend_test.rs")
                                             (contract-12-source-parity . not-claimed)))
                   (verified-by . "tests/wasi_backend_test.rs")

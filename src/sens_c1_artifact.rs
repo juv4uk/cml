@@ -6,8 +6,8 @@
 
 use crate::c_backend::CBackend;
 use crate::sens_current_lowering::{
-    CurrentLowerError, VerifiedCurrentRegistry, lower_current_sens_source,
-    lower_current_sens_source_with_registry,
+    lower_current_sens_source, lower_current_sens_source_with_registry, CurrentLowerError,
+    VerifiedCurrentRegistry,
 };
 use crate::sens_domain_bridge::AuthorityProvenance;
 use std::fmt;
@@ -18,6 +18,7 @@ const MAX_FIELD_LEN: usize = 16 * 1024 * 1024;
 
 pub const C1_BACKEND_ID: &str = "cml.c/current-domain";
 pub const C1_ARTIFACT_FORMAT: &str = "CMLSENS-C1-1";
+const C1_ENTRY_BINDING: &str = "СКОМПІЛЮВАТИ-АРТЕФАКТ-ПРОГРАМИ-КОМПІЛЯТОРА";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CurrentSensC1Artifact {
@@ -193,7 +194,7 @@ fn c1_driver_body(
          \x20   uint8_t *c1_input = c1_read_stdin_all(&c1_input_len);\n\
          \x20   char *program_wire_sha256 = c1_sha256_hex_bytes(c1_input, c1_input_len);\n\
          \x20   Value *program = decode_sens_program_wire(c1_input, c1_input_len);\n\
-         \x20   Value *entry = env_lookup(global_env, \"COMPILER-COMPILE-PROGRAM-ARTIFACT\");\n\
+         \x20   Value *entry = env_lookup(global_env, \"{C1_ENTRY_BINDING}\");\n\
          \x20   Value *artifact = v_apply(entry, {args});\n\
          \x20   c1_write_compiler_evidence(artifact);\n"
     ))
@@ -552,7 +553,8 @@ mod tests {
     }
 
     fn current_nucleus_program_wire() -> Vec<u8> {
-        let parsed = sens::parse(SOURCE).expect("current compiler nucleus parses");
+        let parsed =
+            sens::parse_exact_domain_source(SOURCE).expect("current compiler nucleus parses");
         let lowered = sens::lower_program(&parsed);
         sens::wire_encode_program(&lowered)
     }
@@ -674,48 +676,34 @@ mod tests {
         assert_eq!(artifact.authority.repository, "juv4uk/sens");
         assert_eq!(artifact.cml_revision, cml_revision);
         assert!(artifact.compiler_export.contains("(proof-ref . "));
-        assert!(
-            artifact
-                .compiler_export
-                .contains("contracts/bija3-l1-l5-ratification.lisp")
-        );
-        assert!(
-            artifact
-                .compiler_export
-                .contains("contracts/d4-bootstrap-ratification.lisp")
-        );
+        assert!(artifact
+            .compiler_export
+            .contains("contracts/bija3-l1-l5-ratification.lisp"));
+        assert!(artifact
+            .compiler_export
+            .contains("contracts/d4-bootstrap-ratification.lisp"));
         assert!(artifact.compiler_export.contains("(domain . D3)"));
         assert!(artifact.compiler_export.contains("(domain . D4)"));
 
         assert!(artifact.c_source.contains("v_atom_predicate("));
         assert!(artifact.c_source.contains("v_eq_predicate("));
         assert!(artifact.c_source.contains("require_predicate_bit("));
-        assert!(
-            artifact
-                .c_source
-                .contains("require_tag(_v, TAG_CONS, \"car\")")
-        );
-        assert!(
-            artifact
-                .c_source
-                .contains("require_tag(_v, TAG_CONS, \"cdr\")")
-        );
+        assert!(artifact
+            .c_source
+            .contains("require_tag(_v, TAG_CONS, \"car\")"));
+        assert!(artifact
+            .c_source
+            .contains("require_tag(_v, TAG_CONS, \"cdr\")"));
         assert!(!artifact.c_source.contains("mk_sid_callable(0b"));
         assert!(artifact.c_source.contains("decode_sens_program_wire("));
         assert!(artifact.c_source.contains("builtin_canonical_value_sha256"));
         assert!(artifact.c_source.contains("c1_write_compiler_evidence"));
         assert!(!artifact.c_source.contains("D3_PROJECTION"));
         assert!(!artifact.c_source.contains("compiler_role_table"));
-        assert!(
-            artifact
-                .c_source
-                .contains("COMPILER-COMPILE-PROGRAM-ARTIFACT")
-        );
-        assert!(
-            !artifact
-                .c_source
-                .contains("compiler_semantic_input_from_sens")
-        );
+        assert!(artifact.c_source.contains(C1_ENTRY_BINDING));
+        assert!(!artifact
+            .c_source
+            .contains("compiler_semantic_input_from_sens"));
 
         let decoded = CurrentSensC1Artifact::decode_v1(&artifact.encode_v1().unwrap()).unwrap();
         assert_eq!(decoded, artifact);

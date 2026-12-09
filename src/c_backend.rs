@@ -30,26 +30,20 @@ use crate::compiler_mechanism::RichCompilerMechanismRef;
 use crate::ir::{BufferLiteral, Ir, Params, PrimOp, Quoted};
 use std::fmt;
 
-/// Sanitizes a my-lisp def name into a valid C identifier for use as a raw
-/// (non-string-literal) C token, e.g. the `ph_<name>` placeholder variable
-/// in `compile_def_placeholder`/`compile_def_backpatch`. Lisp names
-/// routinely contain characters invalid in C identifiers (`length-onto`,
-/// `equal?`, ...) -- this must never touch the original name string used
-/// inside `mk_sym("...")` literals, which stays exactly as the source wrote
-/// it (cml's target-symbol uppercasing convention included).
+/// Encodes a my-lisp def name as a collision-free C identifier for use as a
+/// raw token, e.g. the `ph_<name>` placeholder in `compile_def_placeholder`
+/// and `compile_def_backpatch`. Non-alphanumeric characters are encoded by
+/// their Unicode scalar value; source names used in `mk_sym` remain unchanged.
 fn c_ident(name: &str) -> String {
-    let mut out: String = name
-        .chars()
-        .map(|c| {
-            if c.is_ascii_alphanumeric() || c == '_' {
-                c
-            } else {
-                '_'
-            }
-        })
-        .collect();
-    if out.chars().next().is_none_or(|c| c.is_ascii_digit()) {
-        out.insert(0, '_');
+    let mut out = String::from("c");
+    for character in name.chars() {
+        if character.is_ascii_alphanumeric() {
+            out.push(character);
+        } else {
+            out.push('_');
+            out.push_str(&format!("{:X}", character as u32));
+            out.push('_');
+        }
     }
     out
 }
@@ -803,6 +797,7 @@ static Value *sw_decode_expr(const uint8_t *bytes, size_t len, size_t *pos, unsi
             if (*pos + 2 > len) runtime_error("Wire", "truncated DomainIdentity");
             uint8_t width = bytes[(*pos)++];
             uint8_t payload = bytes[(*pos)++];
+            if (width == 1) return mk_predicate_bit(payload);
             return mk_domain_identity(width, payload);
         }
         case 0x5au:
@@ -1065,10 +1060,11 @@ impl CBackend {
         format!("cml_lambda_{}", self.fn_counter)
     }
 
-    /// Compile a definitions-only SENS nucleus with the C1 process driver.
+    /// Compile a SENS nucleus with the C1 process driver.
     ///
-    /// The supplied body may orchestrate bytes/runtime values and invoke
-    /// already-compiled closures only. Semantic traversal remains in SENS.
+    /// Top-level expressions run after all definitions and before the supplied
+    /// driver body. Their values are discarded; semantic traversal remains in
+    /// SENS.
     pub(crate) fn compile_program_with_c1_driver(
         &mut self,
         program: &[Ir],
@@ -1082,19 +1078,29 @@ impl CBackend {
         self.preserve_quoted_symbol_spelling = true;
 
         let mut main_body = String::new();
+        let mut executable_forms_started = false;
         for ir in program {
             match ir {
-                Ir::Def { name, .. } => main_body.push_str(&self.compile_def_placeholder(name)),
-                _ => {
+                Ir::Def { name, .. } if !executable_forms_started => {
+                    main_body.push_str(&self.compile_def_placeholder(name));
+                }
+                Ir::Def { .. } => {
                     return Err(CompileError::UnsupportedVariant(
-                        "C1 driver requires a definitions-only compiler nucleus",
+                        "C1 driver requires definitions before top-level expressions",
                     ));
                 }
+                _ => executable_forms_started = true,
             }
         }
         for ir in program {
             if let Ir::Def { name, value } = ir {
                 main_body.push_str(&self.compile_def_backpatch(name, value)?);
+            }
+        }
+        for ir in program {
+            if !matches!(ir, Ir::Def { .. }) {
+                let expr = self.compile_expr(ir, "global_env")?;
+                main_body.push_str(&format!("    (void)({expr});\n"));
             }
         }
         main_body.push_str(driver_body);
@@ -1201,6 +1207,7 @@ impl CBackend {
             Ir::Buffer(BufferLiteral::F32(_)) => Err(CompileError::UnsupportedTypedBuffer),
             Ir::Nil => Ok("(&NIL_V)".to_string()),
             Ir::True => Ok("(&TRUE_V)".to_string()),
+            Ir::PredicateBit(value) => Ok(format!("mk_predicate_bit({})", u8::from(*value))),
             Ir::Var(name) => Ok(format!("env_lookup({env}, \"{name}\")")),
             Ir::Builtin(_) => Err(CompileError::UnsupportedVariant("Builtin")),
             Ir::Quote(q) => self.compile_quoted(q),
@@ -1648,8 +1655,10 @@ impl CBackend {
 
 #[cfg(test)]
 mod callable_identity_tests {
-    use super::callable_identity_literal;
+    use super::{c_ident, callable_identity_literal};
+    use crate::c_backend::CBackend;
     use crate::c_backend::CompileError;
+    use crate::ir::Ir;
 
     #[test]
     fn callable_literals_require_core_domain_identity() {
@@ -1663,6 +1672,51 @@ mod callable_identity_tests {
             callable_identity_literal(predicate),
             Err(CompileError::UnsupportedVariant(
                 "non-core domain identity is not a callable value"
+            ))
+        ));
+    }
+
+    #[test]
+    fn c_ident_distinguishes_unicode_source_names() {
+        let compiler_node = c_ident("ВУЗОЛ-ПРОГРАМИ-КОМПІЛЯТОРА");
+        let artifact_field = c_ident("ПОЛЕ-АРТЕФАКТУ-КОМПІЛЯТОРА");
+
+        assert_ne!(compiler_node, artifact_field);
+        assert!(compiler_node.starts_with('c'));
+        assert!(compiler_node.is_ascii());
+        assert!(artifact_field.is_ascii());
+    }
+
+    #[test]
+    fn c1_driver_executes_top_level_expressions_before_driver_body() {
+        let mut backend = CBackend::new();
+        let source = backend
+            .compile_program_with_c1_driver(&[Ir::Int(7)], "    c1_driver_marker();\n")
+            .unwrap();
+        let main = source.split("int main(void) {").nth(1).unwrap();
+        let expression = main
+            .find("(void)(mk_int(INT64_C(7)));")
+            .expect("top-level expression is emitted for execution");
+        let driver = main.find("c1_driver_marker();").unwrap();
+
+        assert!(expression < driver);
+    }
+
+    #[test]
+    fn c1_driver_rejects_definitions_after_top_level_expressions() {
+        let mut backend = CBackend::new();
+        let program = [
+            Ir::Int(7),
+            Ir::Def {
+                name: "LATE".into(),
+                value: Box::new(Ir::Int(8)),
+            },
+        ];
+
+        assert!(matches!(
+            backend.compile_program_with_c1_driver(&program, ""),
+            Err(CompileError::UnsupportedVariant(
+                "C1 driver requires definitions before top-level expressions"
             ))
         ));
     }

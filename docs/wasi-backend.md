@@ -42,11 +42,11 @@ from one SENS source file:
 
 ```lisp
 (сполучити (як-є A) (як-є B))
-(за-умовою ((тотожне? (як-є A) (як-є A)) 23) ((тотожне? (як-є A) (як-є B)) 31))
+(за-умовою ((тотожне? (як-є A) (як-є B)) (як-є B)) ((тотожне? (як-є A) (як-є A)) (як-є A)))
 ```
 
 The test runs the module and compares the complete stdout byte-for-byte with
-the pinned SENS evaluator; the observed output is `(A . B)\n23\n`. The
+the pinned SENS evaluator; the observed output is `(A . B)\nA\n`. The
 compiler verifies the exported nine-mechanism closure and its pinned
 compiler-nucleus digest before lowering; unsupported source forms and IR still
 fail closed. This demonstrates only the current-source subset admitted by
@@ -54,11 +54,11 @@ fail closed. This demonstrates only the current-source subset admitted by
 SENS Contract 12.0 source parity, Preview 2/component support, a shared WIT
 interface, or a change to CML's global compatibility contract.
 
-Current-SENS source lowering admits exact integer values in the inclusive
-range `-2^53` to `2^53` for the supported decimal and `#d` source forms. It
-checks the source span with SENS's exact `Rational` parser before using the
-parsed `f64`, so a larger literal that rounded into range is rejected. Exact
-fractions and wire-number forms outside this integer subset remain unsupported.
+The exact SENS reader rejects unqualified decimal numbers and accepts numeric
+source only through an explicit `#d<24*2^k>:<bits>` carrier with exactly that
+domain width. CML currently rejects the resulting `BinaryNumber` IR, so numeric
+source remains fail-closed until a SENS-authorized D24+ lowering and backend
+mechanism are admitted; the supported witness uses quoted symbols instead.
 
 Before spawning Clang, the backend removes host `CPATH`, `C_INCLUDE_PATH`,
 `CPLUS_INCLUDE_PATH`, Objective-C include paths, `LIBRARY_PATH`,
