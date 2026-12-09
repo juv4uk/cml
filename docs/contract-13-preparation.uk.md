@@ -75,3 +75,16 @@ Contract 13 не використовує тести попередніх кон
 - [CML #723](https://github.com/juv4uk/cml/issues/723) — обов'язковий exact-head cargo verification.
 
 Жоден пункт не означає, що відповідний агент уже запущений або що перевірки вже пройшли.
+
+## Фактичні блокери compiler integration · exact master snapshot
+
+Це інвентар механізму, а не заява про готовність:
+
+- CML standard CLI path і далі використовує CML-owned parser → MacroExpander → lowerer → backend. Він компілює CML/Lisp frontend, а не доводить компіляцію української SENS-програми.
+- Поточний SENS lowerer у src/sens_current_lowering.rs має CURRENT_COMPILER_CLOSURE_SIZE = 9 — фіксовану closure D3/D4. Це вузький nucleus witness, не general whole-program compiler.
+- src/compiler.rs ще містить hard-coded whitelist callable DomainIdentity для legacy Ir::Sid / backend dispatch. Цей список не можна переносити в Contract 13 як другу семантичну таблицю; CML має споживати лише SENS-verified lowering role + proof/admission і мапити їх на backend mechanism.
+- src/sens_compiler_export.rs читає compiler-semantic-input/1. Він не є майбутнім compiler-program/1 і не може сам визначити його schema. До producer handoff лишається тільки compatibility reader.
+- CML #723 залишається P0: exact master SHA + pinned external/sens gitlink, submodule init, cargo check --locked --all-targets і cargo test --locked із збереженими логами. Успішний Cargo build не замінює end-to-end compiler witness.
+
+Жоден із цих блокерів не виправляється створенням CML-owned domain table, surface parser або callable registry. Спочатку SENS має передати узгоджений і verified whole-program artifact; лише після цього CML додає вузький consumer/backend lane з окремими позитивними й негативними тестами. До такого handoff не змінювати supported pin, не видаляти Contract-12 reader і не заявляти C13 compatibility.
+
