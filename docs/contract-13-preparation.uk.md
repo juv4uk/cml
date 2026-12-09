@@ -18,7 +18,7 @@
 | `src/sens_domain_bridge.rs` | перевіряє exact identity, role, law/proof і pin | зберегти fail-closed верифікацію; ніколи не виводити роль самостійно |
 | `src/exact_domain_export.rs` | читає vendored TSV v1 | позначити як legacy consumer після появи SENS-owned program export |
 | `src/compiler.rs`, `src/ast.rs`, `src/ir.rs` | містять перехідні identity/callable paths і target lowering | зберігати exact DomainIdentity; замінити hard-coded семантичні списки на перевірені ролі SENS |
-| `tests/**` | поточні Contract 12 та historical SID8/T5 fixtures | розділити стабільні semantic laws і transport-specific history |
+| `tests/**` | весь чинний Contract 12 набір та legacy fixtures | усі старі тести стають history; новий Contract 13 suite створюється окремо з replacement witnesses |
 
 Не змінювати producer SENS із CML. Не додавати CML-owned mirror таблиць. Не повертати byte aliases, SID8/Sens8 або fallback на старі координати.
 
@@ -55,6 +55,14 @@ Schema не фіксувати до погодження з SENS Contract 13 pro
 - **Integrator**: синхронізує pins, перевіряє exact SHA та зводить два репозиторії після окремого handoff.
 
 Один активний writer на кожен набір файлів. Будь-який handoff фіксує source issue, target issue, файли, базовий SHA, candidate SHA, перевірки та відомі RED. Статус `DONE` можливий лише після merge і успішного exact-head CI.
+
+## Перехід усіх старих тестів до історії
+
+Contract 13 не використовує тести попередніх контрактів як нормативний acceptance-набір. Усі старі CML unit/integration/target tests, fixtures, golden outputs та workflow evidence зберігаються в історичному шарі `tests/history/contract-12/**` (або окремому historical snapshot для inline test modules), із початковим SHA та provenance.
+
+Новий `tests/contract-13/**` формується окремо з requirements: whole-program export validation, exact identity, law/proof/admission, backend mechanism, negative input, reproducibility та target-specific witness. Кожний старий обов'язковий інваріант має новий Contract 13 witness до того, як старий тест вилучається з default CI. У CI Contract 13 немає прихованого запуску старих Contract 12 tests.
+
+Не видаляти історичні source/tests або журнали. Для кожного перенесення вести `migration-map.tsv`: old test path/name, old SHA, archived path, new requirement, new test/witness, CI run. Inline `#[cfg(test)]` модулі не можна просто вимкнути без snapshot і replacement test.
 
 ## Пов'язані задачі
 
