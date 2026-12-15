@@ -2,21 +2,21 @@
 
 Кожен матеріал класифікуй як OWNER_ORIGINAL / THIRD_PARTY / MIXED / NOT_VERIFIED. Власник репозиторію, акаунт, fork/import, commit або розміщення файла не доводять авторства чи права на перелiцензування.
 
-Наш підтверджений оригінальний авторський внесок — під ВОЛЬНІСТЮ. Чужі роботи, upstream-код, форки, vendor, submodule, пакети, залежності, дані, книги, моделі, ваги й медіа — під власними ліцензіями та notices. Кореневий LICENSE не перелицензовує автоматично все дерево.
+Наш підтверджений оригінальний авторський внесок — під ВОЛЬНОСТЯМИ. Чужі роботи, upstream-код, форки, vendor, submodule, пакети, залежності, дані, книги, моделі, ваги й медіа — під власними ліцензіями та notices. Кореневий LICENSE не перелицензовує автоматично все дерево.
 
-**Єдина міжрепозиторна політика та повні правила застосування:** [VOLNOST-POLICY.md](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOST-AND-AUTHORSHIP.md).
+**Єдина міжрепозиторна політика та повні правила застосування:** [VOLNOSTI-POLICY.md](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOSTI-AND-AUTHORSHIP.md).
 
-Прочитай [міжрепозиторну політику ВОЛЬНОСТІ](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOST-AND-AUTHORSHIP.md) і [реєстр provenance](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/REPOSITORIES-LICENSE-AUDIT.md).
+Прочитай [міжрепозиторну політику ВОЛЬНОСТІ](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOSTI-AND-AUTHORSHIP.md) і [реєстр provenance](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/REPOSITORIES-LICENSE-AUDIT.md).
 
 **Переваги задуму:** зрозумілий короткий текст; свобода користування, вивчення, зміни й творення нового; взаємність волі; відмова від панування; рівність автора й отримувача; повага до наступників; більше можливостей і менше залежності; технологічна нейтральність. Це етичні та комунікаційні переваги, не окремі юридичні гарантії.
 
-**Заборонено домислювати:** не називати ВОЛЬНІСТЬ MIT/GPL/Apache-compatible, copyleft, permissive, public domain, OSI-approved або SPDX-listed; LicenseRef-VOLNOSTI — локальний SPDX LicenseRef, не стандартний SPDX ID і не сертифікація. Не вигадувати патентний grant, attribution obligations, гарантії, відповідальність, termination, sublicensing, обов'язкове відкриття source чи галузеві заборони. Не переносити умови з нератифікованих VEPL/HFL-чернеток.
+**Заборонено домислювати:** не називати ВОЛЬНОСТІ MIT/GPL/Apache-compatible, copyleft, permissive, public domain, OSI-approved або SPDX-listed; LicenseRef-VOLNOSTI — локальний SPDX LicenseRef, не стандартний SPDX ID і не сертифікація. Не вигадувати патентний grant, attribution obligations, гарантії, відповідальність, termination, sublicensing, обов'язкове відкриття source чи галузеві заборони. Не переносити умови з нератифікованих VEPL/HFL-чернеток.
 
 **Перед дією:** перевір автора, origin, upstream commit/версію, LICENSE/NOTICE і точний scope. Зберігай чужі повідомлення без змін; не переписуй Git history. Невідоме право або походження = `NOT_VERIFIED / BLOCKED / ASK-OWNER`. Зовнішні внески й AI/service-generated матеріали не стають нашими автоматично: перевіряй заяву контриб'ютора, умови сервісу та право на ліцензування. Кореневий LICENSE і канонічний VOLNOSTI.md не змінювати без прямого рішення власника.
 
 Власний код CML не змінює ліцензії зовнішніх crates, toolchains, submodules чи інших компонентів. Обов'язково зберігай docs/THIRD-PARTY-NOTICES.md та upstream notices.
 
-**Повна обов'язкова процедура:** [єдина політика ВОЛЬНОСТІ](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOST-AND-AUTHORSHIP.md). Для CML додатково підтримуй docs/THIRD-PARTY-NOTICES.md, upstream LICENSE/NOTICE та provenance для Rust crates, toolchains, submodules і vendor.
+**Повна обов'язкова процедура:** [єдина політика ВОЛЬНОСТІ](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOSTI-AND-AUTHORSHIP.md). Для CML додатково підтримуй docs/THIRD-PARTY-NOTICES.md, upstream LICENSE/NOTICE та provenance для Rust crates, toolchains, submodules і vendor.
 
 <!-- SENS-NO-BRANCH-CREATION-GLOBAL-20261011:BEGIN -->
 <!-- Removed obsolete contradictory license block; authoritative rule is above. -->
@@ -360,4 +360,4 @@ GPU лише 4GB — батчі ≤4, fp16, не перераховувати з
 
 ## Публічне джерело ліцензійної політики
 
-Повні нормативні правила, переваги та правові межі «ВОЛЬНОСТІ»: [Політика ліцензування «ВОЛЬНІСТЬ»](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOST-AND-AUTHORSHIP.md). Наші підтверджено оригінальні матеріали — під ВОЛЬНІСТЮ; сторонні матеріали зберігають власні ліцензії, copyright, attribution та NOTICE. Невідоме походження — BLOCK / ASK-OWNER.
+Повні нормативні правила, переваги та правові межі «ВОЛЬНОСТІ»: [Політика ліцензування «ВОЛЬНОСТІ»](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOSTI-AND-AUTHORSHIP.md). Наші підтверджено оригінальні матеріали — під ВОЛЬНОСТЯМИ; сторонні матеріали зберігають власні ліцензії, copyright, attribution та NOTICE. Невідоме походження — BLOCK / ASK-OWNER.
