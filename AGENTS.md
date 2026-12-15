@@ -10,9 +10,9 @@
 
 **Переваги задуму:** зрозумілий короткий текст; свобода користування, вивчення, зміни й творення нового; взаємність волі; відмова від панування; рівність автора й отримувача; повага до наступників; більше можливостей і менше залежності; технологічна нейтральність. Це етичні та комунікаційні переваги, не окремі юридичні гарантії.
 
-**Заборонено домислювати:** не називати ВОЛЬНІСТЬ MIT/GPL/Apache-compatible, copyleft, permissive, public domain, OSI-approved або SPDX-listed; LicenseRef-Volnist — локальний SPDX LicenseRef, не стандартний SPDX ID і не сертифікація. Не вигадувати патентний grant, attribution obligations, гарантії, відповідальність, termination, sublicensing, обов'язкове відкриття source чи галузеві заборони. Не переносити умови з нератифікованих VEPL/HFL-чернеток.
+**Заборонено домислювати:** не називати ВОЛЬНІСТЬ MIT/GPL/Apache-compatible, copyleft, permissive, public domain, OSI-approved або SPDX-listed; LicenseRef-VOLNOSTI — локальний SPDX LicenseRef, не стандартний SPDX ID і не сертифікація. Не вигадувати патентний grant, attribution obligations, гарантії, відповідальність, termination, sublicensing, обов'язкове відкриття source чи галузеві заборони. Не переносити умови з нератифікованих VEPL/HFL-чернеток.
 
-**Перед дією:** перевір автора, origin, upstream commit/версію, LICENSE/NOTICE і точний scope. Зберігай чужі повідомлення без змін; не переписуй Git history. Невідоме право або походження = `NOT_VERIFIED / BLOCKED / ASK-OWNER`. Зовнішні внески й AI/service-generated матеріали не стають нашими автоматично: перевіряй заяву контриб'ютора, умови сервісу та право на ліцензування. Кореневий LICENSE і канонічний VOLNOST.md не змінювати без прямого рішення власника.
+**Перед дією:** перевір автора, origin, upstream commit/версію, LICENSE/NOTICE і точний scope. Зберігай чужі повідомлення без змін; не переписуй Git history. Невідоме право або походження = `NOT_VERIFIED / BLOCKED / ASK-OWNER`. Зовнішні внески й AI/service-generated матеріали не стають нашими автоматично: перевіряй заяву контриб'ютора, умови сервісу та право на ліцензування. Кореневий LICENSE і канонічний VOLNOSTI.md не змінювати без прямого рішення власника.
 
 Власний код CML не змінює ліцензії зовнішніх crates, toolchains, submodules чи інших компонентів. Обов'язково зберігай docs/THIRD-PARTY-NOTICES.md та upstream notices.
 
