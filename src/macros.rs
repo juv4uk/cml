@@ -61,7 +61,9 @@ impl fmt::Display for MacroError {
             MacroError::InvalidCondClause { index } => {
                 write!(f, "macro body: cond clause #{index} must be a proper list")
             }
-            MacroError::UnsupportedForm(form) => write!(f, "macro body: unsupported form `{form}`"),
+            MacroError::UnsupportedForm(form) => {
+                write!(f, "macro body: unsupported form `{form}`")
+            }
         }
     }
 }
