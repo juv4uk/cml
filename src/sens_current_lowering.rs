@@ -522,7 +522,7 @@ pub fn lower_current_sens_source_with_registry(
 ) -> Result<CurrentSensProgram, CurrentLowerError> {
     let parsed = sens::parse_exact_domain_source(source)
         .map_err(|error| CurrentLowerError::Parse(error.to_string()))?;
-    let lowered = sens::lower_program(&parsed);
+    let lowered = sens::lower_exact_domain_program(&parsed);
 
     Ok(CurrentSensProgram {
         ir: lowered
@@ -543,7 +543,7 @@ pub fn lower_current_sens_binary_projection(
     let registry = VerifiedCurrentRegistry::from_export(compiler_export)?;
     let parsed = sens::parse_canonical_binary(source)
         .map_err(|error| CurrentLowerError::Parse(error.to_string()))?;
-    let lowered = sens::lower_program(&parsed);
+    let lowered = sens::lower_exact_domain_program(&parsed);
     Ok(CurrentSensProgram {
         ir: lowered
             .iter()

@@ -390,7 +390,7 @@ fn current_sens_source_cond_lowers_to_exact_d1_x86_and_v11_imports() {
     // This source is parsed and semantically lowered by the pinned SENS crate.
     // CML consumes the verified compiler-role export; no historical CML parser,
     // SID table, or PrimOp name lookup participates in this path.
-    let source = "(за-умовою ((атом? 7) 42))";
+    let source = "(за-умовою ((атом? (як-є кіт)) (як-є відповідь)))";
     let lowered = lower_current_sens_source(source, pinned_compiler_export())
         .expect("current SENS D1/COND source must lower through the verified registry");
 
@@ -591,12 +591,12 @@ fn current_sens_d1_eq_cond_wraps_explicit_mmio_machine_operations() {
 }
 
 #[test]
-fn current_sens_selector_on_fixnum_emits_typed_runtime_failure() {
+fn current_sens_selector_on_d1_predicate_uses_typed_runtime_endpoint() {
     // The exact current SENS D3 SelectorHead role (ук "перше") must reach the
-    // WSM runtime as a typed mechanism call. A fixnum is not a pair, so the
-    // runtime must report TYPE/source=0/offending-value=91, not a legacy SID
-    // dispatch failure and not a successful RESULT.
-    let source = "(перше 11)";
+    // WSM runtime as a typed mechanism call. A D1 predicate is not a pair,
+    // so the selector must use its typed runtime endpoint, not legacy SID
+    // dispatch or an implicit conversion to another value.
+    let source = "(перше так)";
     let lowered = lower_current_sens_source(source, pinned_compiler_export())
         .expect("current SENS SelectorHead source must lower through verified registry");
     assert_eq!(
@@ -604,6 +604,13 @@ fn current_sens_selector_on_fixnum_emits_typed_runtime_failure() {
         cml::sens_domain_bridge::pinned_authority().expect("pinned SENS provenance")
     );
     assert!(!lowered.authority.language_contract_version.is_empty());
+    assert!(matches!(
+        lowered.ir.as_slice(),
+        [Ir::Prim {
+            op: PrimOp::CompilerMechanism(RichCompilerMechanismRef::SelectorHead),
+            args
+        }] if matches!(args.as_slice(), [Ir::PredicateBit(true)])
+    ));
 
     let assembly = X86FreestandingBackend::new()
         .compile_program(&lowered.ir)

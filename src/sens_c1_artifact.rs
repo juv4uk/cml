@@ -316,9 +316,9 @@ pub fn build_current_sens_c2_from_c1_evidence(
 
     let pinned = crate::sens_domain_bridge::pinned_authority()
         .map_err(|error| C1ArtifactError::EvidenceVerify(error.to_string()))?;
-    let parsed = sens::parse(PINNED_NUCLEUS)
+    let parsed = sens::parse_exact_domain_source(PINNED_NUCLEUS)
         .map_err(|error| C1ArtifactError::EvidenceVerify(error.to_string()))?;
-    let canonical_program = sens::lower_program(&parsed);
+    let canonical_program = sens::lower_exact_domain_program(&parsed);
     let wire = sens::wire_encode_program(&canonical_program);
     let program_wire_sha256 = sha256_hex(&wire);
 

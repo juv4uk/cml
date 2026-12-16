@@ -76,7 +76,7 @@ fn sha256_hex(bytes: &[u8]) -> String {
 
 fn sens_observation(source: &str) -> Observation {
     let parsed = sens::parse_canonical_binary(source).expect("pinned SENS canonical source");
-    let lowered = sens::lower_program(&parsed);
+    let lowered = sens::lower_exact_domain_program(&parsed);
     let mut session = Session::default();
     sens::load_core_library(&mut session).expect("pinned SENS core bootstrap");
 

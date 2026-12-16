@@ -309,7 +309,7 @@ pub fn lower_canonical_t5_bytes(physical_t5: &[u8]) -> Result<VerifiedProgramIr,
     if read.len() != decoded.form_count() {
         return Err(ModernLowerError::InvalidCanonicalSource);
     }
-    let lowered = sens::lower_program(&read);
+    let lowered = sens::lower_exact_domain_program(&read);
     let ast = lowered
         .iter()
         .map(|node| exact_call(node, 0))

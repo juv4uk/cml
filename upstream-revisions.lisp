@@ -1,6 +1,8 @@
 ; upstream-revisions.lisp — canonical upstream revision channels for CML
 ; (juv4uk/sens, renamed from juv4uk/my-lisp per #310).
 ; Revision roles are evidence metadata, not language-semantic authority.
+; 2026-12-16: SENS exposes its pre-existing exact-domain program lowerer as a
+; public embedding API. No language law, domain role, or execution mechanism changed.
 ;
 ; build-source:
 ;   the external/sens gitlink the CML Rust build compiles against.
@@ -25,9 +27,9 @@
  (version . (1 2))
  (repository . "juv4uk/sens")
  (build-source . external/sens-gitlink)
- (build-source-sha . "a1438816cd3fa4490e592a69dcc2b9084f68d960")
+ (build-source-sha . "3a589cbaa48360ba8b88413e93a9a5dd022312ea")
  (supported-pin-source . external/sens-gitlink)
- (supported-pin-sha . "a1438816cd3fa4490e592a69dcc2b9084f68d960")
+ (supported-pin-sha . "3a589cbaa48360ba8b88413e93a9a5dd022312ea")
  (observed-current-source . exact-github-commit)
  (observed-current-sha . "229ebbe06e8ea04b2d2bca485eda1b680c331f1b")
  (bootstrap-core1-source . exact-github-commit)
