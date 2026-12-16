@@ -549,63 +549,107 @@ fn fnv1a64(bytes: &[u8]) -> u64 {
     hash
 }
 
-/// Читання плоского експорту доменів (`sens-domain-export-v1.tsv`).
-///
-/// Навіщо: Contract 12.0 замінив `lib/surface/semantic-registry.lisp` заглушкою,
-/// а поверхні переїхали в `lib/domains/d1..d11.lisp`. Парсити їх власним
-/// Lisp-парсером означає перенести правила доменів у CML — проти доктрини
-/// `(compiler-may-infer-meaning . no)`.
-///
-/// Формат: `#`-шапка, далі один рядок на координату, поля через TAB:
-///   domain  bits  ук  укр  san  en  LISP  sym
-/// Поверхні збережено дослівно з джерела: `()` — немає, `"…"` — текст разом
-/// із лапками.
-///
-/// ЗАРАЗ НЕ ВИКЛИКАЄТЬСЯ. Файл у репозиторії відсутній, і поки його немає,
-/// `main()` іде старим шляхом через реєстр. Це навмисно: перехід на цей шлях
-/// змінює набір даних (2558 координат замість 256 рядків реєстру), а така
-/// зміна потребує перегляду згенерованого `contracts/cml-operations.lisp`
-/// очима, а не тільки зеленою збіркою.
-#[allow(dead_code)]
-fn read_domain_export_tsv(path: &std::path::Path) -> Vec<DomainExportRow> {
-    let source = std::fs::read_to_string(path).unwrap_or_else(|error| {
-        panic!(
-            "cml#14: cannot read domain export {}: {error}",
-            path.display()
-        )
-    });
-    let mut rows = Vec::new();
-    for (index, line) in source.lines().enumerate() {
-        if line.is_empty() || line.starts_with('#') {
-            continue;
-        }
-        let fields: Vec<&str> = line.split('\t').collect();
-        if fields.len() != 8 {
-            panic!(
-                "cml#14: domain export line {} has {} fields, expected 8",
-                index + 1,
-                fields.len()
-            );
-        }
-        rows.push(DomainExportRow {
-            domain: fields[0].to_string(),
-            bits: fields[1].to_string(),
-            surfaces: fields[2..8].iter().map(|s| s.to_string()).collect(),
-        });
-    }
-    rows
-}
+/// Читання плоского експорту точних доменних поверхонь Contract 12.0.
+ ///
+ /// Це лише інвентар D1–D11: домен, точні біти та шість джерельних поверхонь.
+ /// Парсер не виводить ролі, викличність, admission, laws, proofs або механізми.
+ fn read_domain_export_tsv(path: &std::path::Path) -> Vec<DomainExportRow> {
+     let source = std::fs::read_to_string(path).unwrap_or_else(|error| {
+         panic!(
+             "cml#14: cannot read pinned SENS domain export {}: {error}",
+             path.display()
+         )
+     });
+     let mut lines = source.lines();
+     if lines.next() != Some("# sens-domain-export-v1\t1") {
+         panic!("cml#14: wrong or missing sens-domain-export-v1 header");
+     }
+     if !source.lines().any(|line| {
+         line == "# Columns: domain\tbits\tук\tукр\tsan\ten\tLISP\tsym"
+     }) {
+         panic!("cml#14: domain export has wrong surface-column schema");
+     }
+     let source_blob_count = source
+         .lines()
+         .filter(|line| line.starts_with("# source-blob\t"))
+         .count();
+     if source_blob_count != 11 {
+         panic!(
+             "cml#14: domain export has {source_blob_count} source-blob pins, expected 11"
+         );
+     }
 
-/// Один рядок плоского експорту доменів.
-#[allow(dead_code)]
-struct DomainExportRow {
-    /// `D1`..`D11` — номер домену, тобто його ширина.
-    domain: String,
-    /// Двійкове слово рівної довжини з шириною домену.
-    bits: String,
-    /// `ук`, `укр`, `san`, `en`, `LISP`, `sym` — дослівно з джерела.
-    surfaces: Vec<String>,
-}
+     let mut rows = Vec::new();
+     for (index, line) in source.lines().enumerate() {
+         if line.is_empty() || line.starts_with('#') {
+             continue;
+         }
+         let fields: Vec<&str> = line.split('\t').collect();
+         if fields.len() != 8 {
+             panic!(
+                 "cml#14: domain export line {} has {} fields, expected 8",
+                 index + 1,
+                 fields.len()
+             );
+         }
+         rows.push(DomainExportRow {
+             domain: fields[0].to_string(),
+             bits: fields[1].to_string(),
+             surfaces: fields[2..8].iter().map(|surface| surface.to_string()).collect(),
+         });
+     }
+     rows
+ }
+
+ /// Перевіряє лише структуру експортованого SENS inventory.
+ /// Точні координати не перетворюються на семантичні ролі чи право виклику.
+ fn validate_domain_export_tsv(rows: &[DomainExportRow]) {
+     const EXPECTED_ROWS: [usize; 11] = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 512];
+     let mut counts = [0usize; 11];
+     let mut coordinates = BTreeSet::new();
+
+     for row in rows {
+         let width = row
+             .domain
+             .strip_prefix('D')
+             .and_then(|value| value.parse::<usize>().ok())
+             .filter(|value| (1..=11).contains(value))
+             .unwrap_or_else(|| panic!("cml#14: invalid domain tag {}", row.domain));
+         if row.bits.len() != width || !row.bits.bytes().all(|byte| byte == b'0' || byte == b'1') {
+             panic!(
+                 "cml#14: {} coordinate {} is not exactly {width} binary bits",
+                 row.domain, row.bits
+             );
+         }
+         if row.surfaces.len() != 6 || row.surfaces.iter().any(|surface| surface.is_empty()) {
+             panic!(
+                 "cml#14: {}:{} does not carry all six source surface fields",
+                 row.domain, row.bits
+             );
+         }
+         if !coordinates.insert((width, row.bits.clone())) {
+             panic!("cml#14: duplicate exact coordinate {}:{}", row.domain, row.bits);
+         }
+         counts[width - 1] += 1;
+     }
+
+     if counts != EXPECTED_ROWS || rows.len() != 2558 {
+         panic!(
+             "cml#14: exact-domain inventory row census changed: counts={counts:?}, total={}",
+             rows.len()
+         );
+     }
+ }
+
+ /// Один рядок плоского експорту доменів.
+ struct DomainExportRow {
+     /// `D1`..`D11` — номер домену, тобто його ширина.
+     domain: String,
+     /// Двійкове слово рівної довжини з шириною домену.
+     bits: String,
+     /// `ук`, `укр`, `san`, `en`, `LISP`, `sym` — дослівно з джерела.
+     surfaces: Vec<String>,
+ }
 
 fn collect_surfaces_detailed(root: &[Sexp], id: &str) -> Vec<(String, String)> {
     if RETIRED_SEMANTIC_IDS.contains(&id) {
@@ -896,6 +940,19 @@ fn main() {
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR must be set");
     let current_out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR must be set"));
     generate_exact_domain_candidates(std::path::Path::new(&manifest_dir), &current_out_dir);
+    // SENS Contract 12.0 exact-domain inventory is vendored as a source-pinned
+    // surface projection. Validate its structure only; do not infer callability,
+    // lowering roles, admission, laws, proofs, or backend mechanisms from it.
+    let domain_export_path = PathBuf::from(&manifest_dir)
+        .join("contracts")
+        .join("sens-domain-export-v1.tsv");
+    println!("cargo:rerun-if-changed={}", domain_export_path.display());
+    let domain_export_rows = read_domain_export_tsv(&domain_export_path);
+    validate_domain_export_tsv(&domain_export_rows);
+    println!(
+        "cargo:warning=CML_SENS_DOMAIN_EXPORT_INVENTORY_OK rows={}",
+        domain_export_rows.len()
+    );
     // #84 build-source channel: semantic build inputs come from the
     // external/sens gitlink, never from the observed-current sibling checkout.
     // Contract 12 publishes a generated flat projection because the canonical
