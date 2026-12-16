@@ -473,7 +473,11 @@ fn current_sens_d1_eq_cond_wraps_explicit_mmio_machine_operations() {
     // Language roles (EQ and COND) are admitted by the SENS compiler export.
     // MMIO calls are not language functions: CML maps only their exact
     // target-ABI names to the closed MachineOp enum at this boundary.
-    let source = "((функція (mmio) ((функція (_) (за-умовою ((тотожне? (mmio-read32 mmio 20) 1) 42))) (mmio-write32 mmio 20 1))) (mmio-capability))";
+    let offset = "#d24:000000000000000000010100";
+    let one = "#d24:000000000000000000000001";
+    let source = format!(
+        "((функція (mmio) ((функція (_) (за-умовою ((тотожне? (mmio-read32 mmio {offset}) {one}) (як-є відповідь)))) (mmio-write32 mmio {offset} {one}))) (mmio-capability))"
+    );
     let lowered = lower_current_sens_source(source, pinned_compiler_export())
         .expect("current SENS EQ/COND with explicit MMIO operations must lower");
 
@@ -591,12 +595,12 @@ fn current_sens_d1_eq_cond_wraps_explicit_mmio_machine_operations() {
 }
 
 #[test]
-fn current_sens_selector_on_d1_predicate_uses_typed_runtime_endpoint() {
+fn current_sens_selector_on_quoted_atom_uses_typed_runtime_endpoint() {
     // The exact current SENS D3 SelectorHead role (ук "перше") must reach the
-    // WSM runtime as a typed mechanism call. A D1 predicate is not a pair,
-    // so the selector must use its typed runtime endpoint, not legacy SID
-    // dispatch or an implicit conversion to another value.
-    let source = "(перше так)";
+    // WSM runtime as a typed mechanism call. A quoted symbol is an atom, not
+    // a pair, so the selector must use its typed runtime endpoint, not legacy
+    // SID dispatch or an implicit conversion to another value.
+    let source = "(перше (як-є кіт))";
     let lowered = lower_current_sens_source(source, pinned_compiler_export())
         .expect("current SENS SelectorHead source must lower through verified registry");
     assert_eq!(
@@ -609,7 +613,7 @@ fn current_sens_selector_on_d1_predicate_uses_typed_runtime_endpoint() {
         [Ir::Prim {
             op: PrimOp::CompilerMechanism(RichCompilerMechanismRef::SelectorHead),
             args
-        }] if matches!(args.as_slice(), [Ir::PredicateBit(true)])
+        }] if matches!(args.as_slice(), [Ir::Quote(Quoted::Sym { .. })])
     ));
 
     let assembly = X86FreestandingBackend::new()
@@ -646,18 +650,21 @@ fn current_sens_selector_on_d1_predicate_uses_typed_runtime_endpoint() {
 }
 
 fn bounded_current_sens_mmio_poll_source(expected_status: u64) -> String {
-    // A finite 64-clause D3:110 scan. Each clause evaluates one exact D1 EQ
-    // over a volatile MMIO read; no legacy SID identity, recursive host loop,
-    // or unbounded spin is involved. Exhaustion is structural D3:000.
+    // A finite 64-clause D3:110 scan. Numeric operands carry explicit D24
+    // identity; no unqualified host-number literal enters the SENS reader.
+    let offset = "#d24:000000000000000000010100";
+    let write_value = "#d24:000000000000000000000001";
+    let expected = format!("#d24:{expected_status:024b}");
+    let branch_value = "(як-є підтверджено)";
     let mut clauses = String::new();
     for _ in 0..64 {
         clauses.push_str(&format!(
-            "((тотожне? (mmio-read32 mmio 20) {expected_status}) 1) "
+            "((тотожне? (mmio-read32 mmio {offset}) {expected}) {branch_value}) "
         ));
     }
     format!(
         "((функція (mmio) ((функція (_) (за-умовою {clauses})) \
-         (mmio-write32 mmio 20 1))) (mmio-capability))"
+         (mmio-write32 mmio {offset} {write_value}))) (mmio-capability))"
     )
 }
 

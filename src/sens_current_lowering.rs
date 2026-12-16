@@ -252,6 +252,50 @@ fn symbol_name(symbol: &str) -> Ir {
     Ir::Var(symbol.to_uppercase())
 }
 
+/// CML's current freestanding machine ABI admits explicitly qualified D24
+/// integer atoms in this narrow scalar path. The exact-width two's-complement
+/// word is checked before projection to the target's signed scalar register.
+fn lower_d24_abi_integer(number: &sens::BinaryNumber) -> Result<Ir, CurrentLowerError> {
+    if number.numeric_domain_width() != Some(24) {
+        return Err(CurrentLowerError::UnsupportedLiteral(
+            "machine scalar projection currently requires exact D24 identity",
+        ));
+    }
+
+    let bits = number
+        .exact_numeric_domain_bits()
+        .ok_or(CurrentLowerError::UnsupportedLiteral(
+            "invalid exact D24 numeric carrier",
+        ))?;
+    if bits.len() != 24 || bits.iter().any(|bit| *bit > 1) {
+        return Err(CurrentLowerError::UnsupportedLiteral(
+            "invalid exact D24 numeric word",
+        ));
+    }
+
+    let raw = bits
+        .iter()
+        .fold(0i64, |value, bit| (value << 1) | i64::from(*bit));
+    let signed = if bits[0] == 1 {
+        raw - (1i64 << 24)
+    } else {
+        raw
+    };
+    Ok(Ir::Int(signed))
+}
+
+/// D24 is projected only at a known CML machine-ABI or D1 atom-equality
+/// boundary. Unqualified numbers and wider numeric domains remain rejected.
+fn lower_d24_abi_argument(
+    expression: &Expr,
+    registry: &VerifiedCurrentRegistry,
+) -> Result<Ir, CurrentLowerError> {
+    match &expression.kind {
+        ExprKind::BinaryNumber(number) => lower_d24_abi_integer(number),
+        _ => lower_expr(expression, registry),
+    }
+}
+
 fn lower_quoted(expr: &Expr) -> Result<Quoted, CurrentLowerError> {
     match &expr.kind {
         ExprKind::Number(_, Exactness::Exact) => Err(CurrentLowerError::UnsupportedLiteral(
@@ -334,7 +378,7 @@ fn lower_expr(expr: &Expr, registry: &VerifiedCurrentRegistry) -> Result<Ir, Cur
                         op: operation,
                         args: items[1..]
                             .iter()
-                            .map(|arg| lower_expr(arg, registry))
+                            .map(|arg| lower_d24_abi_argument(arg, registry))
                             .collect::<Result<Vec<_>, _>>()?,
                     });
                 }
@@ -495,12 +539,18 @@ fn lower_domain_call(
         RichCompilerMechanismRef::AtomPredicateD1
         | RichCompilerMechanismRef::SelectorTail
         | RichCompilerMechanismRef::SelectorHead
-        | RichCompilerMechanismRef::AtomEqualityD1
         | RichCompilerMechanismRef::PairConstruct => Ok(Ir::Prim {
             op: PrimOp::CompilerMechanism(mechanism),
             args: arguments
                 .iter()
                 .map(|arg| lower_expr(arg, registry))
+                .collect::<Result<Vec<_>, _>>()?,
+        }),
+        RichCompilerMechanismRef::AtomEqualityD1 => Ok(Ir::Prim {
+            op: PrimOp::CompilerMechanism(mechanism),
+            args: arguments
+                .iter()
+                .map(|arg| lower_d24_abi_argument(arg, registry))
                 .collect::<Result<Vec<_>, _>>()?,
         }),
     }
@@ -687,6 +737,38 @@ mod tests {
                 crate::sens_domain_bridge::BridgeError::UnknownProofReference
             ))
         );
+    }
+
+
+    #[test]
+    fn explicit_d24_numeric_carrier_projects_signed_two_complement_exactly_at_abi() {
+        let mut positive_bits = vec![0; 24];
+        positive_bits[22] = 1;
+        let positive =
+            sens::BinaryNumber::from_numeric_domain_bits(24, &positive_bits).unwrap();
+        assert_eq!(lower_d24_abi_integer(&positive).unwrap(), Ir::Int(2));
+
+        let negative_bits = vec![1; 24];
+        let negative =
+            sens::BinaryNumber::from_numeric_domain_bits(24, &negative_bits).unwrap();
+        assert_eq!(lower_d24_abi_integer(&negative).unwrap(), Ir::Int(-1));
+    }
+
+    #[test]
+    fn machine_abi_projection_rejects_unqualified_and_wider_numeric_values() {
+        let unqualified = sens::BinaryNumber::from_bits([1, 0, 1]).unwrap();
+        assert!(matches!(
+            lower_d24_abi_integer(&unqualified),
+            Err(CurrentLowerError::UnsupportedLiteral(_))
+        ));
+
+        let mut d48_bits = vec![0; 48];
+        d48_bits[47] = 1;
+        let d48 = sens::BinaryNumber::from_numeric_domain_bits(48, &d48_bits).unwrap();
+        assert!(matches!(
+            lower_d24_abi_integer(&d48),
+            Err(CurrentLowerError::UnsupportedLiteral(_))
+        ));
     }
 
     #[test]
