@@ -26,6 +26,7 @@ pub enum LowerErrorKind {
     Arity,
     InvalidForm,
     Semantic,
+    NestingTooDeep,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -53,6 +54,16 @@ impl LowerError {
         Self {
             kind: LowerErrorKind::Semantic,
             detail: error.to_string(),
+        }
+    }
+
+    fn nesting(error: crate::depth::NestingLimitExceeded, structure: &str) -> Self {
+        Self {
+            kind: LowerErrorKind::NestingTooDeep,
+            detail: format!(
+                "maximum {structure} nesting depth exceeded: found {}, maximum {}",
+                error.found_depth, error.max_depth
+            ),
         }
     }
 }
@@ -86,6 +97,10 @@ fn top_level_definition_name(expr: &Expr) -> Option<String> {
 }
 
 pub fn lower_program(exprs: &[Expr]) -> Result<Vec<Ir>, LowerError> {
+    // Guard before constant folding and semantic analysis: both walk the AST.
+    crate::depth::check_ast_depth(exprs)
+        .map_err(|error| LowerError::nesting(error, "AST"))?;
+
     let folded: Vec<Expr> = exprs
         .iter()
         .map(crate::pratyahara::fold_constants)
@@ -106,10 +121,13 @@ pub fn lower_program(exprs: &[Expr]) -> Result<Vec<Ir>, LowerError> {
         }
     }
 
-    folded
+    let lowered = folded
         .iter()
         .map(|expr| lower_expr_admitted(expr, &env))
-        .collect()
+        .collect::<Result<Vec<_>, _>>()?;
+    crate::depth::check_ir_depth(&lowered)
+        .map_err(|error| LowerError::nesting(error, "IR"))?;
+    Ok(lowered)
 }
 
 /// Lower and mark explicit self-tail-calls inside `Def` bodies.
@@ -217,8 +235,13 @@ impl Env {
 }
 
 pub fn lower_expr(expr: &Expr) -> Result<Ir, LowerError> {
+    crate::depth::check_ast_depth(std::slice::from_ref(expr))
+        .map_err(|error| LowerError::nesting(error, "AST"))?;
     semantic::analyze_expr(expr).map_err(LowerError::semantic)?;
-    lower_expr_admitted(expr, &Env::default())
+    let lowered = lower_expr_admitted(expr, &Env::default())?;
+    crate::depth::check_ir_depth(std::slice::from_ref(&lowered))
+        .map_err(|error| LowerError::nesting(error, "IR"))?;
+    Ok(lowered)
 }
 
 fn lower_expr_admitted(expr: &Expr, env: &Env) -> Result<Ir, LowerError> {
@@ -592,43 +615,43 @@ fn lower_let_star(args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
     let Expr::List(bindings) = bindings_expr else {
         return Err(LowerError::invalid_form("let* expects a binding list"));
     };
-    if bindings.is_empty() {
-        return lower_expr_admitted(body_expr, env);
+
+    // Preserve sequential visibility without recursively manufacturing one
+    // temporary let* AST per binding. The resulting IR is checked at the
+    // public lowering boundary before it can reach a recursive backend.
+    let mut inner = env.clone();
+    let mut lowered_bindings = Vec::with_capacity(bindings.len());
+
+    for binding in bindings {
+        let Expr::List(pair) = binding else {
+            return Err(LowerError::invalid_form("let* binding must be a list"));
+        };
+        let [name_expr, value_expr] = pair.as_slice() else {
+            return Err(LowerError::invalid_form(
+                "let* binding must be (name value)",
+            ));
+        };
+        let Expr::Symbol(name) = name_expr else {
+            return Err(LowerError::invalid_form(
+                "let* binding name must be a symbol",
+            ));
+        };
+
+        let name = name.to_uppercase();
+        let value = lower_expr_admitted(value_expr, &inner)?;
+        lowered_bindings.push((name.clone(), value));
+        inner.bound.push(name);
     }
-    let mut iter = bindings.iter();
-    let first = iter.next().unwrap();
-    let rest: Vec<Expr> = iter.cloned().collect();
-    let Expr::List(pair) = first else {
-        return Err(LowerError::invalid_form("let* binding must be a list"));
-    };
-    let [name_expr, value_expr] = pair.as_slice() else {
-        return Err(LowerError::invalid_form(
-            "let* binding must be (name value)",
-        ));
-    };
-    let Expr::Symbol(name) = name_expr else {
-        return Err(LowerError::invalid_form(
-            "let* binding name must be a symbol",
-        ));
-    };
-    let inner_body = if rest.is_empty() {
-        body_expr.clone()
-    } else {
-        Expr::List(vec![
-            Expr::Symbol("let*".to_string()),
-            Expr::List(rest),
-            body_expr.clone(),
-        ])
-    };
-    let expanded = Expr::List(vec![
-        Expr::Symbol("let".to_string()),
-        Expr::List(vec![Expr::List(vec![
-            Expr::Symbol(name.to_string()),
-            value_expr.clone(),
-        ])]),
-        inner_body,
-    ]);
-    lower_expr_admitted(&expanded, env)
+
+    let mut body = lower_expr_admitted(body_expr, &inner)?;
+    for binding in lowered_bindings.into_iter().rev() {
+        body = Ir::Let {
+            bindings: vec![binding],
+            body: Box::new(body),
+        };
+    }
+
+    Ok(body)
 }
 
 fn lower_def(args: &[Expr], env: &Env) -> Result<Ir, LowerError> {

@@ -5,6 +5,7 @@ mod c1_driver_runtime;
 pub mod c_backend;
 pub mod canon;
 pub mod compiler;
+pub mod depth;
 pub mod compiler_artifact;
 pub mod compiler_mechanism;
 pub mod compiler_passes;

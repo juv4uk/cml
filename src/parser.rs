@@ -191,9 +191,45 @@ pub fn parse(input: &str) -> Result<Vec<Expr>, ParseError> {
     let mut tokens = tokenize(input);
     let mut exprs = Vec::new();
     while tokens.peek().is_some() {
-        exprs.push(parse_expr(&mut tokens)?);
+        exprs.push(parse_expr(&mut tokens, 0)?);
     }
     Ok(exprs)
+}
+
+fn nesting_error(location: SourceLocation) -> ParseError {
+    ParseError::unexpected_token(
+        format!(
+            "maximum AST nesting depth exceeded (max {})",
+            crate::depth::MAX_NESTING_DEPTH
+        ),
+        location,
+    )
+}
+
+/// SENS owns canonical parsing, but CML bounds its recursive import walk before
+/// converting the returned tree into the legacy Expr projection.
+fn check_canonical_depth(expressions: &[sens::Expr]) -> Result<(), ParseError> {
+    let mut pending: Vec<(&sens::Expr, usize)> =
+        expressions.iter().map(|expression| (expression, 0)).collect();
+
+    while let Some((expression, depth)) = pending.pop() {
+        if depth > crate::depth::MAX_NESTING_DEPTH {
+            return Err(nesting_error(canonical_location(expression.span)));
+        }
+
+        match &expression.kind {
+            sens::ExprKind::List(items) => {
+                pending.extend(items.iter().map(|item| (item, depth + 1)));
+            }
+            sens::ExprKind::Pair(head, tail) => {
+                pending.push((head, depth + 1));
+                pending.push((tail, depth + 1));
+            }
+            _ => {}
+        }
+    }
+
+    Ok(())
 }
 
 fn canonical_location(span: sens::Span) -> SourceLocation {
@@ -228,29 +264,35 @@ fn import_canonical_expr(expr: &sens::Expr) -> Result<Expr, ParseError> {
 /// historical human/SID8 lexer. D2 structure is owned by the upstream reader;
 /// payloads arrive here carrying their exact domain identity.
 pub fn parse_canonical_binary(input: &str) -> Result<Vec<Expr>, ParseError> {
-    sens::parse_canonical_binary(input)
-        .map_err(|error| {
-            ParseError::unexpected_token(
-                format!("canonical SENS parse failed: {error}"),
-                SourceLocation { line: 1, column: 1 },
-            )
-        })?
-        .iter()
-        .map(import_canonical_expr)
-        .collect()
+    let parsed = sens::parse_canonical_binary(input).map_err(|error| {
+        ParseError::unexpected_token(
+            format!("canonical SENS parse failed: {error}"),
+            SourceLocation { line: 1, column: 1 },
+        )
+    })?;
+    check_canonical_depth(&parsed)?;
+    parsed.iter().map(import_canonical_expr).collect()
 }
 
-fn parse_expr(tokens: &mut Tokens) -> Result<Expr, ParseError> {
+fn parse_expr(tokens: &mut Tokens, nesting: usize) -> Result<Expr, ParseError> {
     let token = match tokens.next() {
         Some(token) => token,
         None => return Err(tokens.eof_error()),
     };
 
     match token.text.as_str() {
-        "(" => parse_list(tokens),
+        "(" => {
+            if nesting >= crate::depth::MAX_NESTING_DEPTH {
+                return Err(nesting_error(token.location));
+            }
+            parse_list(tokens, nesting + 1)
+        }
         ")" => Err(ParseError::unexpected_token(")", token.location)),
         "'" => {
-            let quoted = parse_expr(tokens)?;
+            if nesting >= crate::depth::MAX_NESTING_DEPTH {
+                return Err(nesting_error(token.location));
+            }
+            let quoted = parse_expr(tokens, nesting + 1)?;
             Ok(Expr::List(vec![Expr::Symbol("quote".to_string()), quoted]))
         }
         "#i32" => parse_numeric_buffer(tokens, false),
@@ -470,7 +512,7 @@ fn parse_numeric_buffer(tokens: &mut Tokens, f32_elements: bool) -> Result<Expr,
     }
 }
 
-fn parse_list(tokens: &mut Tokens) -> Result<Expr, ParseError> {
+fn parse_list(tokens: &mut Tokens, nesting: usize) -> Result<Expr, ParseError> {
     let mut list = Vec::new();
     while let Some(peeked) = tokens.peek() {
         if peeked.text == ")" {
@@ -478,7 +520,7 @@ fn parse_list(tokens: &mut Tokens) -> Result<Expr, ParseError> {
             return Ok(Expr::List(list));
         } else if peeked.text == "." {
             tokens.next();
-            let dotted = parse_expr(tokens)?;
+            let dotted = parse_expr(tokens, nesting)?;
             let closing = match tokens.next() {
                 Some(token) => token,
                 None => return Err(tokens.eof_error()),
@@ -491,7 +533,7 @@ fn parse_list(tokens: &mut Tokens) -> Result<Expr, ParseError> {
             }
             return Ok(Expr::DottedList(list, Box::new(dotted)));
         }
-        list.push(parse_expr(tokens)?);
+        list.push(parse_expr(tokens, nesting)?);
     }
     Err(tokens.eof_error())
 }

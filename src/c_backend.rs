@@ -75,6 +75,8 @@ pub enum CompileError {
     UnsupportedTypedBuffer,
     /// An IR variant that this backend does not yet support.
     UnsupportedVariant(&'static str),
+    /// Prevent recursive C emission from exhausting the host call stack.
+    NestingTooDeep { found: usize, max: usize },
 }
 
 impl fmt::Display for CompileError {
@@ -87,6 +89,10 @@ impl fmt::Display for CompileError {
             CompileError::UnsupportedTypedBuffer => write!(
                 f,
                 "unsupported typed numeric buffer in C backend: use a compute backend"
+            ),
+            CompileError::NestingTooDeep { found, max } => write!(
+                f,
+                "maximum IR nesting depth exceeded in C backend: found {found}, maximum {max}"
             ),
             CompileError::UnsupportedVariant(variant) => {
                 write!(f, "unsupported IR variant in C backend: {variant}")
@@ -1009,6 +1015,13 @@ impl CBackend {
     /// followed by exactly one expression -- the same shape every
     /// `evidence/`-worthy `cml` fixture in this repo already has.
     pub fn compile_program(&mut self, program: &[Ir]) -> Result<String, CompileError> {
+        crate::depth::check_ir_depth(program).map_err(|error| {
+            CompileError::NestingTooDeep {
+                found: error.found_depth,
+                max: error.max_depth,
+            }
+        })?;
+
         let mut main_body = String::new();
         // COMPILER-04 / COMPILER-12: two-pass top-level defs so mutual
         // recursion sees sibling placeholders before any closure captures

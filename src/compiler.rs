@@ -24,6 +24,8 @@ pub enum CompileError {
     UnsupportedNumericBuffer,
     /// A symbol-table-aware emission would exceed the 16-bit LOADSYM field.
     SymbolTableOverflow,
+    /// Recursive validation and emission are bounded by the shared CML depth limit.
+    NestingTooDeep { found: usize, max: usize },
     /// An IR variant that is semantically supported by CML but lacks an fpga-lisp emission path.
     UnsupportedVariant(&'static str),
 }
@@ -52,6 +54,10 @@ impl fmt::Display for CompileError {
                     MAX_LOADI_MAGNITUDE
                 )
             }
+            CompileError::NestingTooDeep { found, max } => write!(
+                f,
+                "Nesting: IR depth {found} exceeds the maximum supported depth {max}"
+            ),
             CompileError::UnsupportedVariant(variant) => {
                 write!(f, "Unsupported: IR variant for FPGA target: {variant}")
             }
@@ -219,6 +225,12 @@ impl Compiler {
     }
 
     pub fn compile(&mut self, program: &[Ir]) -> Result<String, CompileError> {
+        crate::depth::check_ir_depth(program).map_err(|error| {
+            CompileError::NestingTooDeep {
+                found: error.found_depth,
+                max: error.max_depth,
+            }
+        })?;
         program.iter().try_for_each(validate_ir)?;
 
         // Initialize R4 (ENV) and R11 (Stack) to NIL at program start
