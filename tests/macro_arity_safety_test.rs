@@ -85,3 +85,24 @@ fn malformed_defmacro_with_multiple_body_forms_is_rejected() {
         4,
     );
 }
+
+#[test]
+fn macro_cond_rejects_non_list_and_wrong_arity_clauses() {
+    let non_list = expand_error("(defmacro bad (x) (cond x)) (bad 1)");
+    assert_eq!(
+        non_list,
+        MacroError::InvalidCondClause { index: 0 },
+        "a non-list clause must not be silently ignored"
+    );
+
+    let wrong_arity = expand_error("(defmacro bad (x) (cond (t 1 2))) (bad 1)");
+    assert_eq!(
+        wrong_arity,
+        MacroError::InvalidArity {
+            form: "cond clause #0".to_string(),
+            expected: "2".to_string(),
+            actual: 3,
+        },
+        "a malformed clause must not silently turn into NIL"
+    );
+}

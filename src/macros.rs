@@ -31,6 +31,8 @@ pub enum MacroError {
     InvalidDefmacro(String),
     /// A macro parameter list is not a supported symbol/fixed/rest shape.
     InvalidMacroParameters(String),
+    /// A cond clause is not a proper list.
+    InvalidCondClause { index: usize },
     /// An unsupported form was encountered in a macro body.
     UnsupportedForm(String),
 }
@@ -55,6 +57,9 @@ impl fmt::Display for MacroError {
             }
             MacroError::InvalidMacroParameters(reason) => {
                 write!(f, "macro definition: invalid parameter list: {reason}")
+            }
+            MacroError::InvalidCondClause { index } => {
+                write!(f, "macro body: cond clause #{index} must be a proper list")
             }
             MacroError::UnsupportedForm(form) => write!(f, "macro body: unsupported form `{form}`"),
         }
@@ -359,10 +364,16 @@ fn eval_macro_body(expr: &Expr, env: &HashMap<String, Expr>) -> Result<Expr, Mac
                     Ok(truthy(a == b))
                 }
                 "cond" => {
-                    for branch in &list[1..] {
-                        let Expr::List(pair) = branch else { continue };
+                    for (index, branch) in list[1..].iter().enumerate() {
+                        let Expr::List(pair) = branch else {
+                            return Err(MacroError::InvalidCondClause { index });
+                        };
                         if pair.len() != 2 {
-                            continue;
+                            return Err(MacroError::InvalidArity {
+                                form: format!("cond clause #{index}"),
+                                expected: "2".to_string(),
+                                actual: pair.len(),
+                            });
                         }
                         let test = eval_macro_body(&pair[0], env)?;
                         if !is_nil(&test) {
