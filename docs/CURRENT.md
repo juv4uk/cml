@@ -1,6 +1,14 @@
 # CML — чинна точка входу та стан інтеграції з SENS
 
-## Чинний checkpoint: SENS Contract 12.0 · 2026-12-07
+## Чинний checkpoint · 2026-12-16
+
+- **CML build/support pin:** 325b85b461252558c000ff5bc74e3c94d04cd9ed — API-only backport на базі SENS Contract-12 SHA a1438816cd3fa4490e592a69dcc2b9084f68d960. Відкрито вже наявний exact-domain lowerer (pub(crate) → pub + root re-export) і додано тест API. Root language-contract.lisp лишився blob 1f4a1bb167c518b31c735249b2a05834c6cb254d; normative Contract-12 blob c0732b6403dfaf653415d3b13de94ad35a11202c не змінювався.
+- **Observed SENS main:** 3a589cbaa48360ba8b88413e93a9a5dd022312ea; root language-contract.lisp має blob af3d062d33fdfbe09cbcb76e5a63cf034393ab66 і зазначає Contract 13 ratification. Це тільки drift/intake reference, не build pin і не підтримка Contract 13.
+- **Exact-domain споживачі:** current source, canonical T5, C1 evidence та SLOT oracle використовують sens::lower_exact_domain_program; історичний lower_program лишився для legacy входів.
+- **Depth guard:** AST/IR/quoted data перевіряються ітеративно до рекурсивних проходів, спільний ліміт — 256; let* будується ітеративно. Коміти: 3ca6ebf, b9db658, 4709a69.
+- **Перевірки:** основний CML CI disabled_manually; спеціалізовані exact-head workflows мають підтвердити результати. PASS не заявляється до фактичного завершення.
+
+## Історичний checkpoint: SENS Contract 12.0 · 2026-12-07
 
 **Знімок перевірено проти CML `master` `a9603259ca07815baf229703ae410ce3bd5d7ce2` та SENS `main` `229ebbe06e8ea04b2d2bca485eda1b680c331f1b`.**
 

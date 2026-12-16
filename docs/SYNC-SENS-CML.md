@@ -1,6 +1,15 @@
 # Синхронізація SENS ↔ CML — Contract 12.0
 
-## Актуальний handoff · 2026-12-07 · перевірка GitHub на 03:14 UTC
+## Актуальний handoff · 2026-12-16
+
+- CML build/support/gitlink = API-only SENS backport 325b85b461252558c000ff5bc74e3c94d04cd9ed, parent a1438816cd3fa4490e592a69dcc2b9084f68d960. Відкрито лише public API вже наявного exact-domain lowerer; жодного семантичного закону чи authority-файла не змінено.
+- SENS main observed-current = 3a589cbaa48360ba8b88413e93a9a5dd022312ea; root authority blob у цьому знімку af3d062d33fdfbe09cbcb76e5a63cf034393ab66 має позначку Contract 13 ratification. Це forward-drift, не підтримуваний CML build pin.
+- API-only backport зберігає Contract-12 root authority blob 1f4a1bb167c518b31c735249b2a05834c6cb254d та нормативний Contract-12 blob c0732b6403dfaf653415d3b13de94ad35a11202c.
+- CML exact-source lowerers використовують sens::lower_exact_domain_program; historical lowerer не використовується для canonical current source.
+- Основний CML CI лишається disabled_manually; спеціалізовані перевірки цього pin потребують фактичного завершення. Жоден queued/in-progress/diagnostic run не є PASS.
+- Compatibility claim CML лишається contract=(2 0), observed-upstream-contract=(13 0), status=upgrade-required.
+
+## Історичний handoff · 2026-12-07 · перевірка GitHub на 03:14 UTC
 
 Цей блок має пріоритет над нижчими історичними checkpoint-записами. Це snapshot GitHub-стану на 03:14 UTC; статус `in_progress` ніколи не означає PASS. Повна кодова сумісність CML із Contract 12.0 не оголошена.
 

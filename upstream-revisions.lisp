@@ -1,8 +1,9 @@
 ; upstream-revisions.lisp — canonical upstream revision channels for CML
 ; (juv4uk/sens, renamed from juv4uk/my-lisp per #310).
 ; Revision roles are evidence metadata, not language-semantic authority.
-; 2026-12-16: SENS exposes its pre-existing exact-domain program lowerer as a
-; public embedding API. No language law, domain role, or execution mechanism changed.
+; 2026-12-16: build/support use an API-only backport parented on the exact
+; Contract-12 snapshot. It changes only Rust visibility/re-export and an API
+; test; the ratified language authority is unchanged. SENS main is observed only.
 ;
 ; build-source:
 ;   the external/sens gitlink the CML Rust build compiles against.
@@ -27,11 +28,11 @@
  (version . (1 2))
  (repository . "juv4uk/sens")
  (build-source . external/sens-gitlink)
- (build-source-sha . "3a589cbaa48360ba8b88413e93a9a5dd022312ea")
+ (build-source-sha . "325b85b461252558c000ff5bc74e3c94d04cd9ed")
  (supported-pin-source . external/sens-gitlink)
- (supported-pin-sha . "3a589cbaa48360ba8b88413e93a9a5dd022312ea")
+ (supported-pin-sha . "325b85b461252558c000ff5bc74e3c94d04cd9ed")
  (observed-current-source . exact-github-commit)
- (observed-current-sha . "229ebbe06e8ea04b2d2bca485eda1b680c331f1b")
+ (observed-current-sha . "3a589cbaa48360ba8b88413e93a9a5dd022312ea")
  (bootstrap-core1-source . exact-github-commit)
  (bootstrap-core1-source-sha . "d359c4885e0609a6c8350daf45de157b40cf48f3")
  (historical

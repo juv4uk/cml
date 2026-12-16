@@ -12,7 +12,7 @@
               ; compatibility claim.
               (contract . (2 0))
               (supported-revision-channel . supported-pin)
-              (observed-upstream-contract . (12 0))
+              (observed-upstream-contract . (13 0))
               (observed-revision-channel . observed-current)
               (status . upgrade-required)
               ; Глобальна заявка лишається 2.0 не тому, що нічого не зроблено, а тому,
@@ -75,9 +75,9 @@
                                             (contract-12-source-parity . not-claimed)))
                   (verified-by . "tests/wasi_backend_test.rs")
                   (semantic-scope . ((cml-supported-contract . (2 0))
-                                     (sens-build-source-sha . "3a589cbaa48360ba8b88413e93a9a5dd022312ea")
-                                     (observed-sens-contract . (12 0))
-                                     (observed-sens-sha . "229ebbe06e8ea04b2d2bca485eda1b680c331f1b")
+                                     (sens-build-source-sha . "325b85b461252558c000ff5bc74e3c94d04cd9ed")
+                                     (observed-sens-contract . (13 0))
+                                     (observed-sens-sha . "3a589cbaa48360ba8b88413e93a9a5dd022312ea")
                                      (contract-12-source-lowering . not-claimed)))))
  (x86-freestanding-backend . ((status . bounded-boxed-rational-literal-representation)
                                  (target-abi . ((revision . "a4b6c44f59385dce3b3fdef6e40847fb42798ed1")

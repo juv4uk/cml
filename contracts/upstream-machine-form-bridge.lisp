@@ -5,7 +5,7 @@
   (schema cml-machine-form-bridge-provenance/1)
   (upstream-repository "juv4uk/sens")
   (revision-channel supported-pin)
-  (revision-sha "a1438816cd3fa4490e592a69dcc2b9084f68d960")
+  (revision-sha "325b85b461252558c000ff5bc74e3c94d04cd9ed")
   (contract-path "lib/machine/lowering/semantic-x86-64.lisp")
   (contract-git-blob "19ca67bd87b930954836b6ac4c19bfe1ba48eeb8")
   (bridge-slice (mov-r64-imm64 add-r64-r64 ret))
