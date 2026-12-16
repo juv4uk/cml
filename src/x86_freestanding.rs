@@ -45,7 +45,10 @@ pub enum CompileError {
     FixnumOutOfRange(i64),
     TooManySymbols,
     /// Prevent recursive machine-code lowering from exhausting the host call stack.
-    NestingTooDeep { found: usize, max: usize },
+    NestingTooDeep {
+        found: usize,
+        max: usize,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -270,11 +273,9 @@ impl X86FreestandingBackend {
         if program.is_empty() {
             return Err(CompileError::EmptyProgram);
         }
-        crate::depth::check_ir_depth(program).map_err(|error| {
-            CompileError::NestingTooDeep {
-                found: error.found_depth,
-                max: error.max_depth,
-            }
+        crate::depth::check_ir_depth(program).map_err(|error| CompileError::NestingTooDeep {
+            found: error.found_depth,
+            max: error.max_depth,
         })?;
 
         // Detect the tail-call program shape:

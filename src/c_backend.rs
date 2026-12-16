@@ -1015,11 +1015,9 @@ impl CBackend {
     /// followed by exactly one expression -- the same shape every
     /// `evidence/`-worthy `cml` fixture in this repo already has.
     pub fn compile_program(&mut self, program: &[Ir]) -> Result<String, CompileError> {
-        crate::depth::check_ir_depth(program).map_err(|error| {
-            CompileError::NestingTooDeep {
-                found: error.found_depth,
-                max: error.max_depth,
-            }
+        crate::depth::check_ir_depth(program).map_err(|error| CompileError::NestingTooDeep {
+            found: error.found_depth,
+            max: error.max_depth,
         })?;
 
         let mut main_body = String::new();
@@ -1368,9 +1366,9 @@ impl CBackend {
     ) -> Result<String, CompileError> {
         if args.is_empty()
             && sid
-            == sens::DomainIdentity::D4(sens::CoreD4::from_word(
-            sens::Bit4::new(0b1110).unwrap(),
-        ))
+                == sens::DomainIdentity::D4(sens::CoreD4::from_word(
+                    sens::Bit4::new(0b1110).unwrap(),
+                ))
         {
             return Ok("&NIL_V".to_string());
         }
@@ -1388,46 +1386,46 @@ impl CBackend {
         // the DomainIdentity payload; arity/type rules live in the existing runtime
         // mechanism selected only after that SID dispatch.
         if sid == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b010).unwrap()))
+                || sid
+                    == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap()))
+                || sid
+                    == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap()))
+                || sid
+                    == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap()))
+                || sid
+                    == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap()))
             || sid
-            == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b101).unwrap()))
+                == sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                    sens::Bit5::new(0b01010).unwrap(),
+                ))
             || sid
-            == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b111).unwrap()))
+                == sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                    sens::Bit5::new(0b01011).unwrap(),
+                ))
             || sid
-            == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap()))
+                == sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                    sens::Bit5::new(0b10110).unwrap(),
+                ))
             || sid
-            == sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b011).unwrap()))
+                == sens::DomainIdentity::D8(sens::CoreD8::from_word(
+                    sens::Bit8::new(0b11110110).unwrap(),
+                ))
             || sid
-            == sens::DomainIdentity::D5(sens::CoreD5::from_word(
-            sens::Bit5::new(0b01010).unwrap(),
-        ))
+                == sens::DomainIdentity::D5(sens::CoreD5::from_word(
+                    sens::Bit5::new(0b11010).unwrap(),
+                ))
             || sid
-            == sens::DomainIdentity::D5(sens::CoreD5::from_word(
-            sens::Bit5::new(0b01011).unwrap(),
-        ))
-            || sid
-            == sens::DomainIdentity::D5(sens::CoreD5::from_word(
-            sens::Bit5::new(0b10110).unwrap(),
-        ))
-            || sid
-            == sens::DomainIdentity::D8(sens::CoreD8::from_word(
-            sens::Bit8::new(0b11110110).unwrap(),
-        ))
-            || sid
-            == sens::DomainIdentity::D5(sens::CoreD5::from_word(
-            sens::Bit5::new(0b11010).unwrap(),
-        ))
-            || sid
-            == sens::DomainIdentity::D8(sens::CoreD8::from_word(
-            sens::Bit8::new(0b11110111).unwrap(),
-        ))
+                == sens::DomainIdentity::D8(sens::CoreD8::from_word(
+                    sens::Bit8::new(0b11110111).unwrap(),
+                ))
         {
             return self.compile_sid8_runtime_apply(sid, args, env);
         }
 
         if sid
-            == sens::DomainIdentity::D9(sens::CoreD9::from_word(
-            sens::Bit9::new(0b110011111).unwrap(),
-        ))
+                == sens::DomainIdentity::D9(sens::CoreD9::from_word(
+                    sens::Bit9::new(0b110011111).unwrap(),
+                ))
         {
             require_arity(2)?;
             let function = self.compile_expr(&args[0], env)?;
@@ -1543,9 +1541,8 @@ mod callable_identity_tests {
 
     #[test]
     fn legacy_identity_values_and_calls_fail_closed() {
-        let identity = sens::DomainIdentity::D3(sens::Bija3::from_word(
-            sens::Bit3::new(0b100).unwrap(),
-        ));
+        let identity =
+            sens::DomainIdentity::D3(sens::Bija3::from_word(sens::Bit3::new(0b100).unwrap()));
         let mut backend = CBackend::new();
         assert!(matches!(
             backend.compile_program(&[Ir::Sid(identity)]),

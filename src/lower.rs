@@ -98,8 +98,7 @@ fn top_level_definition_name(expr: &Expr) -> Option<String> {
 
 pub fn lower_program(exprs: &[Expr]) -> Result<Vec<Ir>, LowerError> {
     // Guard before constant folding and semantic analysis: both walk the AST.
-    crate::depth::check_ast_depth(exprs)
-        .map_err(|error| LowerError::nesting(error, "AST"))?;
+    crate::depth::check_ast_depth(exprs).map_err(|error| LowerError::nesting(error, "AST"))?;
 
     let folded: Vec<Expr> = exprs
         .iter()
@@ -125,8 +124,7 @@ pub fn lower_program(exprs: &[Expr]) -> Result<Vec<Ir>, LowerError> {
         .iter()
         .map(|expr| lower_expr_admitted(expr, &env))
         .collect::<Result<Vec<_>, _>>()?;
-    crate::depth::check_ir_depth(&lowered)
-        .map_err(|error| LowerError::nesting(error, "IR"))?;
+    crate::depth::check_ir_depth(&lowered).map_err(|error| LowerError::nesting(error, "IR"))?;
     Ok(lowered)
 }
 
@@ -347,7 +345,11 @@ fn lower_list(list: &[Expr], env: &Env) -> Result<Ir, LowerError> {
 /// here; every other SID remains a first-class call value and keeps
 /// `Ir::App { func: Ir::Sid(sid), .. }` for the direct-SENS code dispatch
 /// (#238), never a SID-to-name fallback.
-fn lower_sid_head(_sid: sens::DomainIdentity, _args: &[Expr], _env: &Env) -> Result<Ir, LowerError> {
+fn lower_sid_head(
+    _sid: sens::DomainIdentity,
+    _args: &[Expr],
+    _env: &Env,
+) -> Result<Ir, LowerError> {
     Err(LowerError::invalid_form(
         "legacy SID call heads are retired by SENS Contract 12; identity alone does not admit a mechanism",
     ))
@@ -395,8 +397,8 @@ fn lower_call(func: &str, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
             // eight bits travel unchanged from here to the backend.
             if semantic_id
                 == sens::DomainIdentity::D9(sens::CoreD9::from_word(
-                sens::Bit9::new(0b110011111).unwrap(),
-            ))
+                    sens::Bit9::new(0b110011111).unwrap(),
+                ))
                 && args.len() != 2
             {
                 return Err(LowerError::arity(
@@ -421,8 +423,8 @@ fn lower_call(func: &str, args: &[Expr], env: &Env) -> Result<Ir, LowerError> {
             // callable table; it still lowers by its exact SENS code.
             if sid
                 == sens::DomainIdentity::D5(sens::CoreD5::from_word(
-                sens::Bit5::new(0b10111).unwrap(),
-            ))
+                    sens::Bit5::new(0b10111).unwrap(),
+                ))
                 && args.len() == 2
             {
                 return lower_sid_call(sid, args, env);
@@ -806,7 +808,8 @@ mod sid_head_tests {
             Expr::Symbol("reverse".into()),
             Expr::Symbol("x".into()),
         ]);
-        let ir = lower_expr_admitted(&expr, &Env::default()).expect("source call remains inspectable");
+        let ir =
+            lower_expr_admitted(&expr, &Env::default()).expect("source call remains inspectable");
         let Ir::App { func, args } = ir else {
             panic!("expected generic application, got {ir:?}");
         };

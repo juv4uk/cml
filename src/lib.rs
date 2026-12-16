@@ -5,12 +5,12 @@ mod c1_driver_runtime;
 pub mod c_backend;
 pub mod canon;
 pub mod compiler;
-pub mod depth;
 pub mod compiler_artifact;
 pub mod compiler_mechanism;
 pub mod compiler_passes;
 pub mod compute;
 pub mod core_profile;
+pub mod depth;
 pub mod wasi_backend;
 // Modern SENS proof-carrying AST/IR types are admitted only on candidate.
 // Historical pinned production continues to use its unmodified old modules.

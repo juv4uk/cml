@@ -28,8 +28,10 @@ impl std::error::Error for NestingLimitExceeded {}
 
 /// Check an AST forest without using the Rust call stack.
 pub fn check_ast_depth(expressions: &[Expr]) -> Result<(), NestingLimitExceeded> {
-    let mut pending: Vec<(&Expr, usize)> =
-        expressions.iter().map(|expression| (expression, 0)).collect();
+    let mut pending: Vec<(&Expr, usize)> = expressions
+        .iter()
+        .map(|expression| (expression, 0))
+        .collect();
 
     while let Some((expression, depth)) = pending.pop() {
         if depth > MAX_NESTING_DEPTH {

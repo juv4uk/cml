@@ -209,8 +209,10 @@ fn nesting_error(location: SourceLocation) -> ParseError {
 /// SENS owns canonical parsing, but CML bounds its recursive import walk before
 /// converting the returned tree into the legacy Expr projection.
 fn check_canonical_depth(expressions: &[sens::Expr]) -> Result<(), ParseError> {
-    let mut pending: Vec<(&sens::Expr, usize)> =
-        expressions.iter().map(|expression| (expression, 0)).collect();
+    let mut pending: Vec<(&sens::Expr, usize)> = expressions
+        .iter()
+        .map(|expression| (expression, 0))
+        .collect();
 
     while let Some((expression, depth)) = pending.pop() {
         if depth > crate::depth::MAX_NESTING_DEPTH {
