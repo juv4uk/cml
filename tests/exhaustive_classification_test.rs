@@ -1,8 +1,20 @@
 use cml::c_backend::{CBackend, CompileError as CCompileError};
 use cml::compiler::{CompileError as FpgaCompileError, Compiler};
+use cml::depth::MAX_NESTING_DEPTH;
 use cml::ir::{BufferLiteral, Ir, Params, PrimOp, Quoted};
 use cml::x86_freestanding::{CompileError as X86CompileError, X86FreestandingBackend};
 use std::panic;
+
+fn nested_ir(layers: usize) -> Ir {
+    let mut ir = Ir::Nil;
+    for _ in 0..layers {
+        ir = Ir::Lambda {
+            params: Params::AllRest("ARGS".to_string()),
+            body: Box::new(ir),
+        };
+    }
+    ir
+}
 
 fn all_quoted() -> Vec<Quoted> {
     vec![
@@ -163,6 +175,7 @@ fn fpga_backend_explicitly_classifies_every_ir_variant() {
                     | FpgaCompileError::IntegerOutOfRange { .. }
                     | FpgaCompileError::UnsupportedNumericBuffer
                     | FpgaCompileError::SymbolTableOverflow
+                    | FpgaCompileError::NestingTooDeep { .. }
                     | FpgaCompileError::UnsupportedVariant(_) => {}
                 }
                 rejected += 1;
@@ -188,6 +201,7 @@ fn c_backend_explicitly_classifies_every_ir_variant() {
                 match error {
                     CCompileError::NestedDef
                     | CCompileError::UnsupportedTypedBuffer
+                    | CCompileError::NestingTooDeep { .. }
                     | CCompileError::UnsupportedVariant(_) => {}
                 }
                 rejected += 1;
@@ -218,7 +232,8 @@ fn x86_freestanding_explicitly_classifies_every_ir_variant() {
                     | X86CompileError::InvalidArity { .. }
                     | X86CompileError::DefArityMismatch { .. }
                     | X86CompileError::FixnumOutOfRange(_)
-                    | X86CompileError::TooManySymbols => {}
+                    | X86CompileError::TooManySymbols
+                    | X86CompileError::NestingTooDeep { .. } => {}
                 }
                 rejected += 1;
             }
@@ -229,4 +244,28 @@ fn x86_freestanding_explicitly_classifies_every_ir_variant() {
         emitted > 0 && rejected > 0,
         "x86 must both emit and reject some variants"
     );
+}
+
+#[test]
+fn all_backends_reject_ir_depth_above_the_shared_limit() {
+    let deep = nested_ir(MAX_NESTING_DEPTH + 1);
+
+    let mut fpga = Compiler::new();
+    assert!(matches!(
+        fpga.compile(std::slice::from_ref(&deep)),
+        Err(FpgaCompileError::NestingTooDeep { found, max })
+            if found == MAX_NESTING_DEPTH + 1 && max == MAX_NESTING_DEPTH
+    ));
+
+    assert!(matches!(
+        CBackend::new().compile_program(std::slice::from_ref(&deep)),
+        Err(CCompileError::NestingTooDeep { found, max })
+            if found == MAX_NESTING_DEPTH + 1 && max == MAX_NESTING_DEPTH
+    ));
+
+    assert!(matches!(
+        X86FreestandingBackend::new().compile_program(std::slice::from_ref(&deep)),
+        Err(X86CompileError::NestingTooDeep { found, max })
+            if found == MAX_NESTING_DEPTH + 1 && max == MAX_NESTING_DEPTH
+    ));
 }
