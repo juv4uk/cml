@@ -1,5 +1,5 @@
-// Macro expansion: a compile-time-only pass, run before \`Compiler::compile\`.
-// \`defmacro\` bodies are evaluated over unevaluated argument ASTs using a
+// Macro expansion: a compile-time-only pass, run before `Compiler::compile`.
+// `defmacro` bodies are evaluated over unevaluated argument ASTs using a
 // tiny meta-evaluator (quote/cons/car/cdr/atom/eq/cond), then the resulting
 // Expr replaces the call site and is expanded again (for nested macros)
 // before ever reaching the FPGA compiler.
@@ -17,9 +17,9 @@ pub enum MacroError {
     UnboundSymbol(String),
     /// A list form in a macro body didn't start with a symbol operator.
     ExpectedOperator,
-    /// \`car\` was applied to a non-pair expression.
+    /// `car` was applied to a non-pair expression.
     CarOfNonPair,
-    /// \`cdr\` was applied to a non-pair expression.
+    /// `cdr` was applied to a non-pair expression.
     CdrOfNonPair,
     /// An operator or macro call received a non-matching number of arguments.
     InvalidArity {
@@ -27,7 +27,7 @@ pub enum MacroError {
         expected: String,
         actual: usize,
     },
-    /// A \`defmacro\` form is malformed rather than an ordinary function call.
+    /// A `defmacro` form is malformed rather than an ordinary function call.
     InvalidDefmacro(String),
     /// A macro parameter list is not a supported symbol/fixed/rest shape.
     InvalidMacroParameters(String),
@@ -38,7 +38,7 @@ pub enum MacroError {
 impl fmt::Display for MacroError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            MacroError::UnboundSymbol(s) => write!(f, "macro body: unbound symbol \`{s}\`"),
+            MacroError::UnboundSymbol(s) => write!(f, "macro body: unbound symbol `{s}`"),
             MacroError::ExpectedOperator => write!(f, "macro body: expected operator symbol"),
             MacroError::CarOfNonPair => write!(f, "macro body: car of non-pair"),
             MacroError::CdrOfNonPair => write!(f, "macro body: cdr of non-pair"),
@@ -48,7 +48,7 @@ impl fmt::Display for MacroError {
                 actual,
             } => write!(
                 f,
-                "macro expansion: \`{form}\` expects {expected} argument(s), got {actual}"
+                "macro expansion: `{form}` expects {expected} argument(s), got {actual}"
             ),
             MacroError::InvalidDefmacro(reason) => {
                 write!(f, "macro definition: {reason}")
@@ -56,7 +56,7 @@ impl fmt::Display for MacroError {
             MacroError::InvalidMacroParameters(reason) => {
                 write!(f, "macro definition: invalid parameter list: {reason}")
             }
-            MacroError::UnsupportedForm(form) => write!(f, "macro body: unsupported form \`{form}\`"),
+            MacroError::UnsupportedForm(form) => write!(f, "macro body: unsupported form `{form}`"),
         }
     }
 }
