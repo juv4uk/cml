@@ -6,8 +6,8 @@
 
 use crate::c_backend::CBackend;
 use crate::sens_current_lowering::{
-    lower_current_sens_source, lower_current_sens_source_with_registry, CurrentLowerError,
-    VerifiedCurrentRegistry,
+    CurrentLowerError, VerifiedCurrentRegistry, lower_current_sens_source,
+    lower_current_sens_source_with_registry,
 };
 use crate::sens_domain_bridge::AuthorityProvenance;
 use std::fmt;
@@ -676,24 +676,32 @@ mod tests {
         assert_eq!(artifact.authority.repository, "juv4uk/sens");
         assert_eq!(artifact.cml_revision, cml_revision);
         assert!(artifact.compiler_export.contains("(proof-ref . "));
-        assert!(artifact
-            .compiler_export
-            .contains("contracts/bija3-l1-l5-ratification.lisp"));
-        assert!(artifact
-            .compiler_export
-            .contains("contracts/d4-bootstrap-ratification.lisp"));
+        assert!(
+            artifact
+                .compiler_export
+                .contains("contracts/bija3-l1-l5-ratification.lisp")
+        );
+        assert!(
+            artifact
+                .compiler_export
+                .contains("contracts/d4-bootstrap-ratification.lisp")
+        );
         assert!(artifact.compiler_export.contains("(domain . D3)"));
         assert!(artifact.compiler_export.contains("(domain . D4)"));
 
         assert!(artifact.c_source.contains("v_atom_predicate("));
         assert!(artifact.c_source.contains("v_eq_predicate("));
         assert!(artifact.c_source.contains("require_predicate_bit("));
-        assert!(artifact
-            .c_source
-            .contains("require_tag(_v, TAG_CONS, \"car\")"));
-        assert!(artifact
-            .c_source
-            .contains("require_tag(_v, TAG_CONS, \"cdr\")"));
+        assert!(
+            artifact
+                .c_source
+                .contains("require_tag(_v, TAG_CONS, \"car\")")
+        );
+        assert!(
+            artifact
+                .c_source
+                .contains("require_tag(_v, TAG_CONS, \"cdr\")")
+        );
         assert!(!artifact.c_source.contains("mk_sid_callable(0b"));
         assert!(artifact.c_source.contains("decode_sens_program_wire("));
         assert!(artifact.c_source.contains("builtin_canonical_value_sha256"));
@@ -701,9 +709,11 @@ mod tests {
         assert!(!artifact.c_source.contains("D3_PROJECTION"));
         assert!(!artifact.c_source.contains("compiler_role_table"));
         assert!(artifact.c_source.contains(C1_ENTRY_BINDING));
-        assert!(!artifact
-            .c_source
-            .contains("compiler_semantic_input_from_sens"));
+        assert!(
+            !artifact
+                .c_source
+                .contains("compiler_semantic_input_from_sens")
+        );
 
         let decoded = CurrentSensC1Artifact::decode_v1(&artifact.encode_v1().unwrap()).unwrap();
         assert_eq!(decoded, artifact);
