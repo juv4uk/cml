@@ -478,7 +478,7 @@ fn current_sens_d1_eq_cond_wraps_explicit_mmio_machine_operations() {
     let source = format!(
         "((функція (mmio) ((функція (_) (за-умовою ((тотожне? (mmio-read32 mmio {offset}) {one}) (як-є відповідь)))) (mmio-write32 mmio {offset} {one}))) (mmio-capability))"
     );
-    let lowered = lower_current_sens_source(source, pinned_compiler_export())
+    let lowered = lower_current_sens_source(&source, pinned_compiler_export())
         .expect("current SENS EQ/COND with explicit MMIO operations must lower");
 
     assert_eq!(
