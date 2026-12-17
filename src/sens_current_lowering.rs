@@ -15,13 +15,11 @@
 use crate::compiler_mechanism::RichCompilerMechanismRef;
 use crate::ir::{Ir, Params, PrimOp, Quoted};
 use crate::sens_compiler_export::{
-    CompilerExportError,
-    parse_compiler_export, verify_exported_request,
+    CompilerExportError, parse_compiler_export, verify_exported_request,
 };
 use crate::sens_domain_bridge::AuthorityProvenance;
 use crate::sens_rich_bridge::{
-    RichBridgeError, VerifiedRichMechanism,
-    bind_sens_verified_program_request,
+    RichBridgeError, VerifiedRichMechanism, bind_sens_verified_program_request,
 };
 use sens::syntax::{Exactness, Expr, ExprKind};
 use std::fmt;
@@ -739,18 +737,15 @@ mod tests {
         );
     }
 
-
     #[test]
     fn explicit_d24_numeric_carrier_projects_signed_two_complement_exactly_at_abi() {
         let mut positive_bits = vec![0; 24];
         positive_bits[22] = 1;
-        let positive =
-            sens::BinaryNumber::from_numeric_domain_bits(24, &positive_bits).unwrap();
+        let positive = sens::BinaryNumber::from_numeric_domain_bits(24, &positive_bits).unwrap();
         assert_eq!(lower_d24_abi_integer(&positive).unwrap(), Ir::Int(2));
 
         let negative_bits = vec![1; 24];
-        let negative =
-            sens::BinaryNumber::from_numeric_domain_bits(24, &negative_bits).unwrap();
+        let negative = sens::BinaryNumber::from_numeric_domain_bits(24, &negative_bits).unwrap();
         assert_eq!(lower_d24_abi_integer(&negative).unwrap(), Ir::Int(-1));
     }
 
