@@ -6,9 +6,9 @@
 //! the single #605 binding layer. No domain bits, surface names or legacy
 //! callable identity are interpreted here.
 
-use crate::compiler_mechanism::{select_rich_compiler_mechanism, RichCompilerMechanismRef};
+use crate::compiler_mechanism::{RichCompilerMechanismRef, select_rich_compiler_mechanism};
 use crate::sens_domain_bridge::{
-    verify_authority_provenance, AuthorityProvenance, BridgeError, MechanismStatus, SemanticStatus,
+    AuthorityProvenance, BridgeError, MechanismStatus, SemanticStatus, verify_authority_provenance,
 };
 use std::fmt;
 
